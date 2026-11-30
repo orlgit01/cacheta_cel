@@ -1,1015 +1,3429 @@
 <!DOCTYPE html>
-<html lang="pt-br">
+<html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <meta name="theme-color" content="#09251d">
-    <meta name="description" content="Jogo da memória profissional com dois baralhos clássicos, níveis de dificuldade, pontuação e estatísticas.">
-    <title>Jogo de Memória — 2 Baralhos</title>
+    <title>Pedra &amp; Rolinho: A Grande Corrida do Vale</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
     <style>
-        :root {
-            --bg-table: radial-gradient(circle, #1a472a 0%, #0d2114 100%);
-            --card-w: 120px;
-            --card-h: 168px;
-            --gold: #f1c40f;
-            --success: #2ecc71;
-            --red: #d63031;
-            --shadow: 0 5px 12px rgba(0,0,0,0.55);
-        }
-
-        * { box-sizing: border-box; }
-
-        body {
-            font-family: 'Segoe UI', system-ui, sans-serif;
-            background: var(--bg-table);
-            color: white;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            margin: 0;
-            padding: 4px;
-            min-height: 100vh;
+        * {
+            box-sizing: border-box;
             user-select: none;
-            overflow-x: hidden;
+            -webkit-user-select: none;
+            touch-action: none;
         }
-
-        .board {
+        html, body {
+            margin: 0;
+            padding: 0;
             width: 100%;
-            max-width: 1600px;
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-            align-items: center;
-        }
-
-        .container {
-            background: rgba(0,0,0,0.35);
-            border-radius: 12px;
-            padding: 12px;
-            border: 1px solid rgba(255,255,255,0.08);
-            width: 100%;
-        }
-
-        .config-panel {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 12px;
-            align-items: flex-end;
-            justify-content: space-between;
-        }
-
-        .config-group {
-            display: flex;
-            flex-direction: column;
-            gap: 4px;
-        }
-        .config-group label {
-            font-size: 0.68rem;
-            color: #aaa;
-            text-transform: uppercase;
-        }
-
-        .btn-row {
-            display: flex;
-            gap: 6px;
-            flex-wrap: wrap;
-        }
-
-        button {
-            background: var(--gold);
-            border: none;
-            padding: 8px 12px;
-            border-radius: 6px;
-            cursor: pointer;
-            font-weight: bold;
-            font-size: 0.72rem;
-            color: #000;
-            box-shadow: 0 3px 0 #b8950d;
-            transition: all 0.1s;
-        }
-        button:active { transform: translateY(2px); box-shadow: none; }
-        button.secondary {
-            background: #34495e;
-            color: #ecf0f1;
-            box-shadow: 0 3px 0 #1a252f;
-        }
-        button.secondary.active {
-            background: var(--gold);
-            color: #000;
-            box-shadow: 0 3px 0 #b8950d;
-        }
-
-        input[type="range"] {
-            width: 120px;
-            accent-color: var(--gold);
-        }
-        .range-value {
-            font-weight: bold;
-            color: var(--gold);
-            font-size: 0.9rem;
-        }
-
-        .stats-bar {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 10px;
-            justify-content: center;
-            font-size: 0.78rem;
-            font-weight: bold;
-        }
-        .stat-item { display: flex; gap: 4px; align-items: center; }
-        .green { color: var(--success); }
-        .red { color: var(--red); }
-
-        .percent-bar {
-            width: 100%;
-            max-width: 400px;
-            height: 10px;
-            background: rgba(255,255,255,0.1);
-            border-radius: 5px;
+            height: 100%;
             overflow: hidden;
-            display: flex;
-            margin: 8px auto 0;
+            background-color: #1c1917;
+            font-family: 'Nunito', sans-serif;
         }
-        .percent-bar .acerto { background: var(--success); transition: width 0.3s; }
-        .percent-bar .erro { background: var(--red); transition: width 0.3s; }
-
-        .boards-wrapper {
-            display: flex;
-            gap: 16px;
-            justify-content: center;
-            flex-wrap: wrap;
-            width: 100%;
+        h1, h2, h3, .font-stone {
+            font-family: 'Fredoka One', cursive;
+            letter-spacing: 0.03em;
         }
-
-        .board-panel {
-            flex: 1;
-            min-width: 300px;
-            max-width: 520px;
-            background: rgba(0,0,0,0.3);
-            border-radius: 10px;
-            padding: 12px;
-            border: 1px solid rgba(255,255,255,0.1);
-        }
-
-        .board-title {
-            text-align: center;
-            font-weight: bold;
-            font-size: 0.9rem;
-            color: var(--gold);
-            margin-bottom: 10px;
-            letter-spacing: 1px;
-        }
-
-        .grid-cards {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(var(--card-w), 1fr));
-            gap: 8px;
-            justify-items: center;
-        }
-
-        /* ===== CARTAS COM IMAGEM REAL ===== */
-        .card-wrapper {
-            width: var(--card-w);
-            height: var(--card-h);
-            perspective: 1000px;
-            position: relative;
-            cursor: pointer;
-            transition: transform 0.18s;
-        }
-        .card-wrapper:hover:not(.matched) {
-            transform: translateY(-4px) scale(1.03);
-        }
-
-        .card-inner {
-            position: relative;
-            width: 100%;
-            height: 100%;
-            transition: transform 0.55s cubic-bezier(0.4, 0, 0.2, 1);
-            transform-style: preserve-3d;
-        }
-        .flipped .card-inner { transform: rotateY(180deg); }
-
-        .card-front, .card-back {
-            position: absolute;
-            width: 100%;
-            height: 100%;
-            backface-visibility: hidden;
-            border-radius: 6px;
-            box-shadow: var(--shadow);
-            overflow: hidden;
-        }
-
-        .card-front {
-            transform: rotateY(180deg);
-            background: #fff;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .card-front img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
+        #game-canvas {
             display: block;
-            border-radius: 5px;
-        }
-
-        .card-back {
-            background: #1a252f;
-            border: 2px solid #ecf0f1;
-            background-image:
-                repeating-linear-gradient(45deg, transparent, transparent 4px, rgba(241,196,15,0.12) 4px, rgba(241,196,15,0.12) 8px),
-                radial-gradient(circle, rgba(241,196,15,0.25) 1px, transparent 1px);
-            background-size: 100% 100%, 8px 8px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-        .card-back img {
             width: 100%;
             height: 100%;
-            object-fit: cover;
-            border-radius: 4px;
         }
-
-        .matched {
-            opacity: 0.55;
-            pointer-events: none;
-            filter: grayscale(0.2);
+        .btn-stone {
+            transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.15s;
+            box-shadow: 0 5px 0 rgba(28, 25, 23, 0.45);
         }
-        .matched::after {
-            content: '✓';
-            position: absolute;
-            top: -6px;
-            right: -6px;
-            background: var(--success);
-            color: white;
-            border-radius: 50%;
-            width: 20px;
-            height: 20px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 11px;
-            font-weight: bold;
-            z-index: 10;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.4);
+        .btn-stone:hover:not(:disabled) {
+            transform: translateY(-2px) scale(1.03);
+            filter: brightness(1.08);
         }
-
-        .selected .card-front {
-            box-shadow: 0 0 0 3px var(--gold), 0 0 12px rgba(241,196,15,0.5);
+        .btn-stone:active:not(:disabled) {
+            transform: translateY(3px) scale(0.97);
+            box-shadow: 0 2px 0 rgba(28, 25, 23, 0.45);
         }
-
-        .wrong .card-front {
-            box-shadow: 0 0 0 3px var(--red);
-            animation: shake 0.35s;
+        .text-outline {
+            text-shadow:
+                -2px -2px 0 #292524,
+                 2px -2px 0 #292524,
+                -2px  2px 0 #292524,
+                 2px  2px 0 #292524,
+                 0px  4px 0 #0c0a09;
         }
-        @keyframes shake {
-            0%, 100% { transform: rotateY(180deg) translateX(0); }
-            25% { transform: rotateY(180deg) translateX(-4px); }
-            75% { transform: rotateY(180deg) translateX(4px); }
+        .text-outline-sm {
+            text-shadow:
+                -1.5px -1.5px 0 #292524,
+                 1.5px -1.5px 0 #292524,
+                -1.5px  1.5px 0 #292524,
+                 1.5px  1.5px 0 #292524;
         }
-
-        #log {
-            font-size: 0.78rem;
-            color: #aaa;
-            text-align: center;
-            min-height: 20px;
-            margin-top: 4px;
+        @keyframes titleBounce {
+            0%, 100% { transform: translateY(0) rotate(-1deg); }
+            50% { transform: translateY(-8px) rotate(1deg); }
         }
-
-        .win-overlay {
-            position: fixed;
-            inset: 0;
-            background: rgba(0,0,0,0.78);
-            display: none;
-            align-items: center;
-            justify-content: center;
-            z-index: 100;
+        .animate-title {
+            animation: titleBounce 3.2s ease-in-out infinite;
         }
-        .win-overlay.show { display: flex; }
-
-        .win-box {
-            background: #0d2114;
-            border: 2px solid var(--gold);
-            border-radius: 14px;
-            padding: 24px 32px;
-            text-align: center;
-            max-width: 90%;
+        .touch-btn {
+            background: rgba(254, 243, 199, 0.35);
+            border: 3px solid rgba(254, 243, 199, 0.75);
+            backdrop-filter: blur(4px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
         }
-        .win-box h2 { color: var(--gold); margin: 0 0 10px; }
-        .win-box p { margin: 5px 0; color: #ddd; }
-        .win-box .score { font-size: 1.25rem; color: var(--success); font-weight: bold; }
-
-        .sound-control {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            font-size: 0.72rem;
-            color: #aaa;
+        .touch-btn:active {
+            background: rgba(251, 191, 36, 0.7);
+            transform: scale(0.93);
         }
-
-        @media (max-width: 700px) {
-            :root {
-                --card-w: 80px;
-                --card-h: 112px;
-            }
-            .board-panel { min-width: 100%; }
-        }
-    
-        /* ===== VISUAL PROFISSIONAL ===== */
-        :root {
-            --bg-table: radial-gradient(ellipse at 50% 0%, #174b3a 0%, #09251d 48%, #061711 100%);
-            --gold: #e8c46a;
-            --success: #42d392;
-            --red: #ff7278;
-            --shadow: 0 12px 28px rgba(0,0,0,.34);
-            --card-w: 120px;
-            --card-h: 168px;
-        }
-        body {
-            padding: 4px 6px;
-            gap: 6px;
-            background-attachment: fixed;
-            color: #f5f7f4;
-        }
-        .board { max-width: 1600px; gap: 6px; width: 100%; }
-        .container,.board-panel {
-            background:linear-gradient(145deg,rgba(15,43,33,.92),rgba(5,24,18,.88));
-            border:1px solid rgba(222,239,226,.12);border-radius:12px;
-            box-shadow:0 8px 20px rgba(0,0,0,.16);
-        }
-        .container { padding:8px 12px; }
-        .config-panel { gap:12px; }
-        .config-group { gap:4px; }
-        .config-group label {
-            color:#9fb7aa;font-size:.62rem;font-weight:800;letter-spacing:.13em;
-        }
-        .btn-row { gap:5px; }
-        button {
-            padding:8px 12px;border-radius:8px;font-size:.7rem;letter-spacing:.03em;
-            background:linear-gradient(135deg,#f1d58a,#d5ad54);color:#182117;
-            box-shadow:0 3px 0 #9d7830;transition:transform .16s,filter .16s,box-shadow .16s;
-        }
-        button:hover { filter:brightness(1.08);transform:translateY(-1px); }
-        button:focus-visible,.card-wrapper:focus-visible {
-            outline:3px solid #fff;outline-offset:3px;
-        }
-        button.secondary {
-            color:#dce8df;background:#203d32;box-shadow:0 3px 0 #10271e;
-            border:1px solid rgba(255,255,255,.08);
-        }
-        button.secondary.active {
-            color:#172319;background:linear-gradient(135deg,#f1d58a,#d5ad54);
-            box-shadow:0 3px 0 #9d7830;border-color:transparent;
-        }
-        input[type="range"] { accent-color:var(--gold);cursor:pointer; }
-        .range-value { color:var(--gold);font-variant-numeric:tabular-nums; }
-        .stats-bar {
-            display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;
-            font-size:.65rem;justify-content:stretch;
-        }
-        .stat-item {
-            min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;
-            padding:6px 4px;border-radius:8px;background:rgba(255,255,255,.045);
-            color:#9fb7aa;letter-spacing:.06em;font-size:.58rem;
-        }
-        .stat-item span { font-size:1rem;font-weight:800;letter-spacing:0;font-variant-numeric:tabular-nums; }
-        .green { color:var(--success)!important; }
-        .red { color:var(--red)!important; }
-        .percent-bar { max-width:none;height:5px;margin-top:6px;background:rgba(255,255,255,.08); }
-        .boards-wrapper { gap:10px;align-items:stretch; width:100%; }
-        .board-panel {
-            min-width:280px;max-width:none;padding:10px;flex:1 1 0;
-        }
-        .board-title {
-            display:flex;align-items:center;justify-content:center;gap:8px;
-            margin:0 0 8px;color:#e8c46a;font-size:.68rem;letter-spacing:.18em;
-        }
-        .board-title:before,.board-title:after {
-            content:"";height:1px;flex:1;max-width:60px;background:linear-gradient(90deg,transparent,rgba(232,196,106,.55));
-        }
-        .board-title:after { transform:scaleX(-1); }
-        .grid-cards { gap:8px;grid-template-columns:repeat(auto-fit,minmax(var(--card-w),var(--card-w)));justify-content:center; }
-        .card-wrapper { border-radius:10px; }
-        .card-front,.card-back { border-radius:10px; }
-        .card-front { border:1px solid rgba(255,255,255,.8); }
-        .card-back {
-            border:2px solid #d7bd7b;
-            background:
-                repeating-linear-gradient(45deg,transparent,transparent 5px,rgba(232,196,106,.13) 5px,rgba(232,196,106,.13) 10px),
-                radial-gradient(circle at center,rgba(232,196,106,.18) 1px,transparent 1.5px),
-                linear-gradient(145deg,#173d31,#0b241c);
-            background-size:100% 100%,9px 9px,100% 100%;
-        }
-        .card-wrapper:hover:not(.matched) { transform:translateY(-5px) scale(1.035); }
-        .matched { opacity:.42;filter:grayscale(.35); }
-        .matched::after { top:-7px;right:-7px;width:24px;height:24px;background:#35bd83; }
-        #log {
-            width:min(100%,1600px);min-height:28px;margin:0;padding:6px 12px;
-            border:1px solid rgba(232,196,106,.18);border-radius:10px;
-            color:#d6e5db;background:rgba(4,20,14,.62);font-size:.72rem;
-            letter-spacing:.015em;
-        }
-        .win-overlay { backdrop-filter:blur(9px);background:rgba(2,12,8,.82); }
-        .win-box {
-            width:min(440px,92vw);padding:34px;border-radius:22px;
-            background:linear-gradient(145deg,#174332,#09251b);
-            border:1px solid rgba(232,196,106,.7);box-shadow:0 25px 80px rgba(0,0,0,.5);
-        }
-        .win-box h2 { font-size:1.7rem;letter-spacing:.04em; }
-        .win-box p { line-height:1.6; }
-        .win-box .score { font-size:1.65rem;color:var(--gold); }
-        .sound-control { gap:8px; }
-        @media (max-width:900px) {
-            :root { --card-w: 100px; --card-h: 140px; }
-        }
-        @media (max-width:760px) {
-            body { padding:4px;gap:4px; }
-            .container { padding:8px; }
-            .stats-bar { grid-template-columns:repeat(3,minmax(0,1fr)); }
-            .board-panel { min-width:100%;padding:8px 4px; }
-            .grid-cards { gap:6px; }
-            :root { --card-w: 86px; --card-h: 120px; }
-        }
-        @media (max-width:480px) {
-            :root { --card-w: 68px; --card-h: 95px; }
-            .config-panel { align-items:stretch; }
-            .config-group { width:100%; }
-            .config-group .btn-row { flex-wrap:wrap; }
-            button { padding:7px 10px; }
-        }
-        @media (prefers-reduced-motion:reduce) {
-            *,*::before,*::after { animation-duration:.01ms!important;transition-duration:.01ms!important; }
-        }
-
     </style>
 </head>
-<body>
+<body class="relative w-screen h-screen overflow-hidden">
 
-    <div class="board">
+    <!-- Canvas Principal -->
+    <canvas id="game-canvas"></canvas>
 
-        <div class="container">
-            <div class="config-panel">
-                <div class="config-group">
-                    <label>Nível</label>
-                    <div class="btn-row">
-                        <button class="secondary" id="btn-easy" onclick="setPreset('easy')">Fácil</button>
-                        <button class="secondary active" id="btn-medium" onclick="setPreset('medium')">Médio</button>
-                        <button class="secondary" id="btn-hard" onclick="setPreset('hard')">Difícil</button>
-                        <button class="secondary" id="btn-expert" onclick="setPreset('expert')">Expert</button>
-                        <button class="secondary" id="btn-master" onclick="setPreset('master')">Mestre</button>
+    <!-- HUD DURANTE A PARTIDA -->
+    <div id="hud" class="hidden fixed inset-0 pointer-events-none z-10 flex flex-col justify-between p-2.5 sm:p-4">
+        <!-- Topo do HUD -->
+        <div class="flex items-start justify-between gap-2 w-full">
+            <!-- Esquerda: Personagem Ativo + Corações + Power-ups -->
+            <div class="flex flex-col gap-1.5 pointer-events-auto">
+                <div class="flex items-center gap-2 bg-stone-900/80 border-2 border-amber-500/80 px-3 py-1.5 rounded-2xl shadow-lg">
+                    <!-- Avatar Indicador -->
+                    <button id="btn-hud-switch" title="Trocar Personagem [C]" class="btn-stone flex items-center gap-2 bg-amber-500 hover:bg-amber-400 border-2 border-amber-900 px-2.5 py-1 rounded-xl text-stone-950 font-extrabold text-xs sm:text-sm">
+                        <span id="hud-char-badge" class="w-3.5 h-3.5 rounded-full bg-orange-600 border border-stone-900 inline-block"></span>
+                        <span id="hud-char-name">BRUNO</span>
+                        <span class="text-[10px] bg-stone-900/20 px-1.5 rounded">[C]</span>
+                    </button>
+
+                    <!-- Vidas (Corações) -->
+                    <div id="hud-hearts" class="flex items-center gap-1 text-lg sm:text-xl pl-1">
+                        ❤️❤️❤️
                     </div>
                 </div>
 
-                <div class="config-group">
-                    <label>Pares: <span class="range-value" id="pairs-display">13</span></label>
-                    <input type="range" id="pairs-slider" min="4" max="52" value="13" oninput="onPairsChange(this.value)">
+                <!-- Barra de Ataque Carregado & Power-ups Ativos -->
+                <div class="flex items-center gap-2">
+                    <div class="bg-stone-900/75 border border-stone-600 rounded-full h-3 w-28 sm:w-36 overflow-hidden p-0.5">
+                        <div id="hud-charge-bar" class="h-full w-0 bg-gradient-to-r from-amber-400 to-rose-500 rounded-full transition-all duration-75"></div>
+                    </div>
+                    <div id="hud-powerups" class="flex items-center gap-1 text-xs font-extrabold"></div>
                 </div>
+            </div>
 
-                <div class="config-group">
-                    <label>Som</label>
-                    <div class="sound-control">
-                        <button class="secondary" id="btn-sound" onclick="toggleSound()" style="min-width:65px">🔊 ON</button>
-                        <input type="range" id="volume-slider" min="0" max="100" value="70" style="width:80px" oninput="setVolume(this.value)">
+            <!-- Centro: Nome da Fase, Objetivo Secundário e Dica Contextual -->
+            <div class="hidden md:flex flex-col items-center text-center max-w-md">
+                <div class="bg-stone-900/80 border-2 border-amber-400/70 px-4 py-1 rounded-full shadow">
+                    <span id="hud-level-title" class="font-stone text-amber-300 text-sm tracking-wide">MUNDO 1 - FASE 1</span>
+                </div>
+                <div id="hud-subquest" class="mt-1 bg-emerald-950/85 border border-emerald-400/60 text-emerald-200 text-[11px] font-bold px-3 py-0.5 rounded-full">
+                    Objetivo Extra: Derrote 3 inimigos
+                </div>
+            </div>
+
+            <!-- Direita: Conchas, Fragmentos, Tempo e Botões -->
+            <div class="flex items-center gap-2 pointer-events-auto">
+                <div class="bg-stone-900/85 border-2 border-amber-500/70 px-3 py-1.5 rounded-2xl flex items-center gap-3 text-white shadow-lg">
+                    <div class="flex items-center gap-1" title="Moedas de Concha">
+                        <span class="text-base sm:text-lg">🐚</span>
+                        <span id="hud-shells" class="font-stone text-amber-300 text-sm sm:text-lg">0</span>
+                    </div>
+                    <div class="flex items-center gap-1" title="Fragmentos de Cristal">
+                        <span class="text-base sm:text-lg">💎</span>
+                        <span id="hud-crystals" class="font-stone text-sky-300 text-sm sm:text-lg">0/3</span>
+                    </div>
+                    <div class="hidden sm:flex items-center gap-1" title="Tempo">
+                        <span class="text-sm">⏳</span>
+                        <span id="hud-timer" class="font-stone text-stone-200 text-sm">00:00</span>
                     </div>
                 </div>
 
-                <div class="config-group">
-                    <label>&nbsp;</label>
-                    <div class="btn-row">
-                        <button onclick="init(true)">REINICIAR</button>
-                        <button class="secondary" id="btn-peek" onclick="togglePeek()">ESPIAR</button>
-                    </div>
-                </div>
+                <button id="btn-hud-sound" title="Som" class="btn-stone bg-emerald-500 border-2 border-emerald-900 text-white p-2 rounded-xl">
+                    <span id="hud-sound-icon">🔊</span>
+                </button>
+                <button id="btn-hud-pause" title="Pausar [ESC]" class="btn-stone bg-amber-400 border-2 border-amber-900 text-stone-950 p-2 rounded-xl font-stone">
+                    ⏸
+                </button>
             </div>
         </div>
 
-        <div class="container">
-            <div class="stats-bar">
-                <div class="stat-item">PARES: <span id="stat-pairs" class="green">0 / 10</span></div>
-                <div class="stat-item">TENTATIVAS: <span id="stat-moves" style="color:var(--gold)">0</span></div>
-                <div class="stat-item">TEMPO: <span id="stat-time" style="color:var(--gold)">00:00</span></div>
-                <div class="stat-item">ACERTO: <span id="stat-acerto" class="green">0%</span></div>
-                <div class="stat-item">ERRO: <span id="stat-erro" class="red">0%</span></div>
-                <div class="stat-item">PONTOS: <span id="stat-score" style="color:var(--gold)">0</span></div>
+        <!-- Banner de Tutorial / Diálogo Cômico -->
+        <div id="hud-toast" class="self-center bg-amber-100/95 border-4 border-amber-800 text-stone-900 px-4 py-2 rounded-2xl shadow-xl text-xs sm:text-sm font-extrabold max-w-lg text-center transition-opacity duration-300 opacity-0">
+            Dica pré-histórica!
+        </div>
+
+        <!-- Barra de Vida do Chefão (aparece apenas nas fases de chefão) -->
+        <div id="hud-boss-bar" class="hidden self-center w-full max-w-xl bg-stone-900/90 border-4 border-rose-700 rounded-2xl p-2 shadow-2xl mb-16 sm:mb-2">
+            <div class="flex justify-between items-center px-1 mb-1">
+                <span id="hud-boss-name" class="font-stone text-rose-400 text-sm sm:text-base uppercase">BARÃO BRITA DURA</span>
+                <span id="hud-boss-phase" class="text-[11px] font-extrabold bg-rose-600 text-white px-2 py-0.5 rounded-full">FASE 1</span>
             </div>
-            <div class="percent-bar">
-                <div class="acerto" id="bar-acerto" style="width:0%"></div>
-                <div class="erro" id="bar-erro" style="width:0%"></div>
+            <div class="w-full h-4 bg-stone-800 rounded-full overflow-hidden border border-stone-600">
+                <div id="hud-boss-hp" class="h-full w-full bg-gradient-to-r from-rose-600 via-orange-500 to-amber-400 transition-all duration-150"></div>
             </div>
         </div>
 
-        <div class="boards-wrapper">
-            <div class="board-panel">
-                <div class="board-title">TABULEIRO A</div>
-                <div id="grid-a" class="grid-cards"></div>
+        <!-- Controles Touch Virtuais (Visíveis em telas pequenas/toque ou se ativados) -->
+        <div id="touch-controls" class="flex items-end justify-between w-full pointer-events-none pb-1">
+            <!-- Direcional Esquerdo -->
+            <div class="flex items-center gap-2 pointer-events-auto">
+                <button id="touch-left" class="touch-btn w-14 h-14 sm:w-16 sm:h-16 rounded-2xl flex items-center justify-center text-2xl text-white font-black">◀</button>
+                <button id="touch-right" class="touch-btn w-14 h-14 sm:w-16 sm:h-16 rounded-2xl flex items-center justify-center text-2xl text-white font-black">▶</button>
+                <button id="touch-down" class="touch-btn w-12 h-12 sm:w-14 sm:h-14 rounded-2xl flex items-center justify-center text-lg text-white font-black">▼</button>
             </div>
-            <div class="board-panel">
-                <div class="board-title">TABULEIRO B</div>
-                <div id="grid-b" class="grid-cards"></div>
+
+            <!-- Botões de Ação Direitos -->
+            <div class="flex items-center gap-2 pointer-events-auto">
+                <button id="touch-interact" class="touch-btn w-12 h-12 sm:w-14 sm:h-14 rounded-2xl flex items-center justify-center text-xs text-white font-extrabold">USAR</button>
+                <button id="touch-attack" class="touch-btn w-14 h-14 sm:w-16 sm:h-16 rounded-full flex items-center justify-center text-xl text-amber-200 font-black">🏏</button>
+                <button id="touch-jump" class="touch-btn w-16 h-16 sm:w-18 sm:h-18 rounded-full flex items-center justify-center text-2xl text-emerald-200 font-black">▲</button>
             </div>
         </div>
     </div>
 
-    <div id="log"></div>
+    <!-- TELA 1: MENU INICIAL -->
+    <div id="screen-menu" class="fixed inset-0 z-20 flex flex-col items-center justify-center p-4 bg-gradient-to-b from-amber-950/35 via-transparent to-stone-950/65">
+        <div class="text-center mb-6 animate-title">
+            <div class="inline-block bg-amber-400 border-4 border-amber-900 text-stone-950 font-extrabold text-xs sm:text-sm px-4 py-1 rounded-full uppercase tracking-widest mb-2 shadow-lg">
+                Comédia Pré-Histórica de Plataforma
+            </div>
+            <h1 class="font-stone text-4xl sm:text-6xl md:text-7xl text-amber-300 text-outline leading-none">
+                PEDRA &amp; ROLINHO
+            </h1>
+            <h2 class="font-stone text-xl sm:text-3xl text-orange-400 text-outline-sm mt-1">
+                A Grande Corrida do Vale
+            </h2>
+        </div>
 
-    <div class="win-overlay" id="win-overlay">
-        <div class="win-box">
-            <h2>🎉 PARABÉNS!</h2>
-            <p>Você encontrou todos os pares!</p>
-            <p class="score" id="win-score">0 pontos</p>
-            <p id="win-details"></p>
-            <br>
-            <button onclick="closeWin(); init();">Jogar Novamente</button>
-            <button class="secondary" onclick="closeWin()" style="margin-left:8px">Fechar</button>
+        <div class="flex flex-col gap-3 w-full max-w-xs sm:max-w-sm">
+            <button id="btn-menu-play" class="btn-stone w-full py-3.5 bg-gradient-to-b from-emerald-400 to-emerald-600 border-4 border-emerald-950 rounded-3xl font-stone text-2xl sm:text-3xl text-white text-outline-sm">
+                ▶ JOGAR AVENTURA
+            </button>
+
+            <button id="btn-menu-map" class="btn-stone w-full py-3 bg-gradient-to-b from-amber-400 to-amber-600 border-4 border-amber-950 rounded-3xl font-stone text-xl sm:text-2xl text-white text-outline-sm">
+                🗺️ MAPA DO VALE (12 FASES)
+            </button>
+
+            <button id="btn-menu-shop" class="btn-stone w-full py-3 bg-gradient-to-b from-orange-400 to-orange-600 border-4 border-orange-950 rounded-3xl font-stone text-xl sm:text-2xl text-white text-outline-sm">
+                🛖 LOJA DO GUTO (<span id="menu-shell-bank">0</span> 🐚)
+            </button>
+
+            <div class="grid grid-cols-2 gap-2.5">
+                <button id="btn-menu-options" class="btn-stone py-2.5 bg-gradient-to-b from-sky-400 to-sky-600 border-4 border-sky-950 rounded-2xl font-stone text-lg text-white text-outline-sm">
+                    ⚙️ OPÇÕES
+                </button>
+                <button id="btn-menu-credits" class="btn-stone py-2.5 bg-gradient-to-b from-purple-400 to-purple-600 border-4 border-purple-950 rounded-2xl font-stone text-lg text-white text-outline-sm">
+                    📜 GUIA
+                </button>
+            </div>
+        </div>
+
+        <div class="mt-5 flex flex-wrap justify-center gap-3 bg-stone-900/80 border border-amber-500/40 px-4 py-2 rounded-full text-xs sm:text-sm font-extrabold text-amber-200">
+            <span>Estrelas: <strong id="menu-stars-count" class="text-amber-400">0/36</strong> ⭐</span>
+            <span>•</span>
+            <span>Cristais: <strong id="menu-crystals-count" class="text-sky-300">0/36</strong> 💎</span>
+        </div>
+    </div>
+
+    <!-- TELA 2: MAPA DO VALE (SELEÇÃO DE 12 FASES EM 4 MUNDOS) -->
+    <div id="screen-map" class="hidden fixed inset-0 z-30 flex items-center justify-center p-3 sm:p-6 bg-stone-950/80 backdrop-blur-md">
+        <div class="bg-amber-50 border-4 border-amber-900 rounded-3xl p-4 sm:p-6 w-full max-w-4xl max-h-[92vh] flex flex-col shadow-2xl">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                <div>
+                    <h2 class="font-stone text-2xl sm:text-4xl text-amber-700 text-outline-sm">MAPA DO VALE PRÉ-HISTÓRICO</h2>
+                    <p class="text-xs sm:text-sm font-bold text-stone-600">Recupere o Cristal do Sol roubado pelo Barão Brita Dura!</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button id="btn-map-shop" class="btn-stone bg-orange-500 border-2 border-orange-900 text-white font-stone px-3.5 py-2 rounded-2xl text-sm sm:text-base">
+                        🛖 LOJA (<span id="map-shell-bank">0</span> 🐚)
+                    </button>
+                    <button id="btn-close-map" class="btn-stone bg-rose-500 border-2 border-rose-900 text-white font-stone px-4 py-2 rounded-2xl text-sm sm:text-base">
+                        VOLTAR
+                    </button>
+                </div>
+            </div>
+
+            <div id="map-worlds-container" class="space-y-4 overflow-y-auto pr-1">
+                <!-- Preenchido dinamicamente pelo UIController -->
+            </div>
+        </div>
+    </div>
+
+    <!-- TELA 3: LOJA DO GUTO -->
+    <div id="screen-shop" class="hidden fixed inset-0 z-30 flex items-center justify-center p-4 bg-stone-950/80 backdrop-blur-md">
+        <div class="bg-amber-50 border-4 border-amber-900 rounded-3xl p-5 sm:p-6 w-full max-w-xl max-h-[90vh] overflow-y-auto shadow-2xl">
+            <div class="flex items-center justify-between mb-4">
+                <div>
+                    <h2 class="font-stone text-3xl text-orange-600 text-outline-sm">LOJA DO GUTO</h2>
+                    <p class="text-xs font-bold text-stone-600">"As melhores pedras polidas de Rocha Branca!"</p>
+                </div>
+                <div class="bg-stone-900 text-amber-300 font-stone text-lg px-3.5 py-1.5 rounded-2xl border-2 border-amber-500">
+                    <span id="shop-shell-bank">0</span> 🐚
+                </div>
+            </div>
+
+            <div id="shop-items-list" class="space-y-3 mb-5">
+                <!-- Itens da loja gerados via JS -->
+            </div>
+
+            <button id="btn-close-shop" class="btn-stone w-full py-3 bg-amber-500 border-4 border-amber-900 rounded-2xl font-stone text-xl text-white text-outline-sm">
+                FECHAR LOJA
+            </button>
+        </div>
+    </div>
+
+    <!-- TELA 4: OPÇÕES -->
+    <div id="screen-options" class="hidden fixed inset-0 z-30 flex items-center justify-center p-4 bg-stone-950/80 backdrop-blur-md">
+        <div class="bg-amber-50 border-4 border-amber-900 rounded-3xl p-6 w-full max-w-md shadow-2xl">
+            <h2 class="font-stone text-3xl text-sky-600 text-outline-sm text-center mb-5">OPÇÕES DO JOGO</h2>
+            <div class="space-y-3 font-bold text-stone-800 text-sm">
+                <div class="flex items-center justify-between bg-white p-3 rounded-2xl border-2 border-amber-200">
+                    <span>Efeitos Sonoros</span>
+                    <button id="opt-sfx" class="btn-stone px-4 py-1.5 rounded-xl bg-emerald-500 text-white font-extrabold">ATIVADO</button>
+                </div>
+                <div class="flex items-center justify-between bg-white p-3 rounded-2xl border-2 border-amber-200">
+                    <span>Música Tribal</span>
+                    <button id="opt-music" class="btn-stone px-4 py-1.5 rounded-xl bg-emerald-500 text-white font-extrabold">ATIVADA</button>
+                </div>
+                <div class="flex items-center justify-between bg-white p-3 rounded-2xl border-2 border-amber-200">
+                    <span>Modo Cooperativo Local (2P)</span>
+                    <button id="opt-coop" class="btn-stone px-4 py-1.5 rounded-xl bg-stone-400 text-white font-extrabold">DESATIVADO</button>
+                </div>
+                <div class="flex items-center justify-between bg-white p-3 rounded-2xl border-2 border-amber-200">
+                    <span>Botões Touch na Tela</span>
+                    <button id="opt-touch" class="btn-stone px-4 py-1.5 rounded-xl bg-emerald-500 text-white font-extrabold">AUTO</button>
+                </div>
+                <button id="opt-reset-save" class="btn-stone w-full py-2.5 bg-rose-100 border-2 border-rose-400 text-rose-800 rounded-2xl font-extrabold text-xs">
+                    Apagar Todo o Progresso Salvo
+                </button>
+            </div>
+            <button id="btn-close-options" class="btn-stone w-full mt-5 py-3 bg-sky-500 border-4 border-sky-900 rounded-2xl font-stone text-xl text-white text-outline-sm">
+                CONFIRMAR
+            </button>
+        </div>
+    </div>
+
+    <!-- TELA 5: GUIA & CRÉDITOS -->
+    <div id="screen-credits" class="hidden fixed inset-0 z-30 flex items-center justify-center p-4 bg-stone-950/80 backdrop-blur-md">
+        <div class="bg-amber-50 border-4 border-amber-900 rounded-3xl p-5 sm:p-6 w-full max-w-xl max-h-[90vh] overflow-y-auto shadow-2xl">
+            <h2 class="font-stone text-3xl text-purple-600 text-outline-sm text-center mb-3">GUIA PRÉ-HISTÓRICO</h2>
+            <div class="space-y-2.5 text-xs sm:text-sm text-stone-700 mb-4">
+                <div class="bg-white p-3 rounded-2xl border-2 border-orange-200">
+                    <strong class="text-orange-700">🦴 Bruno Pedregulho:</strong> Forte e resistente. Segure o ataque para carregar uma <strong>Onda de Choque</strong> que quebra blocos de pedra frágil e derrota Lagartos-Espinho!
+                </div>
+                <div class="bg-white p-3 rounded-2xl border-2 border-emerald-200">
+                    <strong class="text-emerald-700">🌿 Luna Cascalho:</strong> Ágil e acrobática. Possui <strong>Pulo Duplo</strong> e usa seu <strong>Chicote de Cipó</strong> para se pendurar em argolas aéreas!
+                </div>
+                <div class="bg-white p-3 rounded-2xl border-2 border-sky-200">
+                    <strong class="text-sky-700">🦕 Dinossauros &amp; Puzzles:</strong> Suba no <strong>Braquiossauro</strong> para alcançar lugares altos, monte no <strong>Velociraptor</strong> para correr sobre esteiras e empurre rochas sobre botões!
+                </div>
+                <div class="bg-amber-100 p-3 rounded-2xl border border-amber-400 font-bold text-stone-800">
+                    <strong>Teclado (1P):</strong> Setas/WASD = Mover &amp; Pular | X ou J = Atacar (Segure p/ Carregar) | C ou K = Trocar Herói | E = Interagir/Montar.<br>
+                    <strong>Co-op (2P):</strong> J1 usa WASD + F (Ataque) | J2 (Luna) usa Setas + Enter/Shift.
+                </div>
+            </div>
+            <button id="btn-close-credits" class="btn-stone w-full py-3 bg-purple-500 border-4 border-purple-900 rounded-2xl font-stone text-xl text-white text-outline-sm">
+                VOLTAR AO MENU
+            </button>
+        </div>
+    </div>
+
+    <!-- MODAL DE PAUSA -->
+    <div id="modal-pause" class="hidden fixed inset-0 z-40 flex items-center justify-center p-4 bg-stone-950/75 backdrop-blur-sm">
+        <div class="bg-amber-50 border-4 border-amber-900 rounded-3xl p-6 w-full max-w-xs text-center shadow-2xl">
+            <h2 class="font-stone text-4xl text-amber-500 text-outline-sm mb-5">PAUSADO</h2>
+            <div class="flex flex-col gap-3">
+                <button id="btn-pause-resume" class="btn-stone py-3 bg-emerald-500 border-4 border-emerald-900 rounded-2xl font-stone text-xl text-white text-outline-sm">CONTINUAR</button>
+                <button id="btn-pause-restart" class="btn-stone py-3 bg-sky-500 border-4 border-sky-900 rounded-2xl font-stone text-xl text-white text-outline-sm">REINICIAR FASE</button>
+                <button id="btn-pause-menu" class="btn-stone py-3 bg-rose-500 border-4 border-rose-900 rounded-2xl font-stone text-xl text-white text-outline-sm">MAPA / MENU</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL DE VITÓRIA -->
+    <div id="modal-victory" class="hidden fixed inset-0 z-40 flex items-center justify-center p-4 bg-stone-950/80 backdrop-blur-sm">
+        <div class="bg-amber-50 border-4 border-amber-700 rounded-3xl p-6 w-full max-w-sm text-center shadow-2xl">
+            <div class="inline-block bg-emerald-500 text-white font-extrabold text-xs px-3 py-1 rounded-full uppercase mb-1">Fase Concluída!</div>
+            <h2 class="font-stone text-4xl text-amber-400 text-outline mb-2">VITÓRIA!</h2>
+
+            <div id="victory-stars" class="flex justify-center gap-3 my-3 text-4xl">⭐⭐⭐</div>
+
+            <div class="bg-white border-2 border-amber-200 rounded-2xl p-3.5 mb-4 space-y-1.5 text-sm font-bold text-stone-700">
+                <div class="flex justify-between"><span>Pontuação:</span><strong id="vic-score" class="text-stone-950 font-stone text-lg">0</strong></div>
+                <div class="flex justify-between"><span>Conchas Coletadas:</span><strong id="vic-shells" class="text-amber-600">+0 🐚</strong></div>
+                <div class="flex justify-between"><span>Fragmentos:</span><strong id="vic-crystals" class="text-sky-600">0/3 💎</strong></div>
+                <div class="flex justify-between"><span>Tempo:</span><strong id="vic-time">00:00</strong></div>
+                <div id="vic-subquest" class="text-xs text-emerald-600 font-extrabold pt-1 border-t border-stone-100">✔ Objetivo Extra Completo!</div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+                <button id="btn-vic-replay" class="btn-stone py-3 bg-sky-500 border-4 border-sky-900 rounded-2xl font-stone text-lg text-white text-outline-sm">REPETIR</button>
+                <button id="btn-vic-next" class="btn-stone py-3 bg-emerald-500 border-4 border-emerald-900 rounded-2xl font-stone text-lg text-white text-outline-sm">PRÓXIMA</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL DE DERROTA -->
+    <div id="modal-defeat" class="hidden fixed inset-0 z-40 flex items-center justify-center p-4 bg-stone-950/80 backdrop-blur-sm">
+        <div class="bg-amber-50 border-4 border-rose-900 rounded-3xl p-6 w-full max-w-sm text-center shadow-2xl">
+            <h2 class="font-stone text-4xl text-rose-500 text-outline mb-2">QUE PEDRADA!</h2>
+            <p class="text-stone-600 font-bold text-sm mb-5">Bruno e Luna ficaram sem energia. Tente novamente do último checkpoint ou reinicie a fase!</p>
+            <div class="flex flex-col gap-3">
+                <button id="btn-def-checkpoint" class="btn-stone py-3 bg-emerald-500 border-4 border-emerald-900 rounded-2xl font-stone text-xl text-white text-outline-sm">VOLTAR AO CHECKPOINT</button>
+                <button id="btn-def-restart" class="btn-stone py-2.5 bg-amber-400 border-4 border-amber-900 rounded-2xl font-stone text-lg text-white text-outline-sm">REINICIAR FASE</button>
+                <button id="btn-def-map" class="btn-stone py-2.5 bg-stone-500 border-4 border-stone-800 rounded-2xl font-stone text-base text-white text-outline-sm">MAPA DO VALE</button>
+            </div>
         </div>
     </div>
 
     <script>
-        // ===== DOIS BARALHOS REAIS (104 cartas) =====
-        // Imagens oficiais do Deck of Cards API (domínio público para uso em jogos)
-        // Com 2 baralhos temos 2 cópias de cada carta → até 52 pares idênticos
-        const CARD_IMG_BASE = 'https://deckofcardsapi.com/static/img/';
-        const CARD_BACK = CARD_IMG_BASE + 'back.png';
+    /**
+     * ============================================================================
+     * MÓDULO 1: AudioEngine - Áudio Procedural Pré-Histórico (Web Audio API)
+     * ============================================================================
+     */
+    const AudioEngine = (() => {
+        let ctx = null;
+        let sfxOn = true;
+        let musicOn = true;
+        let musicTimer = null;
+        let step = 0;
 
-        const RANKS = ['A','2','3','4','5','6','7','8','9','0','J','Q','K']; // 0 = 10
-        const SUITS = ['H','D','C','S']; // Hearts, Diamonds, Clubs, Spades
-
-        // Gera todas as 52 cartas únicas no formato do API (AH, 2D, 0C, KS...)
-        function fullDeck() {
-            const deck = [];
-            for (const s of SUITS) {
-                for (const r of RANKS) {
-                    deck.push(r + s);
-                }
+        function ensureContext() {
+            if (!ctx) {
+                const AC = window.AudioContext || window.webkitAudioContext;
+                if (AC) ctx = new AC();
             }
-            return deck;
+            if (ctx && ctx.state === 'suspended') ctx.resume();
         }
 
-        const PRESETS = {
-            easy:   { pairs: 8 },
-            medium: { pairs: 13 },
-            hard:   { pairs: 20 },
-            expert: { pairs: 32 },
-            master: { pairs: 52 }  // dois baralhos completos (52 pares idênticos)
+        function tone(freq, type, dur, vol = 0.14, endFreq = null) {
+            if (!sfxOn) return;
+            ensureContext();
+            if (!ctx) return;
+
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, ctx.currentTime);
+            if (endFreq) {
+                osc.frequency.exponentialRampToValueAtTime(Math.max(25, endFreq), ctx.currentTime + dur);
+            }
+            gain.gain.setValueAtTime(vol, ctx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start();
+            osc.stop(ctx.currentTime + dur);
+        }
+
+        function noise(dur, vol = 0.2, cutoff = 700) {
+            if (!sfxOn) return;
+            ensureContext();
+            if (!ctx) return;
+            const len = Math.floor(ctx.sampleRate * dur);
+            const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+            const data = buf.getChannelData(0);
+            for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+
+            const src = ctx.createBufferSource();
+            src.buffer = buf;
+
+            const filter = ctx.createBiquadFilter();
+            filter.type = 'lowpass';
+            filter.frequency.setValueAtTime(cutoff, ctx.currentTime);
+
+            const gain = ctx.createGain();
+            gain.gain.setValueAtTime(vol, ctx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+
+            src.connect(filter);
+            filter.connect(gain);
+            gain.connect(ctx.destination);
+            src.start();
+        }
+
+        const sfx = {
+            jump: () => tone(240, 'sine', 0.18, 0.16, 520),
+            doubleJump: () => tone(380, 'triangle', 0.2, 0.16, 760),
+            club: () => {
+                tone(160, 'triangle', 0.14, 0.18, 70);
+                noise(0.1, 0.14, 850);
+            },
+            shockwave: () => {
+                tone(110, 'sawtooth', 0.35, 0.26, 35);
+                noise(0.35, 0.3, 500);
+            },
+            whip: () => tone(620, 'sine', 0.12, 0.15, 290),
+            shell: () => {
+                tone(740, 'sine', 0.09, 0.14, 980);
+            },
+            crystal: () => {
+                tone(587.33, 'triangle', 0.12, 0.2);
+                setTimeout(() => tone(880, 'triangle', 0.18, 0.2), 70);
+                setTimeout(() => tone(1174.66, 'sine', 0.25, 0.22), 140);
+            },
+            heart: () => {
+                tone(440, 'sine', 0.12, 0.18, 660);
+                setTimeout(() => tone(660, 'sine', 0.18, 0.18, 880), 80);
+            },
+            breakRock: () => {
+                tone(105, 'square', 0.24, 0.22, 40);
+                noise(0.25, 0.25, 650);
+            },
+            enemyHit: () => {
+                tone(260, 'sawtooth', 0.15, 0.18, 120);
+            },
+            playerHurt: () => {
+                tone(220, 'sawtooth', 0.32, 0.24, 75);
+                noise(0.2, 0.2, 500);
+            },
+            checkpoint: () => {
+                [392, 523.25, 659.25].forEach((n, i) => setTimeout(() => tone(n, 'triangle', 0.16, 0.18), i * 80));
+            },
+            switchClick: () => tone(310, 'square', 0.1, 0.15, 480),
+            victory: () => {
+                [523.25, 659.25, 783.99, 1046.5].forEach((n, i) => setTimeout(() => tone(n, 'triangle', 0.26, 0.22), i * 115));
+            },
+            defeat: () => {
+                [349.23, 311.13, 277.18, 220].forEach((n, i) => setTimeout(() => tone(n, 'sawtooth', 0.28, 0.18), i * 160));
+            }
         };
 
-        let totalPairs = 13;
-        let cardsA = [], cardsB = [];
-        let flipped = [];
-        let lock = false;
-        let matched = 0;
-        let moves = 0;
-        let acertos = 0, erros = 0;
-        let score = 0;
-        let isPeeking = false;
-        let soundOn = true;
-        let volume = 0.7;
-        let timerInterval = null;
-        let startTime = 0;
-        let elapsed = 0;
-        let audioCtx = null;
-        let dealGeneration = 0; // evita animações sobrepostas ao reiniciar
+        // Trilha alegre com marimba de pedra + tambor tribal
+        function startMusic() {
+            stopMusic();
+            if (!musicOn) return;
+            const scale = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 440.00, 392.00];
+            step = 0;
+            musicTimer = setInterval(() => {
+                if (!musicOn || !ctx || ctx.state !== 'running') return;
+                // Marimba de pedra
+                const note = scale[step % scale.length];
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(note, ctx.currentTime);
+                gain.gain.setValueAtTime(0.032, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.0008, ctx.currentTime + 0.22);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start();
+                osc.stop(ctx.currentTime + 0.24);
 
-        function ensureAudio() {
-            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-            if (audioCtx.state === 'suspended') audioCtx.resume();
+                // Tambor tribal nos tempos pares
+                if (step % 2 === 0) {
+                    const drum = ctx.createOscillator();
+                    const dGain = ctx.createGain();
+                    drum.type = 'sine';
+                    drum.frequency.setValueAtTime(step % 4 === 0 ? 115 : 88, ctx.currentTime);
+                    drum.frequency.exponentialRampToValueAtTime(42, ctx.currentTime + 0.12);
+                    dGain.gain.setValueAtTime(0.05, ctx.currentTime);
+                    dGain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.13);
+                    drum.connect(dGain);
+                    dGain.connect(ctx.destination);
+                    drum.start();
+                    drum.stop(ctx.currentTime + 0.14);
+                }
+                step++;
+            }, 340);
         }
 
-        function playTone(freq, duration, type = 'sine', vol = 0.3) {
-            if (!soundOn) return;
-            ensureAudio();
-            const osc = audioCtx.createOscillator();
-            const gain = audioCtx.createGain();
-            osc.type = type;
-            osc.frequency.value = freq;
-            gain.gain.setValueAtTime(vol * volume, audioCtx.currentTime);
-            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
-            osc.connect(gain);
-            gain.connect(audioCtx.destination);
-            osc.start();
-            osc.stop(audioCtx.currentTime + duration);
+        function stopMusic() {
+            if (musicTimer) {
+                clearInterval(musicTimer);
+                musicTimer = null;
+            }
         }
 
-        function sfxFlip() {
-            playTone(420, 0.08, 'triangle', 0.25);
-            setTimeout(() => playTone(580, 0.06, 'triangle', 0.2), 40);
+        return {
+            ensureContext,
+            sfx,
+            startMusic,
+            stopMusic,
+            get sfxOn() { return sfxOn; },
+            set sfxOn(v) { sfxOn = v; },
+            get musicOn() { return musicOn; },
+            set musicOn(v) {
+                musicOn = v;
+                if (v) startMusic(); else stopMusic();
+            }
+        };
+    })();
+
+    /**
+     * ============================================================================
+     * MÓDULO 2: SaveManager - Persistência Automática em localStorage
+     * ============================================================================
+     */
+    const SaveManager = (() => {
+        const KEY = 'pedra_e_rolinho_save_v1';
+        const defaultState = {
+            unlockedLevel: 1,
+            shells: 0,
+            levels: {}, // { "1": { completed: true, stars: 3, crystals: [true, true, true], bestScore: 3200 } }
+            upgrades: {
+                extraHeart: false,
+                strongClub: false,
+                valleyMap: false,
+                goldenOutfit: false
+            }
+        };
+
+        let state = load();
+
+        function load() {
+            try {
+                const raw = localStorage.getItem(KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    return {
+                        ...defaultState,
+                        ...parsed,
+                        upgrades: { ...defaultState.upgrades, ...(parsed.upgrades || {}) }
+                    };
+                }
+            } catch (e) {}
+            return JSON.parse(JSON.stringify(defaultState));
         }
-        function sfxMatch() {
-            playTone(523, 0.1, 'sine', 0.3);
-            setTimeout(() => playTone(659, 0.12, 'sine', 0.3), 80);
-            setTimeout(() => playTone(784, 0.18, 'sine', 0.35), 160);
+
+        function save() {
+            try {
+                localStorage.setItem(KEY, JSON.stringify(state));
+            } catch (e) {}
         }
-        function sfxWrong() {
-            playTone(220, 0.15, 'sawtooth', 0.2);
-            setTimeout(() => playTone(180, 0.2, 'sawtooth', 0.18), 100);
+
+        function reset() {
+            state = JSON.parse(JSON.stringify(defaultState));
+            save();
         }
-        function sfxWin() {
-            [523, 659, 784, 1046, 784, 1046].forEach((n, i) =>
-                setTimeout(() => playTone(n, 0.2, 'sine', 0.35), i * 120)
+
+        return {
+            get data() { return state; },
+            save,
+            reset
+        };
+    })();
+
+    /**
+     * ============================================================================
+     * MÓDULO 3: ParticleSystem - Partículas, Poeira, Estilhaços e Popups
+     * ============================================================================
+     */
+    const ParticleSystem = (() => {
+        let particles = [];
+        let popups = [];
+
+        function burst(x, y, color = '#d97706', count = 12, speed = 4.5, gravity = 0.25) {
+            for (let i = 0; i < count; i++) {
+                const ang = Math.random() * Math.PI * 2;
+                const spd = 1 + Math.random() * speed;
+                particles.push({
+                    x, y,
+                    vx: Math.cos(ang) * spd,
+                    vy: Math.sin(ang) * spd - 1.5,
+                    size: 4 + Math.random() * 6,
+                    color,
+                    alpha: 1,
+                    decay: 0.02 + Math.random() * 0.015,
+                    gravity,
+                    shape: Math.random() > 0.5 ? 'circle' : 'rect'
+                });
+            }
+        }
+
+        function shockwave(x, y, color = '#fbbf24', maxR = 110) {
+            particles.push({
+                x, y, vx: 0, vy: 0,
+                size: 12, maxR,
+                color, alpha: 0.9, decay: 0.055,
+                gravity: 0, shape: 'ring'
+            });
+        }
+
+        function popup(x, y, text, color = '#fde047') {
+            popups.push({ x, y, text, color, alpha: 1, vy: -1.3 });
+        }
+
+        function update() {
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                if (p.shape === 'ring') {
+                    p.size += (p.maxR - p.size) * 0.25;
+                    p.alpha -= p.decay;
+                } else {
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.vy += p.gravity;
+                    p.alpha -= p.decay;
+                }
+                if (p.alpha <= 0) particles.splice(i, 1);
+            }
+            for (let i = popups.length - 1; i >= 0; i--) {
+                const pop = popups[i];
+                pop.y += pop.vy;
+                pop.alpha -= 0.018;
+                if (pop.alpha <= 0) popups.splice(i, 1);
+            }
+        }
+
+        function draw(ctx, camX, camY) {
+            for (const p of particles) {
+                ctx.save();
+                ctx.globalAlpha = Math.max(0, p.alpha);
+                const sx = p.x - camX;
+                const sy = p.y - camY;
+                if (p.shape === 'ring') {
+                    ctx.strokeStyle = p.color;
+                    ctx.lineWidth = 5;
+                    ctx.beginPath();
+                    ctx.arc(sx, sy, p.size, 0, Math.PI * 2);
+                    ctx.stroke();
+                } else if (p.shape === 'circle') {
+                    ctx.fillStyle = p.color;
+                    ctx.beginPath();
+                    ctx.arc(sx, sy, p.size * 0.5, 0, Math.PI * 2);
+                    ctx.fill();
+                } else {
+                    ctx.fillStyle = p.color;
+                    ctx.fillRect(sx - p.size * 0.5, sy - p.size * 0.5, p.size, p.size);
+                }
+                ctx.restore();
+            }
+
+            for (const pop of popups) {
+                ctx.save();
+                ctx.globalAlpha = Math.max(0, pop.alpha);
+                ctx.font = '800 18px "Fredoka One", cursive';
+                ctx.textAlign = 'center';
+                ctx.lineWidth = 4;
+                ctx.strokeStyle = '#1c1917';
+                ctx.strokeText(pop.text, pop.x - camX, pop.y - camY);
+                ctx.fillStyle = pop.color;
+                ctx.fillText(pop.text, pop.x - camX, pop.y - camY);
+                ctx.restore();
+            }
+        }
+
+        function clear() {
+            particles = [];
+            popups = [];
+        }
+
+        return { burst, shockwave, popup, update, draw, clear };
+    })();
+
+    /**
+     * ============================================================================
+     * MÓDULO 4: PhysicsEngine - Colisões AABB, Rampas, Plataformas Móveis e Empurrão
+     * ============================================================================
+     */
+    const PhysicsEngine = (() => {
+        const GRAVITY = 0.62;
+        const MAX_FALL_SPEED = 16;
+
+        function aabb(a, b) {
+            return (
+                a.x < b.x + b.w &&
+                a.x + a.w > b.x &&
+                a.y < b.y + b.h &&
+                a.y + a.h > b.y
             );
         }
-        function sfxClick() { playTone(800, 0.04, 'square', 0.15); }
 
-        function toggleSound() {
-            soundOn = !soundOn;
-            document.getElementById('btn-sound').innerText = soundOn ? '🔊 ON' : '🔇 OFF';
-            sfxClick();
-        }
-        function setVolume(v) { volume = v / 100; }
+        function resolveWorldCollisions(entity, solids, dynamicBoxes = []) {
+            entity.onGround = false;
+            entity.onWall = 0;
 
-        function startTimer() {
-            stopTimer();
-            startTime = Date.now() - elapsed;
-            timerInterval = setInterval(() => {
-                elapsed = Date.now() - startTime;
-                updateTimerDisplay();
-            }, 200);
+            // 1. Movimento Horizontal
+            entity.x += entity.vx;
+            for (const s of solids) {
+                if (s.broken || s.open) continue;
+                if (s.oneWay) continue;
+                if (aabb(entity, s)) {
+                    if (entity.vx > 0) {
+                        entity.x = s.x - entity.w;
+                        entity.onWall = 1;
+                    } else if (entity.vx < 0) {
+                        entity.x = s.x + s.w;
+                        entity.onWall = -1;
+                    }
+                    entity.vx = 0;
+                }
+            }
+
+            // Empurrar rochas móveis
+            for (const box of dynamicBoxes) {
+                if (aabb(entity, box)) {
+                    if (entity.canPush) {
+                        const pushDir = entity.vx > 0 ? 1 : -1;
+                        box.vx = pushDir * 2.4;
+                        if (pushDir > 0) entity.x = box.x - entity.w;
+                        else entity.x = box.x + box.w;
+                    } else {
+                        if (entity.vx > 0) entity.x = box.x - entity.w;
+                        else if (entity.vx < 0) entity.x = box.x + box.w;
+                        entity.vx = 0;
+                    }
+                }
+            }
+
+            // 2. Movimento Vertical
+            entity.y += entity.vy;
+            for (const s of solids) {
+                if (s.broken || s.open) continue;
+                if (aabb(entity, s)) {
+                    if (s.oneWay) {
+                        // Plataforma atravessável por baixo
+                        if (entity.vy >= 0 && entity.y + entity.h - entity.vy <= s.y + 10) {
+                            entity.y = s.y - entity.h;
+                            entity.vy = 0;
+                            entity.onGround = true;
+                            if (s.moveVx) entity.x += s.moveVx;
+                        }
+                    } else {
+                        if (entity.vy > 0) {
+                            entity.y = s.y - entity.h;
+                            entity.vy = 0;
+                            entity.onGround = true;
+                            if (s.moveVx) entity.x += s.moveVx;
+                            if (s.crumble && !s.crumbling) {
+                                s.crumbling = true;
+                                s.crumbleTimer = 45;
+                            }
+                        } else if (entity.vy < 0) {
+                            entity.y = s.y + s.h;
+                            entity.vy = 0;
+                        }
+                    }
+                }
+            }
+
+            for (const box of dynamicBoxes) {
+                if (aabb(entity, box)) {
+                    if (entity.vy > 0 && entity.y + entity.h - entity.vy <= box.y + 12) {
+                        entity.y = box.y - entity.h;
+                        entity.vy = 0;
+                        entity.onGround = true;
+                    }
+                }
+            }
         }
-        function stopTimer() {
-            if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+
+        return { GRAVITY, MAX_FALL_SPEED, aabb, resolveWorldCollisions };
+    })();
+
+    /**
+     * ============================================================================
+     * MÓDULO 5: LevelData - 12 Fases Originais em 4 Mundos + 4 Chefões + Veículo
+     * ============================================================================
+     */
+    const LevelData = (() => {
+        // Fábrica auxiliar de fases estruturadas e jogáveis
+        const LEVELS = [
+            // ================= MUNDO 1: VILA DE ROCHA BRANCA =================
+            {
+                id: 1,
+                world: 1,
+                worldName: "Vila de Rocha Branca",
+                name: "Bom Dia, Rocha Branca!",
+                subquest: "Colete pelo menos 12 Conchas",
+                subquestType: "shells",
+                subquestTarget: 12,
+                theme: "village",
+                length: 2600,
+                hint: "Use Setas/WASD para andar e Espaço/W para pular. Use [X] para bater com a clava!",
+                platforms: [
+                    { x: 0, y: 460, w: 680, h: 160, type: "stone" },
+                    { x: 750, y: 460, w: 520, h: 160, type: "stone" },
+                    { x: 920, y: 360, w: 140, h: 22, type: "wood", oneWay: true },
+                    { x: 1340, y: 430, w: 560, h: 190, type: "stone" },
+                    { x: 1520, y: 310, w: 120, h: 22, type: "wood", oneWay: true },
+                    { x: 1980, y: 460, w: 650, h: 160, type: "stone" }
+                ],
+                breakables: [
+                    { x: 1120, y: 380, w: 45, h: 80 }
+                ],
+                checkpoints: [
+                    { x: 1380, y: 370 }
+                ],
+                enemies: [
+                    { type: "rockling", x: 520, y: 425, minX: 420, maxX: 640 },
+                    { type: "rockling", x: 1180, y: 425, minX: 1140, maxX: 1250 },
+                    { type: "saber", x: 1750, y: 395, minX: 1450, maxX: 1870 }
+                ],
+                dinos: [
+                    { type: "brachio", x: 1460, y: 330 }
+                ],
+                shells: [
+                    { x: 260, y: 420 }, { x: 300, y: 420 }, { x: 340, y: 420 },
+                    { x: 715, y: 390 },
+                    { x: 950, y: 320 }, { x: 990, y: 320 }, { x: 1030, y: 320 },
+                    { x: 1550, y: 270 }, { x: 1590, y: 270 },
+                    { x: 2100, y: 420 }, { x: 2140, y: 420 }, { x: 2180, y: 420 }, { x: 2220, y: 420 }
+                ],
+                crystals: [
+                    { x: 990, y: 265 },
+                    { x: 1580, y: 170 }, // Alcançável subindo no Braquiossauro
+                    { x: 2320, y: 390 }
+                ],
+                powerups: [
+                    { type: "magnet", x: 840, y: 420 }
+                ],
+                goal: { x: 2480, y: 370 }
+            },
+            {
+                id: 2,
+                world: 1,
+                worldName: "Vila de Rocha Branca",
+                name: "Ponte das Pedras Rolantes",
+                subquest: "Derrote 4 inimigos no caminho",
+                subquestType: "kills",
+                subquestTarget: 4,
+                theme: "village",
+                length: 2900,
+                hint: "Empurre a rocha redonda sobre o botão de pedra para abrir o portão!",
+                platforms: [
+                    { x: 0, y: 460, w: 820, h: 160, type: "stone" },
+                    { x: 890, y: 460, w: 680, h: 160, type: "stone" },
+                    { x: 1050, y: 350, w: 140, h: 22, type: "wood", oneWay: true },
+                    { x: 1650, y: 420, w: 620, h: 200, type: "stone" },
+                    { x: 2350, y: 460, w: 600, h: 160, type: "stone" }
+                ],
+                pushRocks: [
+                    { x: 430, y: 400, w: 54, h: 54 }
+                ],
+                buttons: [
+                    { x: 610, y: 448, w: 48, h: 12, targetGate: 0 }
+                ],
+                gates: [
+                    { x: 740, y: 340, w: 28, h: 120, open: false }
+                ],
+                checkpoints: [
+                    { x: 1680, y: 360 }
+                ],
+                enemies: [
+                    { type: "rockling", x: 300, y: 425, minX: 220, maxX: 400 },
+                    { type: "bubble", x: 1120, y: 270, minX: 980, maxX: 1320 },
+                    { type: "saber", x: 1420, y: 425, minX: 1200, maxX: 1540 },
+                    { type: "rockling", x: 1960, y: 385, minX: 1800, maxX: 2200 },
+                    { type: "thief", x: 2520, y: 320, minX: 2380, maxX: 2750 }
+                ],
+                shells: [
+                    { x: 240, y: 420 }, { x: 280, y: 420 },
+                    { x: 1080, y: 310 }, { x: 1120, y: 310 }, { x: 1160, y: 310 },
+                    { x: 1850, y: 380 }, { x: 1890, y: 380 }, { x: 1930, y: 380 },
+                    { x: 2450, y: 420 }, { x: 2490, y: 420 }, { x: 2530, y: 420 }
+                ],
+                crystals: [
+                    { x: 750, y: 285 },
+                    { x: 1610, y: 330 },
+                    { x: 2680, y: 380 }
+                ],
+                powerups: [
+                    { type: "shield", x: 1350, y: 420 },
+                    { type: "heart", x: 2180, y: 380 }
+                ],
+                goal: { x: 2800, y: 370 }
+            },
+            {
+                id: 3,
+                world: 1,
+                worldName: "Vila de Rocha Branca",
+                name: "Arena do Mestre Rocha-Trovão",
+                subquest: "Vença sem perder todas as vidas iniciais",
+                subquestType: "survive",
+                subquestTarget: 1,
+                theme: "village",
+                length: 1450,
+                hint: "CHEFÃO! Desvie dos saltos do Mestre Rocha-Trovão e acerte-o com a clava quando ele ficar tonto!",
+                platforms: [
+                    { x: 0, y: 470, w: 1450, h: 160, type: "stone" },
+                    { x: 240, y: 350, w: 150, h: 22, type: "wood", oneWay: true },
+                    { x: 1040, y: 350, w: 150, h: 22, type: "wood", oneWay: true }
+                ],
+                boss: {
+                    type: "thunderRock",
+                    name: "Mestre Rocha-Trovão",
+                    x: 1050,
+                    y: 350,
+                    hp: 120
+                },
+                shells: [
+                    { x: 270, y: 310 }, { x: 310, y: 310 }, { x: 350, y: 310 },
+                    { x: 1070, y: 310 }, { x: 1110, y: 310 }, { x: 1150, y: 310 }
+                ],
+                crystals: [
+                    { x: 310, y: 250 },
+                    { x: 720, y: 270 },
+                    { x: 1110, y: 250 }
+                ],
+                powerups: [
+                    { type: "heart", x: 720, y: 430 }
+                ],
+                goal: { x: 1320, y: 380, lockedUntilBossDead: true }
+            },
+
+            // ================= MUNDO 2: FLORESTA DOS CIPÓS =================
+            {
+                id: 4,
+                world: 2,
+                worldName: "Floresta dos Cipós",
+                name: "Cipós de Luna Cascalho",
+                subquest: "Colete 15 Conchas na copa das árvores",
+                subquestType: "shells",
+                subquestTarget: 15,
+                theme: "forest",
+                length: 3000,
+                hint: "Troque para LUNA [C] para usar Pulo Duplo e pendurar-se nas argolas de cipó!",
+                platforms: [
+                    { x: 0, y: 460, w: 620, h: 160, type: "wood" },
+                    { x: 740, y: 420, w: 450, h: 200, type: "wood" },
+                    { x: 1360, y: 380, w: 460, h: 240, type: "wood" },
+                    { x: 1500, y: 260, w: 150, h: 20, type: "wood", oneWay: true },
+                    { x: 1960, y: 440, w: 450, h: 180, type: "wood" },
+                    { x: 2500, y: 460, w: 550, h: 160, type: "wood" }
+                ],
+                vines: [
+                    { x: 680, y: 250 },
+                    { x: 1275, y: 220 },
+                    { x: 1890, y: 240 }
+                ],
+                checkpoints: [
+                    { x: 1410, y: 320 }
+                ],
+                enemies: [
+                    { type: "bubble", x: 520, y: 310, minX: 380, maxX: 600 },
+                    { type: "saber", x: 1020, y: 385, minX: 780, maxX: 1150 },
+                    { type: "thief", x: 1650, y: 260, minX: 1420, maxX: 1800 },
+                    { type: "rockling", x: 2200, y: 405, minX: 2000, maxX: 2360 }
+                ],
+                shells: [
+                    { x: 300, y: 420 }, { x: 340, y: 420 }, { x: 380, y: 420 },
+                    { x: 680, y: 320 },
+                    { x: 900, y: 380 }, { x: 940, y: 380 }, { x: 980, y: 380 },
+                    { x: 1530, y: 220 }, { x: 1570, y: 220 }, { x: 1610, y: 220 },
+                    { x: 2100, y: 400 }, { x: 2140, y: 400 }, { x: 2180, y: 400 },
+                    { x: 2640, y: 420 }, { x: 2680, y: 420 }, { x: 2720, y: 420 }
+                ],
+                crystals: [
+                    { x: 680, y: 180 },
+                    { x: 1570, y: 150 },
+                    { x: 2455, y: 340 }
+                ],
+                powerups: [
+                    { type: "boots", x: 820, y: 380 }
+                ],
+                goal: { x: 2900, y: 370 }
+            },
+            {
+                id: 5,
+                world: 2,
+                worldName: "Floresta dos Cipós",
+                name: "A Grande Corrida do Tronco-Móvel!",
+                subquest: "Colete 18 Conchas na pista",
+                subquestType: "shells",
+                subquestTarget: 18,
+                theme: "forest",
+                isVehicleRace: true,
+                length: 4200,
+                hint: "FASE DE VEÍCULO! Bruno acelera o Tronco-Móvel com os pés! Pule pedras e buracos!",
+                platforms: [
+                    { x: 0, y: 470, w: 1200, h: 160, type: "wood" },
+                    { x: 1320, y: 470, w: 1100, h: 160, type: "wood" },
+                    { x: 2550, y: 470, w: 1700, h: 160, type: "wood" }
+                ],
+                hazards: [
+                    { type: "spikes", x: 680, y: 446, w: 64, h: 24 },
+                    { type: "spikes", x: 1680, y: 446, w: 64, h: 24 },
+                    { type: "spikes", x: 2120, y: 446, w: 64, h: 24 },
+                    { type: "spikes", x: 3050, y: 446, w: 80, h: 24 },
+                    { type: "spikes", x: 3560, y: 446, w: 80, h: 24 }
+                ],
+                checkpoints: [
+                    { x: 1900, y: 410 }
+                ],
+                enemies: [
+                    { type: "rockling", x: 960, y: 435, minX: 880, maxX: 1120 },
+                    { type: "saber", x: 2820, y: 435, minX: 2650, maxX: 2980 }
+                ],
+                shells: Array.from({ length: 22 }, (_, i) => ({
+                    x: 420 + i * 165,
+                    y: i % 3 === 1 ? 350 : 425
+                })),
+                crystals: [
+                    { x: 1260, y: 340 },
+                    { x: 2485, y: 330 },
+                    { x: 3600, y: 330 }
+                ],
+                powerups: [
+                    { type: "shield", x: 1450, y: 420 },
+                    { type: "magnet", x: 2700, y: 420 }
+                ],
+                goal: { x: 4050, y: 380 }
+            },
+            {
+                id: 6,
+                world: 2,
+                worldName: "Floresta dos Cipós",
+                name: "Covil da Rainha Planta-Carnívora",
+                subquest: "Vença a Rainha da Selva",
+                subquestType: "survive",
+                subquestTarget: 1,
+                theme: "forest",
+                length: 1500,
+                hint: "CHEFÃO 2! Use as plataformas laterais para desviar dos esporos e ataque o bulbo!",
+                platforms: [
+                    { x: 0, y: 470, w: 1500, h: 160, type: "wood" },
+                    { x: 180, y: 350, w: 170, h: 22, type: "wood", oneWay: true },
+                    { x: 1120, y: 350, w: 170, h: 22, type: "wood", oneWay: true }
+                ],
+                boss: {
+                    type: "carnivorePlant",
+                    name: "Rainha Planta-Carnívora",
+                    x: 1120,
+                    y: 330,
+                    hp: 150
+                },
+                shells: [
+                    { x: 210, y: 310 }, { x: 260, y: 310 }, { x: 310, y: 310 },
+                    { x: 1150, y: 310 }, { x: 1200, y: 310 }, { x: 1250, y: 310 }
+                ],
+                crystals: [
+                    { x: 260, y: 240 },
+                    { x: 750, y: 260 },
+                    { x: 1200, y: 240 }
+                ],
+                powerups: [
+                    { type: "heart", x: 750, y: 430 }
+                ],
+                goal: { x: 1370, y: 380, lockedUntilBossDead: true }
+            },
+
+            // ================= MUNDO 3: PEDREIRA PROFUNDA =================
+            {
+                id: 7,
+                world: 3,
+                worldName: "Pedreira Profunda",
+                name: "Galerias de Cristal e Alavancas",
+                subquest: "Derrote 5 inimigos na pedreira",
+                subquestType: "kills",
+                subquestTarget: 5,
+                theme: "quarry",
+                length: 3100,
+                hint: "Puxe alavancas com [E] (ou batendo nelas) e use ataque carregado contra Lagartos-Espinho!",
+                platforms: [
+                    { x: 0, y: 460, w: 780, h: 160, type: "stone" },
+                    { x: 860, y: 420, w: 180, h: 24, type: "stone", moveVx: 1.5, minX: 840, maxX: 1140 },
+                    { x: 1340, y: 460, w: 780, h: 160, type: "stone" },
+                    { x: 1520, y: 340, w: 140, h: 22, type: "wood", oneWay: true },
+                    { x: 2220, y: 460, w: 920, h: 160, type: "stone" }
+                ],
+                levers: [
+                    { x: 640, y: 424, targetGate: 0, pulled: false }
+                ],
+                gates: [
+                    { x: 735, y: 340, w: 28, h: 120, open: false }
+                ],
+                breakables: [
+                    { x: 1820, y: 380, w: 48, h: 80 }
+                ],
+                checkpoints: [
+                    { x: 1390, y: 400 }
+                ],
+                enemies: [
+                    { type: "spikyLizard", x: 480, y: 425, minX: 350, maxX: 590 },
+                    { type: "rockling", x: 1550, y: 425, minX: 1430, maxX: 1750 },
+                    { type: "mammoth", x: 1960, y: 405, minX: 1890, maxX: 2080 },
+                    { type: "spikyLizard", x: 2520, y: 425, minX: 2350, maxX: 2700 },
+                    { type: "bubble", x: 2780, y: 300, minX: 2600, maxX: 2920 }
+                ],
+                shells: [
+                    { x: 320, y: 420 }, { x: 360, y: 420 },
+                    { x: 960, y: 370 }, { x: 1000, y: 370 },
+                    { x: 1550, y: 300 }, { x: 1590, y: 300 },
+                    { x: 2420, y: 420 }, { x: 2460, y: 420 }, { x: 2500, y: 420 }
+                ],
+                crystals: [
+                    { x: 990, y: 290 },
+                    { x: 1980, y: 270 }, // Subindo no Mamute-Mecânico derrotado!
+                    { x: 2850, y: 360 }
+                ],
+                powerups: [
+                    { type: "hammer", x: 1680, y: 420 }
+                ],
+                goal: { x: 3000, y: 370 }
+            },
+            {
+                id: 8,
+                world: 3,
+                worldName: "Pedreira Profunda",
+                name: "Expresso do Velociraptor",
+                subquest: "Colete 16 Conchas nas cavernas",
+                subquestType: "shells",
+                subquestTarget: 16,
+                theme: "quarry",
+                length: 3250,
+                hint: "Monte no Velociraptor [E] para ganhar super velocidade e derrotar o Guarda de Pedra com uma rocha!",
+                platforms: [
+                    { x: 0, y: 460, w: 940, h: 160, type: "stone" },
+                    { x: 1050, y: 460, w: 950, h: 160, type: "stone" },
+                    { x: 2120, y: 460, w: 1150, h: 160, type: "stone" }
+                ],
+                pushRocks: [
+                    { x: 1320, y: 400, w: 56, h: 56 }
+                ],
+                dinos: [
+                    { type: "raptor", x: 360, y: 410 }
+                ],
+                checkpoints: [
+                    { x: 1100, y: 400 }
+                ],
+                enemies: [
+                    { type: "saber", x: 750, y: 425, minX: 580, maxX: 900 },
+                    { type: "stoneGuard", x: 1660, y: 402, minX: 1520, maxX: 1850 },
+                    { type: "mammoth", x: 2450, y: 405, minX: 2300, maxX: 2620 },
+                    { type: "thief", x: 2820, y: 300, minX: 2650, maxX: 3020 }
+                ],
+                shells: Array.from({ length: 18 }, (_, i) => ({
+                    x: 460 + i * 145,
+                    y: i % 4 === 2 ? 350 : 420
+                })),
+                crystals: [
+                    { x: 995, y: 330 },
+                    { x: 1750, y: 290 },
+                    { x: 2960, y: 350 }
+                ],
+                powerups: [
+                    { type: "heart", x: 2050, y: 340 }
+                ],
+                goal: { x: 3120, y: 370 }
+            },
+            {
+                id: 9,
+                world: 3,
+                worldName: "Pedreira Profunda",
+                name: "Coração do Golem de Cristal",
+                subquest: "Destrua o Golem de Cristal",
+                subquestType: "survive",
+                subquestTarget: 1,
+                theme: "quarry",
+                length: 1500,
+                hint: "CHEFÃO 3! O Golem dispara raios de cristal e invoca rochas. Ataque seu núcleo brilhante!",
+                platforms: [
+                    { x: 0, y: 470, w: 1500, h: 160, type: "stone" },
+                    { x: 220, y: 340, w: 160, h: 22, type: "stone", oneWay: true },
+                    { x: 1100, y: 340, w: 160, h: 22, type: "stone", oneWay: true }
+                ],
+                boss: {
+                    type: "crystalGolem",
+                    name: "Golem de Cristal",
+                    x: 1120,
+                    y: 330,
+                    hp: 185
+                },
+                shells: [
+                    { x: 240, y: 300 }, { x: 290, y: 300 }, { x: 340, y: 300 },
+                    { x: 1120, y: 300 }, { x: 1170, y: 300 }, { x: 1220, y: 300 }
+                ],
+                crystals: [
+                    { x: 290, y: 230 },
+                    { x: 750, y: 250 },
+                    { x: 1170, y: 230 }
+                ],
+                powerups: [
+                    { type: "shield", x: 750, y: 430 }
+                ],
+                goal: { x: 1370, y: 380, lockedUntilBossDead: true }
+            },
+
+            // ================= MUNDO 4: VULCÃO DO BARÃO =================
+            {
+                id: 10,
+                world: 4,
+                worldName: "Vulcão do Barão",
+                name: "Encostas de Magma",
+                subquest: "Derrote 5 criaturas vulcânicas",
+                subquestType: "kills",
+                subquestTarget: 5,
+                theme: "volcano",
+                length: 3200,
+                hint: "Cuidado com a lava e as plataformas instáveis que desmoronam após pisar!",
+                platforms: [
+                    { x: 0, y: 460, w: 680, h: 160, type: "volcano" },
+                    { x: 770, y: 430, w: 130, h: 22, type: "crumble", crumble: true },
+                    { x: 990, y: 390, w: 130, h: 22, type: "crumble", crumble: true },
+                    { x: 1220, y: 460, w: 760, h: 160, type: "volcano" },
+                    { x: 2080, y: 410, w: 160, h: 24, type: "volcano", moveVx: 1.8, minX: 2060, maxX: 2340 },
+                    { x: 2560, y: 460, w: 680, h: 160, type: "volcano" }
+                ],
+                hazards: [
+                    { type: "lava", x: 680, y: 510, w: 540, h: 110 },
+                    { type: "lava", x: 1980, y: 510, w: 580, h: 110 }
+                ],
+                checkpoints: [
+                    { x: 1270, y: 400 }
+                ],
+                enemies: [
+                    { type: "lavaSlime", x: 450, y: 430, minX: 320, maxX: 620 },
+                    { type: "spikyLizard", x: 1540, y: 425, minX: 1380, maxX: 1720 },
+                    { type: "lavaSlime", x: 1820, y: 430, minX: 1650, maxX: 1940 },
+                    { type: "saber", x: 2820, y: 425, minX: 2620, maxX: 3000 },
+                    { type: "bubble", x: 2940, y: 310, minX: 2700, maxX: 3060 }
+                ],
+                shells: Array.from({ length: 16 }, (_, i) => ({
+                    x: 340 + i * 170,
+                    y: i % 3 === 1 ? 330 : 410
+                })),
+                crystals: [
+                    { x: 835, y: 320 },
+                    { x: 1780, y: 310 },
+                    { x: 2950, y: 360 }
+                ],
+                powerups: [
+                    { type: "boots", x: 1420, y: 420 }
+                ],
+                goal: { x: 3100, y: 370 }
+            },
+            {
+                id: 11,
+                world: 4,
+                worldName: "Vulcão do Barão",
+                name: "Fortaleza de Obsidiana",
+                subquest: "Colete 18 Conchas na fortaleza",
+                subquestType: "shells",
+                subquestTarget: 18,
+                theme: "volcano",
+                length: 3400,
+                hint: "Combine alavancas, rochas e a agilidade de Luna para invadir a sala do trono!",
+                platforms: [
+                    { x: 0, y: 460, w: 860, h: 160, type: "volcano" },
+                    { x: 980, y: 440, w: 860, h: 180, type: "volcano" },
+                    { x: 1240, y: 320, w: 150, h: 22, type: "wood", oneWay: true },
+                    { x: 1980, y: 460, w: 1450, h: 160, type: "volcano" }
+                ],
+                hazards: [
+                    { type: "lava", x: 860, y: 510, w: 120, h: 110 },
+                    { type: "lava", x: 1840, y: 510, w: 140, h: 110 }
+                ],
+                vines: [
+                    { x: 920, y: 260 },
+                    { x: 1910, y: 260 }
+                ],
+                pushRocks: [
+                    { x: 380, y: 400, w: 56, h: 56 }
+                ],
+                buttons: [
+                    { x: 560, y: 448, w: 48, h: 12, targetGate: 0 }
+                ],
+                gates: [
+                    { x: 760, y: 340, w: 28, h: 120, open: false }
+                ],
+                checkpoints: [
+                    { x: 2040, y: 400 }
+                ],
+                enemies: [
+                    { type: "stoneGuard", x: 660, y: 402, minX: 590, maxX: 730 },
+                    { type: "lavaSlime", x: 1320, y: 410, minX: 1120, maxX: 1550 },
+                    { type: "mammoth", x: 2350, y: 405, minX: 2180, maxX: 2520 },
+                    { type: "spikyLizard", x: 2780, y: 425, minX: 2620, maxX: 2980 }
+                ],
+                shells: Array.from({ length: 20 }, (_, i) => ({
+                    x: 280 + i * 150,
+                    y: i % 3 === 0 ? 330 : 410
+                })),
+                crystals: [
+                    { x: 920, y: 180 },
+                    { x: 1315, y: 240 },
+                    { x: 2420, y: 260 }
+                ],
+                powerups: [
+                    { type: "heart", x: 1680, y: 400 },
+                    { type: "hammer", x: 2580, y: 420 }
+                ],
+                goal: { x: 3260, y: 370 }
+            },
+            {
+                id: 12,
+                world: 4,
+                worldName: "Vulcão do Barão",
+                name: "Confronto Final: Barão Brita Dura!",
+                subquest: "Recupere o Cristal do Sol!",
+                subquestType: "survive",
+                subquestTarget: 1,
+                theme: "volcano",
+                length: 1600,
+                hint: "CHEFÃO FINAL! Barão Brita Dura usa um Mecha de Pedra! Desvie das ondas de choque e rochas!",
+                platforms: [
+                    { x: 0, y: 470, w: 1600, h: 160, type: "volcano" },
+                    { x: 220, y: 345, w: 165, h: 22, type: "stone", oneWay: true },
+                    { x: 720, y: 270, w: 160, h: 22, type: "stone", oneWay: true },
+                    { x: 1200, y: 345, w: 165, h: 22, type: "stone", oneWay: true }
+                ],
+                boss: {
+                    type: "baronMecha",
+                    name: "Barão Brita Dura (Mecha-Pedra)",
+                    x: 1180,
+                    y: 310,
+                    hp: 240
+                },
+                shells: [
+                    { x: 250, y: 305 }, { x: 300, y: 305 },
+                    { x: 750, y: 230 }, { x: 800, y: 230 },
+                    { x: 1230, y: 305 }, { x: 1280, y: 305 }
+                ],
+                crystals: [
+                    { x: 300, y: 240 },
+                    { x: 800, y: 170 },
+                    { x: 1280, y: 240 }
+                ],
+                powerups: [
+                    { type: "heart", x: 520, y: 430 },
+                    { type: "shield", x: 1050, y: 430 }
+                ],
+                goal: { x: 1460, y: 380, lockedUntilBossDead: true, isSunCrystal: true }
+            }
+        ];
+
+        return { LEVELS };
+    })();
+
+    /**
+     * ============================================================================
+     * MÓDULO 6: Player - Bruno Pedregulho & Luna Cascalho (Física + Render Cartoon)
+     * ============================================================================
+     */
+    const PlayerModule = (() => {
+        function createPlayer(x, y, character = 'bruno') {
+            return {
+                x,
+                y,
+                w: 36,
+                h: 54,
+                vx: 0,
+                vy: 0,
+                facing: 1,
+                character, // 'bruno' ou 'luna'
+                onGround: false,
+                onWall: 0,
+                coyoteTimer: 0,     // 120ms de tolerância na borda
+                jumpBufferTimer: 0, // 120ms de buffer antes de tocar o chão
+                jumpsLeft: 1,
+                isCrouching: false,
+                attackTimer: 0,
+                chargeTime: 0,
+                isCharging: false,
+                invulnTimer: 0,
+                bubbleTrapTimer: 0,
+                vineHook: null,
+                mountedDino: null,
+                canPush: character === 'bruno',
+                animFrame: 0,
+                powerups: {
+                    hammer: 0,
+                    boots: 0,
+                    shield: false,
+                    magnet: 0
+                }
+            };
         }
-        function updateTimerDisplay() {
-            const totalSec = Math.floor(elapsed / 1000);
+
+        function switchCharacter(p) {
+            p.character = p.character === 'bruno' ? 'luna' : 'bruno';
+            p.canPush = p.character === 'bruno';
+            p.vineHook = null;
+            ParticleSystem.burst(p.x + p.w / 2, p.y + p.h / 2, p.character === 'bruno' ? '#f97316' : '#10b981', 14);
+        }
+
+        function updatePlayer(p, input, dtMs, worldContext) {
+            const { solids, pushRocks, vines, dinos, isVehicleRace } = worldContext;
+
+            if (p.invulnTimer > 0) p.invulnTimer--;
+            if (p.attackTimer > 0) p.attackTimer--;
+            if (p.powerups.hammer > 0) p.powerups.hammer--;
+            if (p.powerups.boots > 0) p.powerups.boots--;
+            if (p.powerups.magnet > 0) p.powerups.magnet--;
+
+            // Preso na bolha do Besouro-Bolha
+            if (p.bubbleTrapTimer > 0) {
+                p.bubbleTrapTimer--;
+                p.vy = -0.8;
+                p.vx *= 0.85;
+                p.y += p.vy;
+                if (input.jumpJustPressed || input.attackJustPressed) {
+                    p.bubbleTrapTimer -= 18;
+                    ParticleSystem.burst(p.x + p.w / 2, p.y + p.h / 2, '#bae6fd', 6);
+                }
+                return;
+            }
+
+            // Pendurado no cipó (Luna)
+            if (p.vineHook) {
+                p.animFrame += 0.2;
+                const swingX = p.vineHook.x + Math.sin(p.animFrame * 0.6) * 55;
+                p.x = swingX - p.w / 2;
+                p.y = p.vineHook.y + 48;
+                p.vx = Math.cos(p.animFrame * 0.6) * 6;
+                p.vy = 0;
+
+                if (input.jumpJustPressed) {
+                    p.vineHook = null;
+                    p.vy = -12.5;
+                    p.jumpsLeft = 1;
+                    AudioEngine.sfx.jump();
+                }
+                return;
+            }
+
+            // Velocidade e aceleração base
+            let maxSpeed = p.character === 'luna' ? 5.6 : 4.8;
+            if (p.mountedDino && p.mountedDino.type === 'raptor') maxSpeed = 8.4;
+            if (isVehicleRace) maxSpeed = 7.4;
+
+            const accel = p.onGround ? 0.72 : 0.45;
+            const friction = p.onGround ? 0.78 : 0.92;
+
+            // Movimento Horizontal
+            if (isVehicleRace) {
+                // No Tronco-Móvel o carro avança continuamente, jogador controla aceleração/freio
+                let targetVx = maxSpeed;
+                if (input.right) targetVx = maxSpeed * 1.25;
+                if (input.left) targetVx = maxSpeed * 0.55;
+                p.vx += (targetVx - p.vx) * 0.15;
+                p.facing = 1;
+            } else {
+                if (input.left) {
+                    p.vx = Math.max(-maxSpeed, p.vx - accel);
+                    p.facing = -1;
+                } else if (input.right) {
+                    p.vx = Math.min(maxSpeed, p.vx + accel);
+                    p.facing = 1;
+                } else {
+                    p.vx *= friction;
+                    if (Math.abs(p.vx) < 0.1) p.vx = 0;
+                }
+            }
+
+            // Agachar
+            p.isCrouching = input.down && p.onGround && !isVehicleRace;
+
+            // Coyote Time (120ms) e Jump Buffering (120ms)
+            if (p.onGround) {
+                p.coyoteTimer = 120;
+                const canDouble = p.character === 'luna' || p.powerups.boots > 0;
+                p.jumpsLeft = canDouble ? 2 : 1;
+            } else {
+                p.coyoteTimer = Math.max(0, p.coyoteTimer - dtMs);
+            }
+
+            if (input.jumpJustPressed) {
+                p.jumpBufferTimer = 120;
+            } else {
+                p.jumpBufferTimer = Math.max(0, p.jumpBufferTimer - dtMs);
+            }
+
+            // Executar Pulo
+            if (p.jumpBufferTimer > 0) {
+                if (p.coyoteTimer > 0) {
+                    p.vy = -12.8;
+                    p.onGround = false;
+                    p.coyoteTimer = 0;
+                    p.jumpBufferTimer = 0;
+                    p.jumpsLeft--;
+                    AudioEngine.sfx.jump();
+                    ParticleSystem.burst(p.x + p.w / 2, p.y + p.h, '#d6d3d1', 6, 2.5, 0.1);
+                } else if (p.jumpsLeft > 0) {
+                    p.vy = -11.6;
+                    p.jumpBufferTimer = 0;
+                    p.jumpsLeft--;
+                    AudioEngine.sfx.doubleJump();
+                    ParticleSystem.burst(p.x + p.w / 2, p.y + p.h, '#6ee7b7', 10, 3.5, 0.08);
+                }
+            }
+
+            // Altura variável de pulo (soltar o botão reduz impulso ascendente)
+            if (!input.jumpHeld && p.vy < -4.5) {
+                p.vy *= 0.85;
+            }
+
+            // Gravidade
+            p.vy = Math.min(PhysicsEngine.MAX_FALL_SPEED, p.vy + PhysicsEngine.GRAVITY);
+
+            // Colisões com plataformas e rochas
+            PhysicsEngine.resolveWorldCollisions(p, solids, pushRocks);
+
+            // Sincronizar dino montado
+            if (p.mountedDino) {
+                p.mountedDino.x = p.x - 10;
+                p.mountedDino.y = p.y + 12;
+                p.mountedDino.facing = p.facing;
+            }
+
+            // Sistema de Ataque e Ataque Carregado
+            if (input.attackHeld && !isVehicleRace) {
+                p.isCharging = true;
+                p.chargeTime = Math.min(60, p.chargeTime + 1);
+            } else if (p.isCharging) {
+                const charged = p.chargeTime >= 35;
+                triggerPlayerAttack(p, charged, worldContext);
+                p.isCharging = false;
+                p.chargeTime = 0;
+            }
+
+            if (Math.abs(p.vx) > 0.3) p.animFrame += 0.22;
+            else p.animFrame = 0;
+        }
+
+        function triggerPlayerAttack(p, isCharged, worldContext) {
+            p.attackTimer = 16;
+            const reach = isCharged ? 88 : 58;
+            const hitbox = {
+                x: p.facing === 1 ? p.x + p.w - 6 : p.x - reach + 6,
+                y: p.y - 6,
+                w: reach,
+                h: p.h + 12
+            };
+
+            const baseDmg = (SaveManager.data.upgrades.strongClub ? 22 : 14) + (p.powerups.hammer > 0 ? 15 : 0);
+            const damage = isCharged ? baseDmg * 2.1 : baseDmg;
+
+            if (isCharged) {
+                AudioEngine.sfx.shockwave();
+                ParticleSystem.shockwave(hitbox.x + hitbox.w / 2, p.y + p.h / 2, '#fbbf24', 95);
+                worldContext.triggerShake(7, 14);
+            } else {
+                AudioEngine.sfx.club();
+            }
+
+            // Quebrar blocos frágeis (Bruno ou ataque carregado ou Martelo)
+            for (const b of worldContext.breakables) {
+                if (!b.broken && PhysicsEngine.aabb(hitbox, b)) {
+                    if (p.character === 'bruno' || isCharged || p.powerups.hammer > 0) {
+                        b.broken = true;
+                        AudioEngine.sfx.breakRock();
+                        ParticleSystem.burst(b.x + b.w / 2, b.y + b.h / 2, '#78716c', 18, 5);
+                        ParticleSystem.popup(b.x + b.w / 2, b.y, '+100', '#fbbf24');
+                        worldContext.addScore(100);
+                    } else {
+                        ParticleSystem.popup(b.x + b.w / 2, b.y, 'Use Bruno ou Ataque Carregado!', '#f87171');
+                    }
+                }
+            }
+
+            // Empurrar rochas com golpe
+            for (const rock of worldContext.pushRocks) {
+                if (PhysicsEngine.aabb(hitbox, rock)) {
+                    rock.vx = p.facing * (isCharged ? 8.5 : 4.5);
+                    ParticleSystem.burst(rock.x + rock.w / 2, rock.y + rock.h / 2, '#a8a29e', 8);
+                }
+            }
+
+            // Ativar alavancas próximas
+            for (const lev of worldContext.levers) {
+                if (PhysicsEngine.aabb(hitbox, { x: lev.x - 15, y: lev.y - 20, w: 50, h: 60 })) {
+                    worldContext.toggleLever(lev);
+                }
+            }
+
+            // Atingir inimigos
+            for (const en of worldContext.enemies) {
+                if (!en.dead && PhysicsEngine.aabb(hitbox, en)) {
+                    worldContext.damageEnemy(en, damage, isCharged, p.facing);
+                }
+            }
+
+            // Atingir chefão
+            if (worldContext.boss && !worldContext.boss.dead && PhysicsEngine.aabb(hitbox, worldContext.boss)) {
+                worldContext.damageBoss(damage);
+            }
+        }
+
+        function drawPlayer(ctx, p, camX, camY, isVehicleRace = false) {
+            if (p.invulnTimer > 0 && Math.floor(p.invulnTimer / 4) % 2 === 0) return;
+
+            const sx = p.x - camX;
+            const sy = p.y - camY;
+            const golden = SaveManager.data.upgrades.goldenOutfit;
+
+            ctx.save();
+            ctx.translate(sx + p.w / 2, sy + p.h / 2);
+
+            // Desenhar Tronco-Móvel na fase de veículo
+            if (isVehicleRace) {
+                ctx.fillStyle = '#78350f';
+                ctx.strokeStyle = '#292524';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.roundRect(-45, 4, 90, 22, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                // Rodas de pedra girando
+                const wheelRot = Date.now() * 0.015;
+                [-28, 28].forEach(wx => {
+                    ctx.save();
+                    ctx.translate(wx, 24);
+                    ctx.rotate(wheelRot);
+                    ctx.fillStyle = '#78716c';
+                    ctx.beginPath();
+                    ctx.arc(0, 0, 14, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+                    ctx.beginPath();
+                    ctx.moveTo(-10, 0);
+                    ctx.lineTo(10, 0);
+                    ctx.stroke();
+                    ctx.restore();
+                });
+            }
+
+            ctx.scale(p.facing, p.isCrouching ? 0.72 : 1);
+
+            const walkBob = Math.sin(p.animFrame) * 3;
+
+            if (p.character === 'bruno') {
+                // Corpo robusto de Bruno Pedregulho
+                ctx.fillStyle = '#fed7aa';
+                ctx.strokeStyle = '#292524';
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.roundRect(-15, -14 + walkBob, 30, 34, 10);
+                ctx.fill();
+                ctx.stroke();
+
+                // Túnica pré-histórica com manchas
+                ctx.fillStyle = golden ? '#facc15' : '#ea580c';
+                ctx.beginPath();
+                ctx.roundRect(-15, -2 + walkBob, 30, 24, 6);
+                ctx.fill();
+                ctx.stroke();
+
+                // Manchas da túnica
+                ctx.fillStyle = golden ? '#ca8a04' : '#431407';
+                ctx.beginPath();
+                ctx.arc(-5, 8 + walkBob, 3.5, 0, Math.PI * 2);
+                ctx.arc(6, 14 + walkBob, 3, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Cabeça e cabelo espetado
+                ctx.fillStyle = '#fed7aa';
+                ctx.beginPath();
+                ctx.arc(0, -18 + walkBob, 13, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#292524';
+                ctx.beginPath();
+                ctx.arc(-2, -23 + walkBob, 12, Math.PI, Math.PI * 2);
+                ctx.fill();
+
+                // Olho e sorriso
+                ctx.fillStyle = '#ffffff';
+                ctx.beginPath();
+                ctx.arc(5, -19 + walkBob, 4, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#0c0a09';
+                ctx.beginPath();
+                ctx.arc(6.5, -19 + walkBob, 2, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Clava de Pedra / Osso
+                ctx.save();
+                const swingAngle = p.attackTimer > 0 ? 1.35 : (p.isCharging ? -0.7 : -0.2);
+                ctx.translate(10, 2 + walkBob);
+                ctx.rotate(swingAngle);
+                ctx.fillStyle = '#a8a29e';
+                ctx.strokeStyle = '#292524';
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.moveTo(0, -3);
+                ctx.lineTo(26, -8);
+                ctx.lineTo(26, 8);
+                ctx.lineTo(0, 3);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+                ctx.restore();
+            } else {
+                // Luna Cascalho (ágil, traje verde/dourado e rabo de cavalo)
+                ctx.fillStyle = '#fed7aa';
+                ctx.strokeStyle = '#292524';
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.roundRect(-12, -12 + walkBob, 24, 32, 9);
+                ctx.fill();
+                ctx.stroke();
+
+                // Vestido de folhas / pele pré-histórica
+                ctx.fillStyle = golden ? '#facc15' : '#10b981';
+                ctx.beginPath();
+                ctx.moveTo(-12, -2 + walkBob);
+                ctx.lineTo(12, -2 + walkBob);
+                ctx.lineTo(15, 22 + walkBob);
+                ctx.lineTo(-15, 22 + walkBob);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+
+                // Cabeça e rabo de cavalo com ossinho
+                ctx.fillStyle = '#fed7aa';
+                ctx.beginPath();
+                ctx.arc(0, -18 + walkBob, 12, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#9a3412';
+                ctx.beginPath();
+                ctx.arc(-1, -21 + walkBob, 11, Math.PI, Math.PI * 2);
+                ctx.fill();
+                // Rabo de cavalo
+                ctx.beginPath();
+                ctx.ellipse(-15, -20 + walkBob, 8, 5, -0.4, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                // Olho
+                ctx.fillStyle = '#ffffff';
+                ctx.beginPath();
+                ctx.arc(5, -18 + walkBob, 4, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#0c0a09';
+                ctx.beginPath();
+                ctx.arc(6.5, -18 + walkBob, 2, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Chicote de Cipó
+                if (p.attackTimer > 0) {
+                    ctx.strokeStyle = '#15803d';
+                    ctx.lineWidth = 4;
+                    ctx.beginPath();
+                    ctx.moveTo(10, 4);
+                    ctx.quadraticCurveTo(35, -12, 62, 4);
+                    ctx.stroke();
+                }
+            }
+
+            // Pés caminhando
+            ctx.fillStyle = '#fed7aa';
+            ctx.strokeStyle = '#292524';
+            ctx.lineWidth = 2;
+            const footOffset = Math.sin(p.animFrame) * 6;
+            ctx.beginPath();
+            ctx.ellipse(-5 + footOffset, 24, 6, 4, 0, 0, Math.PI * 2);
+            ctx.ellipse(6 - footOffset, 24, 6, 4, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            // Escudo de Casca ativo
+            if (p.powerups.shield) {
+                ctx.strokeStyle = 'rgba(56, 189, 248, 0.85)';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.arc(0, 0, 34, 0, Math.PI * 2);
+                ctx.stroke();
+            }
+
+            // Bolha aprisionadora
+            if (p.bubbleTrapTimer > 0) {
+                ctx.fillStyle = 'rgba(186, 230, 253, 0.45)';
+                ctx.strokeStyle = '#38bdf8';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.arc(0, 0, 36, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+            }
+
+            ctx.restore();
+        }
+
+        return { createPlayer, switchCharacter, updatePlayer, drawPlayer };
+    })();
+
+    /**
+     * ============================================================================
+     * MÓDULO 7: Enemy & Boss - Os 8 Inimigos Originais e os 4 Chefões
+     * ============================================================================
+     */
+    const EnemyModule = (() => {
+        const CONFIGS = {
+            rockling: { w: 34, h: 34, hp: 14, speed: 1.5, points: 100 },
+            saber: { w: 42, h: 32, hp: 14, speed: 3.6, points: 150 },
+            bubble: { w: 36, h: 32, hp: 14, speed: 1.8, points: 160 },
+            spikyLizard: { w: 40, h: 34, hp: 25, speed: 1.4, armored: true, points: 220 },
+            mammoth: { w: 68, h: 54, hp: 40, speed: 0.9, becomesPlatform: true, points: 300 },
+            thief: { w: 40, h: 30, hp: 14, speed: 2.8, points: 180 },
+            lavaSlime: { w: 38, h: 28, hp: 20, speed: 1.3, points: 170 },
+            stoneGuard: { w: 44, h: 58, hp: 50, speed: 1.1, rockOnly: true, points: 350 }
+        };
+
+        function createEnemy(data) {
+            const cfg = CONFIGS[data.type] || CONFIGS.rockling;
+            return {
+                ...data,
+                w: cfg.w,
+                h: cfg.h,
+                hp: cfg.hp,
+                maxHp: cfg.hp,
+                vx: cfg.speed,
+                vy: 0,
+                dir: 1,
+                dead: false,
+                platformMode: false,
+                timer: Math.random() * 100,
+                baseY: data.y
+            };
+        }
+
+        function updateEnemy(en, player, projectiles, lavaTrails, pushRocks) {
+            if (en.dead) return;
+            en.timer += 0.06;
+
+            // Verificar se Guarda de Pedra foi atingido por uma rocha rolante
+            if (en.type === 'stoneGuard') {
+                for (const rock of pushRocks) {
+                    if (Math.abs(rock.vx) > 1.5 && PhysicsEngine.aabb(en, rock)) {
+                        en.dead = true;
+                        AudioEngine.sfx.breakRock();
+                        ParticleSystem.burst(en.x + en.w / 2, en.y + en.h / 2, '#78716c', 20);
+                        ParticleSystem.popup(en.x + en.w / 2, en.y, '+350 ESMAGADO!', '#fbbf24');
+                        return 350;
+                    }
+                }
+            }
+
+            if (en.type === 'bubble') {
+                // Voo senoidal e disparo de bolha
+                en.x += en.dir * 1.8;
+                en.y = en.baseY + Math.sin(en.timer * 1.6) * 28;
+                if (en.x > en.maxX) en.dir = -1;
+                if (en.x < en.minX) en.dir = 1;
+
+                if (Math.floor(en.timer * 16) % 95 === 0 && Math.abs(en.x - player.x) < 380) {
+                    projectiles.push({
+                        x: en.x + en.w / 2,
+                        y: en.y + en.h,
+                        w: 18,
+                        h: 18,
+                        vx: (player.x > en.x ? 2.5 : -2.5),
+                        vy: 1.2,
+                        kind: 'bubble',
+                        life: 160
+                    });
+                }
+            } else if (en.type === 'thief') {
+                // Pterodátilo Ladrão
+                en.x += en.dir * 2.9;
+                en.y = en.baseY + Math.sin(en.timer * 2.2) * 20;
+                if (en.x > en.maxX) en.dir = -1;
+                if (en.x < en.minX) en.dir = 1;
+            } else {
+                // Patrulha terrestre
+                const spd = CONFIGS[en.type].speed;
+                en.x += en.dir * spd;
+                if (en.x > en.maxX) en.dir = -1;
+                if (en.x < en.minX) en.dir = 1;
+
+                if (en.type === 'spikyLizard' && Math.floor(en.timer * 16) % 110 === 0 && Math.abs(en.x - player.x) < 420) {
+                    projectiles.push({
+                        x: en.x + en.w / 2,
+                        y: en.y + 10,
+                        w: 14,
+                        h: 10,
+                        vx: player.x > en.x ? 4.8 : -4.8,
+                        vy: -1.5,
+                        kind: 'spike',
+                        life: 140
+                    });
+                }
+
+                if (en.type === 'lavaSlime' && Math.floor(en.timer * 16) % 35 === 0) {
+                    lavaTrails.push({
+                        x: en.x + 6,
+                        y: en.y + en.h - 6,
+                        w: 24,
+                        h: 8,
+                        life: 130
+                    });
+                }
+            }
+            return 0;
+        }
+
+        function drawEnemy(ctx, en, camX, camY) {
+            if (en.dead && !en.platformMode) return;
+            const sx = en.x - camX;
+            const sy = en.y - camY;
+
+            ctx.save();
+            ctx.translate(sx + en.w / 2, sy + en.h / 2);
+            ctx.scale(en.dir, 1);
+
+            if (en.type === 'rockling') {
+                ctx.fillStyle = '#78716c';
+                ctx.strokeStyle = '#1c1917';
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.arc(0, 0, 16, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+                ctx.fillStyle = '#fef08a';
+                ctx.beginPath();
+                ctx.arc(5, -3, 3.5, 0, Math.PI * 2);
+                ctx.fill();
+            } else if (en.type === 'saber') {
+                ctx.fillStyle = '#f59e0b';
+                ctx.strokeStyle = '#451a03';
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.roundRect(-20, -14, 40, 26, 10);
+                ctx.fill();
+                ctx.stroke();
+                // Dentes de sabre
+                ctx.fillStyle = '#ffffff';
+                ctx.beginPath();
+                ctx.moveTo(12, 4);
+                ctx.lineTo(15, 16);
+                ctx.lineTo(18, 4);
+                ctx.fill();
+            } else if (en.type === 'bubble') {
+                ctx.fillStyle = '#38bdf8';
+                ctx.strokeStyle = '#0c4a6e';
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.ellipse(0, 0, 18, 13, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+            } else if (en.type === 'spikyLizard') {
+                ctx.fillStyle = '#dc2626';
+                ctx.strokeStyle = '#450a0a';
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.roundRect(-18, -14, 36, 28, 8);
+                ctx.fill();
+                ctx.stroke();
+                // Espinhos nas costas
+                ctx.fillStyle = '#fef08a';
+                [-10, 0, 10].forEach(ox => {
+                    ctx.beginPath();
+                    ctx.moveTo(ox - 4, -14);
+                    ctx.lineTo(ox, -24);
+                    ctx.lineTo(ox + 4, -14);
+                    ctx.fill();
+                });
+            } else if (en.type === 'mammoth') {
+                ctx.fillStyle = en.platformMode ? '#57534e' : '#92400e';
+                ctx.strokeStyle = '#1c1917';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.roundRect(-32, -25, 64, 50, 14);
+                ctx.fill();
+                ctx.stroke();
+                // Presas curvas
+                ctx.strokeStyle = '#fef3c7';
+                ctx.lineWidth = 5;
+                ctx.beginPath();
+                ctx.arc(28, 6, 14, 0.2, Math.PI * 0.9);
+                ctx.stroke();
+            } else if (en.type === 'thief') {
+                ctx.fillStyle = '#a855f7';
+                ctx.strokeStyle = '#3b0764';
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.moveTo(-20, 0);
+                ctx.lineTo(0, -14);
+                ctx.lineTo(22, 0);
+                ctx.lineTo(0, 10);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+            } else if (en.type === 'lavaSlime') {
+                ctx.fillStyle = '#f97316';
+                ctx.strokeStyle = '#7c2d12';
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.arc(0, 6, 18, Math.PI, 0);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+            } else if (en.type === 'stoneGuard') {
+                ctx.fillStyle = '#44403c';
+                ctx.strokeStyle = '#0c0a09';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.roundRect(-20, -28, 40, 56, 6);
+                ctx.fill();
+                ctx.stroke();
+                // Escudo frontal
+                ctx.fillStyle = '#a8a29e';
+                ctx.fillRect(10, -22, 10, 44);
+                ctx.strokeRect(10, -22, 10, 44);
+            }
+
+            ctx.restore();
+        }
+
+        // Sistema dos 4 Chefões (com 3 fases de ataque cada)
+        function createBoss(data) {
+            return {
+                ...data,
+                w: 96,
+                h: 112,
+                maxHp: data.hp,
+                vx: -2.2,
+                vy: 0,
+                dir: -1,
+                timer: 0,
+                hurtTimer: 0,
+                dead: false,
+                phase: 1
+            };
+        }
+
+        function updateBoss(boss, player, projectiles, solids) {
+            if (!boss || boss.dead) return;
+            boss.timer++;
+            if (boss.hurtTimer > 0) boss.hurtTimer--;
+
+            const hpRatio = boss.hp / boss.maxHp;
+            boss.phase = hpRatio > 0.66 ? 1 : (hpRatio > 0.33 ? 2 : 3);
+            const speedMult = 1 + (boss.phase - 1) * 0.35;
+
+            boss.x += boss.dir * 2.2 * speedMult;
+            if (boss.x < 120) boss.dir = 1;
+            if (boss.x > 1260) boss.dir = -1;
+
+            boss.vy += PhysicsEngine.GRAVITY;
+            boss.y += boss.vy;
+            for (const s of solids) {
+                if (!s.oneWay && PhysicsEngine.aabb(boss, s) && boss.vy > 0) {
+                    boss.y = s.y - boss.h;
+                    boss.vy = 0;
+                }
+            }
+
+            // Padrões telegrafados de ataque
+            const attackRate = Math.max(55, 110 - boss.phase * 20);
+            if (boss.timer % attackRate === 0) {
+                if (boss.vy === 0 && Math.random() < 0.45) {
+                    boss.vy = -13.5;
+                    AudioEngine.sfx.shockwave();
+                } else {
+                    const dirToPlayer = player.x < boss.x ? -1 : 1;
+                    projectiles.push({
+                        x: boss.x + boss.w / 2,
+                        y: boss.y + 45,
+                        w: 24,
+                        h: 24,
+                        vx: dirToPlayer * (5.2 + boss.phase),
+                        vy: -3.5,
+                        kind: 'boulder',
+                        life: 180
+                    });
+                    AudioEngine.sfx.club();
+                }
+            }
+        }
+
+        function drawBoss(ctx, boss, camX, camY) {
+            if (!boss || boss.dead) return;
+            const sx = boss.x - camX;
+            const sy = boss.y - camY;
+
+            ctx.save();
+            ctx.translate(sx + boss.w / 2, sy + boss.h / 2);
+            if (boss.hurtTimer > 0) ctx.filter = 'brightness(1.8)';
+
+            // Corpo do Mecha / Chefão
+            const colors = {
+                thunderRock: ['#78716c', '#f59e0b'],
+                carnivorePlant: ['#15803d', '#e11d48'],
+                crystalGolem: ['#0284c7', '#67e8f9'],
+                baronMecha: ['#44403c', '#ef4444']
+            };
+            const [bodyCol, coreCol] = colors[boss.type] || colors.baronMecha;
+
+            ctx.fillStyle = bodyCol;
+            ctx.strokeStyle = '#0c0a09';
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.roundRect(-44, -52, 88, 104, 18);
+            ctx.fill();
+            ctx.stroke();
+
+            // Núcleo / Cabine do Barão Brita Dura
+            ctx.fillStyle = coreCol;
+            ctx.beginPath();
+            ctx.arc(0, -14, 22, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            // Olhos furiosos
+            ctx.fillStyle = '#fef08a';
+            ctx.beginPath();
+            ctx.arc(-10, -18, 5, 0, Math.PI * 2);
+            ctx.arc(10, -18, 5, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.restore();
+        }
+
+        return { createEnemy, updateEnemy, drawEnemy, createBoss, updateBoss, drawBoss };
+    })();
+
+    /**
+     * ============================================================================
+     * MÓDULO 8: GameController & UIController - Loop, Câmera, Cenário e Telas
+     * ============================================================================
+     */
+    const GameApp = (() => {
+        const canvas = document.getElementById('game-canvas');
+        const ctx = canvas.getContext('2d');
+
+        let gameState = 'MENU'; // MENU, PLAYING, PAUSED, VICTORY, DEFEAT
+        let currentLevelIdx = 0;
+        let showTouchOverride = 'AUTO';
+
+        // Estado da fase ativa
+        let level = null;
+        let player = null;
+        let player2 = null; // Co-op local opcional
+        let lives = 3;
+        let score = 0;
+        let shellsCollected = 0;
+        let crystalsCollected = [false, false, false];
+        let enemiesKilled = 0;
+        let elapsedMs = 0;
+        let checkpointPos = { x: 80, y: 360 };
+
+        // Entidades dinâmicas da fase
+        let solids = [];
+        let breakables = [];
+        let pushRocks = [];
+        let buttons = [];
+        let gates = [];
+        let levers = [];
+        let vines = [];
+        let dinos = [];
+        let enemies = [];
+        let boss = null;
+        let shells = [];
+        let crystals = [];
+        let powerups = [];
+        let hazards = [];
+        let checkpoints = [];
+        let projectiles = [];
+        let lavaTrails = [];
+
+        // Câmera e Screen Shake
+        let camX = 0;
+        let camY = 0;
+        let shakeFrames = 0;
+        let shakeMag = 0;
+
+        // Inputs
+        const keys = {};
+        const touchState = { left: false, right: false, down: false, jump: false, attack: false, interact: false };
+        let prevJump = false;
+        let prevAttack = false;
+        let prevInteract = false;
+
+        function resize() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            updateTouchVisibility();
+        }
+
+        function updateTouchVisibility() {
+            const el = document.getElementById('touch-controls');
+            const isMobile = 'ontouchstart' in window || window.innerWidth < 900;
+            if (showTouchOverride === 'ON' || (showTouchOverride === 'AUTO' && isMobile)) {
+                el.classList.remove('hidden');
+            } else {
+                el.classList.add('hidden');
+            }
+        }
+
+        function showToast(text, duration = 3800) {
+            const toast = document.getElementById('hud-toast');
+            toast.textContent = text;
+            toast.style.opacity = '1';
+            clearTimeout(toast._timer);
+            toast._timer = setTimeout(() => { toast.style.opacity = '0'; }, duration);
+        }
+
+        function triggerShake(mag, frames) {
+            shakeMag = Math.max(shakeMag, mag);
+            shakeFrames = Math.max(shakeFrames, frames);
+        }
+
+        function addScore(pts) {
+            score += pts;
+        }
+
+        function loadLevel(idx) {
+            currentLevelIdx = Math.max(0, Math.min(LevelData.LEVELS.length - 1, idx));
+            level = LevelData.LEVELS[currentLevelIdx];
+
+            ParticleSystem.clear();
+            lives = SaveManager.data.upgrades.extraHeart ? 4 : 3;
+            score = 0;
+            shellsCollected = 0;
+            enemiesKilled = 0;
+            elapsedMs = 0;
+            checkpointPos = { x: 80, y: 360 };
+
+            const savedLvl = SaveManager.data.levels[level.id];
+            crystalsCollected = savedLvl && savedLvl.crystals ? [...savedLvl.crystals] : [false, false, false];
+
+            // Clonar objetos da fase
+            solids = level.platforms.map(p => ({ ...p, broken: false, crumbling: false, crumbleTimer: 0 }));
+            breakables = (level.breakables || []).map(b => ({ ...b, broken: false }));
+            pushRocks = (level.pushRocks || []).map(r => ({ ...r, vx: 0, vy: 0 }));
+            buttons = (level.buttons || []).map(b => ({ ...b, pressed: false }));
+            gates = (level.gates || []).map(g => ({ ...g }));
+            levers = (level.levers || []).map(l => ({ ...l }));
+            vines = (level.vines || []).map(v => ({ ...v }));
+            dinos = (level.dinos || []).map(d => ({ ...d, mounted: false }));
+            enemies = (level.enemies || []).map(e => EnemyModule.createEnemy(e));
+            boss = level.boss ? EnemyModule.createBoss(level.boss) : null;
+            shells = (level.shells || []).map(s => ({ ...s, collected: false }));
+            crystals = (level.crystals || []).map((c, i) => ({ ...c, index: i, collected: crystalsCollected[i] }));
+            powerups = (level.powerups || []).map(pw => ({ ...pw, collected: false }));
+            hazards = (level.hazards || []).map(h => ({ ...h }));
+            checkpoints = (level.checkpoints || []).map(cp => ({ ...cp, active: false }));
+            projectiles = [];
+            lavaTrails = [];
+
+            // Combinar sólidos estáticos + blocos quebráveis + portões
+            player = PlayerModule.createPlayer(checkpointPos.x, checkpointPos.y, 'bruno');
+            player2 = SaveManager.data.coop ? PlayerModule.createPlayer(checkpointPos.x + 35, checkpointPos.y, 'luna') : null;
+
+            camX = 0;
+            camY = 0;
+
+            // Configurar HUD
+            document.getElementById('hud-level-title').textContent = `MUNDO ${level.world} - FASE ${level.id}: ${level.name.toUpperCase()}`;
+            document.getElementById('hud-subquest').textContent = `Objetivo Extra: ${level.subquest}`;
+            const bossBar = document.getElementById('hud-boss-bar');
+            if (boss) {
+                bossBar.classList.remove('hidden');
+                document.getElementById('hud-boss-name').textContent = boss.name;
+            } else {
+                bossBar.classList.add('hidden');
+            }
+
+            updateHUD();
+            setScreen('PLAYING');
+            showToast(level.hint, 4800);
+        }
+
+        function respawnAtCheckpoint() {
+            lives = SaveManager.data.upgrades.extraHeart ? 4 : 3;
+            player.x = checkpointPos.x;
+            player.y = checkpointPos.y;
+            player.vx = 0;
+            player.vy = 0;
+            player.invulnTimer = 90;
+            player.bubbleTrapTimer = 0;
+            if (player2) {
+                player2.x = checkpointPos.x + 30;
+                player2.y = checkpointPos.y;
+            }
+            updateHUD();
+            setScreen('PLAYING');
+        }
+
+        function toggleLever(lev) {
+            if (lev.pulled) return;
+            lev.pulled = true;
+            AudioEngine.sfx.switchClick();
+            const g = gates[lev.targetGate];
+            if (g) g.open = true;
+            ParticleSystem.popup(lev.x, lev.y - 20, 'PORTÃO ABERTO!', '#34d399');
+        }
+
+        function damageEnemy(en, dmg, isCharged, dir) {
+            if (en.dead) return;
+            if (en.type === 'stoneGuard') {
+                ParticleSystem.popup(en.x + en.w / 2, en.y - 10, 'Blindado! Empurre uma rocha!', '#fbbf24');
+                return;
+            }
+            if (en.type === 'spikyLizard' && !isCharged) {
+                ParticleSystem.popup(en.x + en.w / 2, en.y - 10, 'Segure o ataque p/ carregar!', '#f87171');
+                return;
+            }
+
+            en.hp -= dmg;
+            en.x += dir * 14;
+            AudioEngine.sfx.enemyHit();
+            ParticleSystem.burst(en.x + en.w / 2, en.y + en.h / 2, '#fb923c', 10);
+
+            if (en.hp <= 0) {
+                en.dead = true;
+                enemiesKilled++;
+                const pts = en.points || 100;
+                addScore(pts);
+                ParticleSystem.popup(en.x + en.w / 2, en.y, `+${pts}`, '#fde047');
+                if (en.type === 'mammoth') {
+                    en.platformMode = true;
+                    solids.push({ x: en.x, y: en.y + 8, w: en.w, h: en.h - 8, oneWay: true, type: 'wood' });
+                    ParticleSystem.popup(en.x + en.w / 2, en.y - 24, 'Plataforma liberada!', '#38bdf8');
+                }
+            }
+        }
+
+        function damageBoss(dmg) {
+            if (!boss || boss.dead || boss.hurtTimer > 0) return;
+            boss.hp = Math.max(0, boss.hp - dmg);
+            boss.hurtTimer = 22;
+            AudioEngine.sfx.enemyHit();
+            ParticleSystem.burst(boss.x + boss.w / 2, boss.y + boss.h / 2, '#fbbf24', 16);
+            triggerShake(6, 10);
+
+            if (boss.hp <= 0) {
+                boss.dead = true;
+                AudioEngine.sfx.shockwave();
+                ParticleSystem.burst(boss.x + boss.w / 2, boss.y + boss.h / 2, '#f97316', 45, 8);
+                ParticleSystem.popup(boss.x + boss.w / 2, boss.y, '+2500 CHEFÃO DERROTADO!', '#fde047');
+                addScore(2500);
+                document.getElementById('hud-boss-bar').classList.add('hidden');
+            }
+        }
+
+        function hurtPlayer(p) {
+            if (p.invulnTimer > 0) return;
+            if (p.powerups.shield) {
+                p.powerups.shield = false;
+                p.invulnTimer = 70;
+                AudioEngine.sfx.switchClick();
+                ParticleSystem.popup(p.x + p.w / 2, p.y, 'Escudo protegeu!', '#38bdf8');
+                return;
+            }
+
+            lives--;
+            p.invulnTimer = 95;
+            p.vy = -8;
+            AudioEngine.sfx.playerHurt();
+            triggerShake(8, 15);
+            ParticleSystem.burst(p.x + p.w / 2, p.y + p.h / 2, '#ef4444', 16);
+
+            if (lives <= 0) {
+                AudioEngine.sfx.defeat();
+                setScreen('DEFEAT');
+            }
+        }
+
+        function gatherInput() {
+            const left = !!(keys['ArrowLeft'] || keys['KeyA'] || touchState.left);
+            const right = !!(keys['ArrowRight'] || keys['KeyD'] || touchState.right);
+            const down = !!(keys['ArrowDown'] || keys['KeyS'] || touchState.down);
+            const jumpHeld = !!(keys['Space'] || keys['ArrowUp'] || keys['KeyW'] || keys['KeyZ'] || touchState.jump);
+            const attackHeld = !!(keys['KeyX'] || keys['KeyJ'] || keys['KeyF'] || touchState.attack);
+            const interactHeld = !!(keys['KeyE'] || touchState.interact);
+
+            const jumpJustPressed = jumpHeld && !prevJump;
+            const attackJustPressed = attackHeld && !prevAttack;
+            const interactJustPressed = interactHeld && !prevInteract;
+
+            prevJump = jumpHeld;
+            prevAttack = attackHeld;
+            prevInteract = interactHeld;
+
+            return { left, right, down, jumpHeld, jumpJustPressed, attackHeld, attackJustPressed, interactJustPressed };
+        }
+
+        function update(dtMs) {
+            if (gameState !== 'PLAYING') return;
+
+            elapsedMs += dtMs;
+            if (shakeFrames > 0) shakeFrames--;
+
+            const input = gatherInput();
+
+            // Interação com dinossauros aliados, cipós e alavancas
+            if (input.interactJustPressed) {
+                // Montar/desmontar Velociraptor
+                if (player.mountedDino) {
+                    player.mountedDino = null;
+                    showToast('Desmontou do Velociraptor!', 1500);
+                } else {
+                    for (const d of dinos) {
+                        if (d.type === 'raptor' && Math.hypot(player.x - d.x, player.y - d.y) < 75) {
+                            player.mountedDino = d;
+                            AudioEngine.sfx.jump();
+                            showToast('Montado no Velociraptor Veloz!', 2000);
+                        }
+                    }
+                }
+                for (const lev of levers) {
+                    if (Math.hypot(player.x - lev.x, player.y - lev.y) < 75) toggleLever(lev);
+                }
+            }
+
+            // Agarrar cipó automaticamente no ar com Luna
+            if (player.character === 'luna' && !player.onGround && !player.vineHook && player.vy > -2) {
+                for (const v of vines) {
+                    if (Math.hypot(player.x + player.w / 2 - v.x, player.y - v.y) < 62) {
+                        player.vineHook = v;
+                        AudioEngine.sfx.whip();
+                        break;
+                    }
+                }
+            }
+
+            // Plataformas móveis e instáveis
+            for (const s of solids) {
+                if (s.moveVx) {
+                    s.x += s.moveVx;
+                    if (s.x > s.maxX || s.x < s.minX) s.moveVx *= -1;
+                }
+                if (s.crumbling && !s.broken) {
+                    s.crumbleTimer--;
+                    if (s.crumbleTimer <= 0) {
+                        s.broken = true;
+                        AudioEngine.sfx.breakRock();
+                        ParticleSystem.burst(s.x + s.w / 2, s.y + s.h / 2, '#78716c', 12);
+                    }
+                }
+            }
+
+            // Atualizar rochas empurráveis e botões de pressão
+            for (const rock of pushRocks) {
+                rock.vx *= 0.85;
+                rock.vy = Math.min(PhysicsEngine.MAX_FALL_SPEED, rock.vy + PhysicsEngine.GRAVITY);
+                PhysicsEngine.resolveWorldCollisions(rock, solids, []);
+            }
+
+            for (const btn of buttons) {
+                btn.pressed = pushRocks.some(r => PhysicsEngine.aabb(btn, { x: r.x, y: r.y, w: r.w, h: r.h + 6 }));
+                if (btn.pressed && gates[btn.targetGate] && !gates[btn.targetGate].open) {
+                    gates[btn.targetGate].open = true;
+                    AudioEngine.sfx.switchClick();
+                    ParticleSystem.popup(btn.x, btn.y - 25, 'BOTÃO ATIVADO!', '#34d399');
+                }
+            }
+
+            // Braquiossauros como plataformas altas
+            const dinoPlatforms = dinos
+                .filter(d => d.type === 'brachio')
+                .map(d => ({ x: d.x + 25, y: d.y - 45, w: 56, h: 18, oneWay: true }));
+
+            const allSolids = [...solids, ...breakables, ...gates, ...dinoPlatforms];
+
+            // Atualizar Jogador Principal
+            PlayerModule.updatePlayer(player, input, dtMs, {
+                solids: allSolids,
+                pushRocks,
+                vines,
+                dinos,
+                breakables,
+                levers,
+                enemies,
+                boss,
+                isVehicleRace: !!level.isVehicleRace,
+                triggerShake,
+                addScore,
+                toggleLever,
+                damageEnemy,
+                damageBoss
+            });
+
+            // Atualizar Jogador 2 (Co-op Local opcional com Setas + Enter)
+            if (player2) {
+                const p2Input = {
+                    left: !!keys['ArrowLeft'],
+                    right: !!keys['ArrowRight'],
+                    down: !!keys['ArrowDown'],
+                    jumpHeld: !!keys['ArrowUp'],
+                    jumpJustPressed: !!keys['ArrowUp'],
+                    attackHeld: !!keys['Enter'] || !!keys['ShiftRight'],
+                    attackJustPressed: false
+                };
+                PlayerModule.updatePlayer(player2, p2Input, dtMs, {
+                    solids: allSolids,
+                    pushRocks,
+                    vines,
+                    dinos,
+                    breakables,
+                    levers,
+                    enemies,
+                    boss,
+                    isVehicleRace: false,
+                    triggerShake,
+                    addScore,
+                    toggleLever,
+                    damageEnemy,
+                    damageBoss
+                });
+            }
+
+            // Queda em buracos
+            if (player.y > 660) {
+                hurtPlayer(player);
+                if (lives > 0) {
+                    player.x = checkpointPos.x;
+                    player.y = checkpointPos.y;
+                    player.vy = 0;
+                }
+            }
+
+            // Perigos ambientais (lava, espinhos)
+            for (const h of hazards) {
+                if (PhysicsEngine.aabb(player, h)) {
+                    hurtPlayer(player);
+                }
+            }
+
+            // Checkpoints (Totens de Fogo)
+            for (const cp of checkpoints) {
+                if (!cp.active && Math.abs(player.x - cp.x) < 48) {
+                    cp.active = true;
+                    checkpointPos = { x: cp.x, y: cp.y - 20 };
+                    AudioEngine.sfx.checkpoint();
+                    ParticleSystem.burst(cp.x + 15, cp.y, '#f97316', 18);
+                    ParticleSystem.popup(cp.x + 15, cp.y - 25, 'CHECKPOINT!', '#fb923c');
+                }
+            }
+
+            // Coleta de Moedas de Concha (com suporte a Ímã)
+            for (const sh of shells) {
+                if (sh.collected) continue;
+                if (player.powerups.magnet > 0) {
+                    const dist = Math.hypot(player.x - sh.x, player.y - sh.y);
+                    if (dist < 220) {
+                        sh.x += (player.x - sh.x) * 0.14;
+                        sh.y += (player.y - sh.y) * 0.14;
+                    }
+                }
+                if (PhysicsEngine.aabb(player, { x: sh.x - 12, y: sh.y - 12, w: 24, h: 24 })) {
+                    sh.collected = true;
+                    shellsCollected++;
+                    SaveManager.data.shells++;
+                    addScore(50);
+                    AudioEngine.sfx.shell();
+                    ParticleSystem.burst(sh.x, sh.y, '#fde047', 6, 2.5, 0.05);
+                }
+            }
+
+            // Coleta de Fragmentos de Cristal
+            for (const cr of crystals) {
+                if (cr.collected) continue;
+                if (PhysicsEngine.aabb(player, { x: cr.x - 16, y: cr.y - 16, w: 32, h: 32 })) {
+                    cr.collected = true;
+                    crystalsCollected[cr.index] = true;
+                    addScore(500);
+                    AudioEngine.sfx.crystal();
+                    ParticleSystem.burst(cr.x, cr.y, '#38bdf8', 20, 4.5, 0.05);
+                    ParticleSystem.popup(cr.x, cr.y - 15, 'FRAGMENTO DE CRISTAL!', '#7dd3fc');
+                }
+            }
+
+            // Coleta de Power-ups
+            for (const pw of powerups) {
+                if (pw.collected) continue;
+                if (PhysicsEngine.aabb(player, { x: pw.x - 16, y: pw.y - 16, w: 32, h: 32 })) {
+                    pw.collected = true;
+                    AudioEngine.sfx.heart();
+                    ParticleSystem.burst(pw.x, pw.y, '#34d399', 14);
+                    if (pw.type === 'heart') {
+                        lives = Math.min(5, lives + 1);
+                        ParticleSystem.popup(pw.x, pw.y - 15, '+1 VIDA!', '#f43f5e');
+                    } else if (pw.type === 'hammer') {
+                        player.powerups.hammer = 900;
+                        ParticleSystem.popup(pw.x, pw.y - 15, 'MARTELO DE PEDRA!', '#fbbf24');
+                    } else if (pw.type === 'boots') {
+                        player.powerups.boots = 900;
+                        ParticleSystem.popup(pw.x, pw.y - 15, 'BOTAS DE PTERODÁTILO!', '#38bdf8');
+                    } else if (pw.type === 'shield') {
+                        player.powerups.shield = true;
+                        ParticleSystem.popup(pw.x, pw.y - 15, 'ESCUDO DE CASCA!', '#60a5fa');
+                    } else if (pw.type === 'magnet') {
+                        player.powerups.magnet = 900;
+                        ParticleSystem.popup(pw.x, pw.y - 15, 'ÍMÃ DE CONCHAS!', '#c084fc');
+                    }
+                }
+            }
+
+            // Atualizar Inimigos
+            for (const en of enemies) {
+                const extraPts = EnemyModule.updateEnemy(en, player, projectiles, lavaTrails, pushRocks);
+                if (extraPts) {
+                    enemiesKilled++;
+                    addScore(extraPts);
+                }
+                if (!en.dead && PhysicsEngine.aabb(player, en)) {
+                    // Pisar por cima derrota inimigos não-blindados
+                    if (player.vy > 1 && player.y + player.h - player.vy <= en.y + 16 && en.type !== 'stoneGuard' && en.type !== 'spikyLizard') {
+                        player.vy = -10.5;
+                        damageEnemy(en, 30, false, player.facing);
+                    } else {
+                        if (en.type === 'thief' && shellsCollected > 0 && player.invulnTimer === 0) {
+                            shellsCollected--;
+                            SaveManager.data.shells = Math.max(0, SaveManager.data.shells - 1);
+                            ParticleSystem.popup(player.x, player.y - 20, '-1 Concha roubada!', '#c084fc');
+                        }
+                        hurtPlayer(player);
+                    }
+                }
+            }
+
+            // Atualizar Chefão
+            if (boss && !boss.dead) {
+                EnemyModule.updateBoss(boss, player, projectiles, solids);
+                if (PhysicsEngine.aabb(player, boss)) {
+                    hurtPlayer(player);
+                }
+            }
+
+            // Projéteis e rastros de lava
+            for (let i = projectiles.length - 1; i >= 0; i--) {
+                const pr = projectiles[i];
+                pr.x += pr.vx;
+                pr.y += pr.vy;
+                if (pr.kind === 'boulder' || pr.kind === 'spike') pr.vy += 0.18;
+                pr.life--;
+
+                if (PhysicsEngine.aabb(player, pr)) {
+                    if (pr.kind === 'bubble') {
+                        player.bubbleTrapTimer = 95;
+                        ParticleSystem.popup(player.x, player.y - 20, 'Preso na bolha! Pule para escapar!', '#38bdf8');
+                    } else {
+                        hurtPlayer(player);
+                    }
+                    projectiles.splice(i, 1);
+                    continue;
+                }
+                if (pr.life <= 0) projectiles.splice(i, 1);
+            }
+
+            for (let i = lavaTrails.length - 1; i >= 0; i--) {
+                const lt = lavaTrails[i];
+                lt.life--;
+                if (PhysicsEngine.aabb(player, lt)) hurtPlayer(player);
+                if (lt.life <= 0) lavaTrails.splice(i, 1);
+            }
+
+            ParticleSystem.update();
+
+            // Verificar Saída da Fase
+            const goalUnlocked = !level.goal.lockedUntilBossDead || (boss && boss.dead);
+            if (goalUnlocked && Math.abs(player.x - level.goal.x) < 55 && Math.abs(player.y - level.goal.y) < 80) {
+                completeLevel();
+            }
+
+            // Câmera suave seguindo o jogador
+            const targetCamX = Math.max(0, Math.min(level.length - canvas.width, player.x - canvas.width * 0.34));
+            camX += (targetCamX - camX) * 0.12;
+            camY = Math.max(0, 620 - canvas.height);
+
+            updateHUD();
+        }
+
+        function completeLevel() {
+            if (gameState === 'VICTORY') return;
+            gameState = 'VICTORY';
+            AudioEngine.sfx.victory();
+
+            const subquestDone = checkSubquestComplete();
+            const crystalCount = crystalsCollected.filter(Boolean).length;
+            const finalScore = score + lives * 300 + crystalCount * 400 + (subquestDone ? 500 : 0);
+
+            let stars = 1;
+            if (crystalCount >= 2 || subquestDone) stars = 2;
+            if (crystalCount === 3 && subquestDone) stars = 3;
+
+            const prev = SaveManager.data.levels[level.id] || { stars: 0, crystals: [false, false, false], bestScore: 0 };
+            SaveManager.data.levels[level.id] = {
+                completed: true,
+                stars: Math.max(prev.stars, stars),
+                crystals: crystalsCollected.map((c, i) => c || prev.crystals[i]),
+                bestScore: Math.max(prev.bestScore, finalScore)
+            };
+            if (level.id + 1 > SaveManager.data.unlockedLevel && level.id < LevelData.LEVELS.length) {
+                SaveManager.data.unlockedLevel = level.id + 1;
+            }
+            SaveManager.save();
+
+            // Preencher modal de vitória
+            document.getElementById('vic-score').textContent = finalScore.toLocaleString('pt-BR');
+            document.getElementById('vic-shells').textContent = `+${shellsCollected} 🐚`;
+            document.getElementById('vic-crystals').textContent = `${crystalCount}/3 💎`;
+            document.getElementById('vic-time').textContent = formatTime(elapsedMs);
+            document.getElementById('vic-subquest').textContent = subquestDone
+                ? `✔ ${level.subquest} (+500 pts)`
+                : `✖ ${level.subquest}`;
+            document.getElementById('vic-subquest').className = subquestDone
+                ? 'text-xs text-emerald-600 font-extrabold pt-1 border-t border-stone-100'
+                : 'text-xs text-stone-400 font-bold pt-1 border-t border-stone-100';
+
+            document.getElementById('victory-stars').textContent = [1, 2, 3].map(s => (s <= stars ? '⭐' : '☆')).join(' ');
+            document.getElementById('btn-vic-next').textContent = currentLevelIdx + 1 < LevelData.LEVELS.length ? 'PRÓXIMA' : 'FINALIZAR';
+
+            setScreen('VICTORY');
+        }
+
+        function checkSubquestComplete() {
+            if (level.subquestType === 'shells') return shellsCollected >= level.subquestTarget;
+            if (level.subquestType === 'kills') return enemiesKilled >= level.subquestTarget;
+            return true;
+        }
+
+        function formatTime(ms) {
+            const totalSec = Math.floor(ms / 1000);
             const m = String(Math.floor(totalSec / 60)).padStart(2, '0');
             const s = String(totalSec % 60).padStart(2, '0');
-            document.getElementById('stat-time').innerText = `${m}:${s}`;
+            return `${m}:${s}`;
         }
 
-        function setLog(msg) { document.getElementById('log').innerText = msg; }
+        function updateHUD() {
+            if (!player) return;
+            document.getElementById('hud-char-name').textContent = player.character.toUpperCase();
+            document.getElementById('hud-char-badge').className = `w-3.5 h-3.5 rounded-full ${player.character === 'bruno' ? 'bg-orange-600' : 'bg-emerald-500'} border border-stone-900 inline-block`;
+            document.getElementById('hud-hearts').textContent = '❤️'.repeat(Math.max(0, lives));
+            document.getElementById('hud-shells').textContent = SaveManager.data.shells;
+            document.getElementById('hud-crystals').textContent = `${crystalsCollected.filter(Boolean).length}/3`;
+            document.getElementById('hud-timer').textContent = formatTime(elapsedMs);
 
-        function updateStats() {
-            document.getElementById('stat-pairs').innerText = `${matched} / ${totalPairs}`;
-            document.getElementById('stat-moves').innerText = moves;
-            document.getElementById('stat-score').innerText = score;
-            const total = acertos + erros;
-            let pctA = 0, pctE = 0;
-            if (total > 0) {
-                pctA = Math.round((acertos / total) * 100);
-                pctE = Math.round((erros / total) * 100);
-            }
-            document.getElementById('stat-acerto').innerText = pctA + '%';
-            document.getElementById('stat-erro').innerText = pctE + '%';
-            document.getElementById('bar-acerto').style.width = pctA + '%';
-            document.getElementById('bar-erro').style.width = pctE + '%';
-        }
+            const chargePct = Math.min(100, (player.chargeTime / 35) * 100);
+            document.getElementById('hud-charge-bar').style.width = `${chargePct}%`;
 
-        function setPreset(key) {
-            document.querySelectorAll('.config-group .btn-row button.secondary').forEach(b => b.classList.remove('active'));
-            document.getElementById('btn-' + key).classList.add('active');
-            totalPairs = PRESETS[key].pairs;
-            document.getElementById('pairs-slider').value = totalPairs;
-            document.getElementById('pairs-display').innerText = totalPairs;
-            sfxClick();
-            init();
-        }
+            // Badges de power-ups
+            const pList = [];
+            if (player.powerups.hammer > 0) pList.push('🔨');
+            if (player.powerups.boots > 0) pList.push('🪽');
+            if (player.powerups.shield) pList.push('🛡️');
+            if (player.powerups.magnet > 0) pList.push('🧲');
+            document.getElementById('hud-powerups').textContent = pList.join(' ');
 
-        function onPairsChange(val) {
-            totalPairs = parseInt(val, 10);
-            document.getElementById('pairs-display').innerText = totalPairs;
-            document.querySelectorAll('.config-group .btn-row button.secondary').forEach(b => b.classList.remove('active'));
-        }
-
-        function shuffle(arr) {
-            for (let i = arr.length - 1; i > 0; i--) {
-                const j = Math.floor(Math.random() * (i + 1));
-                [arr[i], arr[j]] = [arr[j], arr[i]];
-            }
-            return arr;
-        }
-
-        function init(useFullDeck = false) {
-            ensureAudio();
-            stopTimer();
-            elapsed = 0;
-            updateTimerDisplay();
-            isPeeking = false;
-            document.getElementById('btn-peek').innerText = 'ESPIAR';
-            matched = 0;
-            moves = 0;
-            acertos = 0;
-            erros = 0;
-            score = 0;
-            flipped = [];
-            lock = false;
-            closeWin();
-
-            // REINICIAR → dois baralhos completos
-            if (useFullDeck) {
-                totalPairs = 52;
-                document.getElementById('pairs-slider').value = 52;
-                document.getElementById('pairs-display').innerText = 52;
-                document.querySelectorAll('.config-group .btn-row button.secondary').forEach(b => b.classList.remove('active'));
-                document.getElementById('btn-master').classList.add('active');
-            }
-
-            // Ajusta tamanho visual — cartas maiores quando possível
-            const root = document.documentElement;
-            if (totalPairs <= 8) {
-                root.style.setProperty('--card-w', '140px');
-                root.style.setProperty('--card-h', '196px');
-            } else if (totalPairs <= 13) {
-                root.style.setProperty('--card-w', '120px');
-                root.style.setProperty('--card-h', '168px');
-            } else if (totalPairs <= 20) {
-                root.style.setProperty('--card-w', '100px');
-                root.style.setProperty('--card-h', '140px');
-            } else if (totalPairs <= 32) {
-                root.style.setProperty('--card-w', '80px');
-                root.style.setProperty('--card-h', '112px');
-            } else if (totalPairs <= 42) {
-                root.style.setProperty('--card-w', '66px');
-                root.style.setProperty('--card-h', '92px');
-            } else {
-                root.style.setProperty('--card-w', '56px');
-                root.style.setProperty('--card-h', '78px');
-            }
-
-            // ===== DISTRIBUIÇÃO COM DOIS BARALHOS (pares idênticos) =====
-            // Com 2 baralhos temos exatamente 2 cópias de cada uma das 52 cartas
-            const allCodes = fullDeck(); // 52 códigos únicos
-            const allPossiblePairs = allCodes.map(code => ({
-                codeA: code,
-                codeB: code   // par idêntico
-            }));
-            shuffle(allPossiblePairs);
-            const selected = allPossiblePairs.slice(0, totalPairs);
-
-            const base = selected.map((p, pairId) => ({
-                pairId,
-                codeA: p.codeA,
-                codeB: p.codeB,
-                imgA: CARD_IMG_BASE + p.codeA + '.png',
-                imgB: CARD_IMG_BASE + p.codeB + '.png'
-            }));
-
-            cardsA = base.map((item, idx) => ({
-                id: idx,
-                pairId: item.pairId,
-                code: item.codeA,
-                img: item.imgA,
-                isFlipped: false,
-                isMatched: false,
-                board: 'A'
-            }));
-
-            cardsB = base.map((item, idx) => ({
-                id: idx + 2000,
-                pairId: item.pairId,
-                code: item.codeB,
-                img: item.imgB,
-                isFlipped: false,
-                isMatched: false,
-                board: 'B'
-            }));
-
-            shuffle(cardsA);
-            shuffle(cardsB);
-
-            updateStats();
-            render();
-            setLog(totalPairs === 52
-                ? 'Dois baralhos completos • 104 cartas (52 pares idênticos). Encontre os pares!'
-                : `Dois baralhos • ${totalPairs} pares idênticos. Encontre os pares entre os tabuleiros!`);
-            sfxClick();
-
-            // Animação de descarte/revelação no início da jogada
-            // Revela as cartas do Tabuleiro B (segundo) uma a uma com som,
-            // e ao mesmo tempo as cartas relacionadas do Tabuleiro A também com som
-            dealGeneration++;
-            startDealAnimation(dealGeneration);
-        }
-
-        async function startDealAnimation(gen) {
-            lock = true;
-            setLog('🃏 Distribuindo cartas... (clique em ESPIAR para pular)');
-
-            const order = [...Array(totalPairs).keys()];
-            shuffle(order);
-
-            const delay = (ms) => new Promise(r => setTimeout(r, ms));
-
-            // Tempos adaptativos (mais rápido com muitos pares)
-            const showTime = totalPairs <= 13 ? 5000 : totalPairs <= 26 ? 4000 : 3000;
-            const flipDelay = totalPairs <= 13 ? 120 : totalPairs <= 26 ? 70 : 40;
-            const hideDelay = totalPairs <= 13 ? 60 : 35;
-
-            // Revela em lotes para não travar o navegador
-            const batchSize = totalPairs <= 16 ? 2 : 4;
-
-            for (let i = 0; i < order.length; i += batchSize) {
-                if (gen !== dealGeneration) return;
-                const batch = order.slice(i, i + batchSize);
-                for (const pairId of batch) {
-                    const cardA = cardsA.find(c => c.pairId === pairId);
-                    const cardB = cardsB.find(c => c.pairId === pairId);
-                    if (cardA) cardA.isFlipped = true;
-                    if (cardB) cardB.isFlipped = true;
-                }
-                sfxFlip();
-                render();
-                await delay(flipDelay * batchSize);
-            }
-
-            if (gen !== dealGeneration) return;
-
-            setLog(`👀 Memorize os pares... (${Math.round(showTime/1000)}s) — clique ESPIAR para pular`);
-            await delay(showTime);
-
-            if (gen !== dealGeneration) return;
-
-            // Desvira tudo de uma vez (mais rápido)
-            setLog('🃏 Guardando as cartas...');
-            cardsA.forEach(c => { if (!c.isMatched) c.isFlipped = false; });
-            cardsB.forEach(c => { if (!c.isMatched) c.isFlipped = false; });
-            sfxFlip();
-            render();
-            await delay(400);
-
-            if (gen !== dealGeneration) return;
-
-            lock = false;
-            setLog(totalPairs === 52
-                ? 'Dois baralhos completos • 104 cartas (52 pares idênticos). Encontre os pares!'
-                : `Dois baralhos • ${totalPairs} pares idênticos. Encontre os pares entre os tabuleiros!`);
-            sfxClick();
-        }
-
-        function togglePeek() {
-            // Se estiver na animação de distribuição, usa o botão para PULAR a animação
-            if (lock && !isPeeking && dealGeneration > 0) {
-                dealGeneration++; // cancela a animação atual
-                cardsA.forEach(c => { if (!c.isMatched) c.isFlipped = false; });
-                cardsB.forEach(c => { if (!c.isMatched) c.isFlipped = false; });
-                lock = false;
-                flipped = [];
-                document.getElementById('btn-peek').innerText = 'ESPIAR';
-                setLog(totalPairs === 52
-                    ? 'Dois baralhos completos • 104 cartas (52 pares idênticos). Encontre os pares!'
-                    : `Dois baralhos • ${totalPairs} pares idênticos. Encontre os pares entre os tabuleiros!`);
-                render();
-                sfxClick();
-                return;
-            }
-
-            if (lock && !isPeeking) return;
-            isPeeking = !isPeeking;
-            const btn = document.getElementById('btn-peek');
-            if (isPeeking) {
-                btn.innerText = 'ESPIAR (ON)';
-                lock = true;
-                setLog('🔍 Modo espiar ATIVADO.');
-                cardsA.forEach(c => { if (!c.isMatched) c.isFlipped = true; });
-                cardsB.forEach(c => { if (!c.isMatched) c.isFlipped = true; });
-            } else {
-                btn.innerText = 'ESPIAR';
-                lock = false;
-                flipped = [];
-                setLog('Modo espiar DESATIVADO.');
-                cardsA.forEach(c => { if (!c.isMatched) c.isFlipped = false; });
-                cardsB.forEach(c => { if (!c.isMatched) c.isFlipped = false; });
-            }
-            render();
-            sfxClick();
-        }
-
-        function createCardEl(card, index, board) {
-            const wrap = document.createElement('div');
-            wrap.className = `card-wrapper ${card.isFlipped ? 'flipped' : ''} ${card.isMatched ? 'matched' : ''}`;
-            wrap.tabIndex = card.isMatched ? -1 : 0;
-            wrap.setAttribute('role', 'button');
-            wrap.setAttribute('aria-label', card.isMatched ? 'Par encontrado' : (card.isFlipped ? `Carta ${card.code}` : 'Carta virada para baixo'));
-            wrap.addEventListener('keydown', (event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); handleClick(index, board); } });
-            if (flipped.some(f => f.card === card)) wrap.classList.add('selected');
-
-            wrap.innerHTML = `
-                <div class="card-inner">
-                    <div class="card-back">
-                        <img src="${CARD_BACK}" alt="verso" draggable="false">
-                    </div>
-                    <div class="card-front">
-                        <img src="${card.img}" alt="${card.code}" draggable="false">
-                    </div>
-                </div>`;
-
-            wrap.onclick = () => handleClick(index, board);
-            return wrap;
-        }
-
-        function handleClick(index, board) {
-            if (lock || isPeeking) return;
-            const list = board === 'A' ? cardsA : cardsB;
-            const card = list[index];
-            if (card.isFlipped || card.isMatched) return;
-
-            if (flipped.length === 1 && flipped[0].board === board) {
-                setLog('Escolha uma carta do OUTRO tabuleiro!');
-                sfxWrong();
-                return;
-            }
-
-            if (moves === 0 && flipped.length === 0 && matched === 0) {
-                startTimer();
-            }
-
-            card.isFlipped = true;
-            flipped.push({ card, board, index });
-            sfxFlip();
-            render();
-
-            if (flipped.length === 1) {
-                setLog(`Carta do Tabuleiro ${board} selecionada. Agora escolha a correspondente no outro.`);
-            } else {
-                checkMatch();
+            if (boss && !boss.dead) {
+                document.getElementById('hud-boss-hp').style.width = `${(boss.hp / boss.maxHp) * 100}%`;
+                document.getElementById('hud-boss-phase').textContent = `FASE ${boss.phase}/3`;
             }
         }
 
-        function checkMatch() {
-            moves++;
-            lock = true;
-            const [a, b] = flipped;
+        // ==================== RENDERIZAÇÃO CARTOON 2D ====================
+        function drawEnvironment() {
+            const theme = level ? level.theme : 'village';
+            const palettes = {
+                village: { skyTop: '#0284c7', skyBot: '#fef3c7', hill1: '#d97706', hill2: '#65a30d' },
+                forest: { skyTop: '#047857', skyBot: '#d9f99d', hill1: '#15803d', hill2: '#166534' },
+                quarry: { skyTop: '#312e81', skyBot: '#a5b4fc', hill1: '#4338ca', hill2: '#3730a3' },
+                volcano: { skyTop: '#7f1d1d', skyBot: '#fdba74', hill1: '#9a3412', hill2: '#451a03' }
+            };
+            const pal = palettes[theme] || palettes.village;
 
-            if (a.card.pairId === b.card.pairId) {
-                a.card.isMatched = true;
-                b.card.isMatched = true;
-                matched++;
-                acertos++;
+            const grad = ctx.createLinearGradient(0, 0, 0, canvas.height);
+            grad.addColorStop(0, pal.skyTop);
+            grad.addColorStop(1, pal.skyBot);
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-                const timeBonus = Math.max(0, 30 - Math.floor(elapsed / 1000));
-                const comboBonus = Math.min(acertos * 5, 40);
-                score += 100 + timeBonus + comboBonus;
+            // Sol pré-histórico
+            ctx.fillStyle = 'rgba(253, 224, 71, 0.35)';
+            ctx.beginPath();
+            ctx.arc(canvas.width - 140, 100, 65, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#fde047';
+            ctx.beginPath();
+            ctx.arc(canvas.width - 140, 100, 44, 0, Math.PI * 2);
+            ctx.fill();
 
-                sfxMatch();
-                setLog('Você encontrou um par!');
-                updateStats();
-                resetTurn();
-
-                if (matched === totalPairs) {
-                    stopTimer();
-                    const efficiency = acertos / (acertos + erros || 1);
-                    score += Math.round(efficiency * 200) + Math.max(0, 120 - Math.floor(elapsed / 1000));
-                    updateStats();
-                    sfxWin();
-                    showWin();
-                }
-            } else {
-                erros++;
-                score = Math.max(0, score - 15);
-                sfxWrong();
-                setLog('Não foi desta vez...');
-                updateStats();
-
-                const elA = document.querySelector(`#grid-${a.board.toLowerCase()} .card-wrapper:nth-child(${a.index + 1})`);
-                const elB = document.querySelector(`#grid-${b.board.toLowerCase()} .card-wrapper:nth-child(${b.index + 1})`);
-                if (elA) elA.classList.add('wrong');
-                if (elB) elB.classList.add('wrong');
-
-                setTimeout(() => {
-                    a.card.isFlipped = false;
-                    b.card.isFlipped = false;
-                    resetTurn();
-                }, 1000);
+            // Paralaxe de montanhas e vulcões distantes
+            ctx.fillStyle = pal.hill1;
+            ctx.beginPath();
+            ctx.moveTo(0, canvas.height);
+            for (let x = -200; x <= canvas.width + 400; x += 280) {
+                const px = x - (camX * 0.2) % 280;
+                ctx.lineTo(px + 140, canvas.height - 260);
+                ctx.lineTo(px + 280, canvas.height - 110);
             }
-        }
+            ctx.lineTo(canvas.width + 400, canvas.height);
+            ctx.fill();
 
-        function resetTurn() {
-            flipped = [];
-            lock = false;
-            render();
+            ctx.fillStyle = pal.hill2;
+            ctx.beginPath();
+            ctx.moveTo(0, canvas.height);
+            for (let x = -200; x <= canvas.width + 360; x += 220) {
+                const px = x - (camX * 0.4) % 220;
+                ctx.quadraticCurveTo(px + 110, canvas.height - 190, px + 220, canvas.height - 80);
+            }
+            ctx.lineTo(canvas.width + 360, canvas.height);
+            ctx.fill();
         }
 
         function render() {
-            const gridA = document.getElementById('grid-a');
-            const gridB = document.getElementById('grid-b');
-            gridA.innerHTML = '';
-            gridB.innerHTML = '';
-            cardsA.forEach((c, i) => gridA.appendChild(createCardEl(c, i, 'A')));
-            cardsB.forEach((c, i) => gridB.appendChild(createCardEl(c, i, 'B')));
+            ctx.save();
+            if (shakeFrames > 0) {
+                ctx.translate((Math.random() - 0.5) * shakeMag, (Math.random() - 0.5) * shakeMag);
+            }
+
+            drawEnvironment();
+
+            if (gameState !== 'MENU' && level) {
+                // Argolas de cipó
+                for (const v of vines) {
+                    const sx = v.x - camX;
+                    const sy = v.y - camY;
+                    ctx.strokeStyle = '#15803d';
+                    ctx.lineWidth = 4;
+                    ctx.beginPath();
+                    ctx.moveTo(sx, 0);
+                    ctx.lineTo(sx, sy);
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#fbbf24';
+                    ctx.beginPath();
+                    ctx.arc(sx, sy, 10, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+                }
+
+                // Plataformas
+                for (const s of solids) {
+                    if (s.broken) continue;
+                    const sx = s.x - camX;
+                    const sy = s.y - camY;
+                    if (sx + s.w < -50 || sx > canvas.width + 50) continue;
+
+                    ctx.fillStyle = s.type === 'wood' ? '#92400e' : (s.type === 'volcano' ? '#292524' : '#78716c');
+                    ctx.strokeStyle = '#1c1917';
+                    ctx.lineWidth = 3;
+                    ctx.beginPath();
+                    ctx.roundRect(sx, sy, s.w, s.h, 8);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    // Topo decorativo (grama, madeira ou brasa)
+                    ctx.fillStyle = s.type === 'wood' ? '#d97706' : (s.type === 'volcano' ? '#ea580c' : '#65a30d');
+                    ctx.fillRect(sx + 2, sy, s.w - 4, 10);
+                }
+
+                // Blocos quebráveis
+                for (const b of breakables) {
+                    if (b.broken) continue;
+                    const sx = b.x - camX;
+                    const sy = b.y - camY;
+                    ctx.fillStyle = '#d6d3d1';
+                    ctx.strokeStyle = '#44403c';
+                    ctx.lineWidth = 3;
+                    ctx.fillRect(sx, sy, b.w, b.h);
+                    ctx.strokeRect(sx, sy, b.w, b.h);
+                    // Rachadura indicando fragilidade
+                    ctx.beginPath();
+                    ctx.moveTo(sx + 8, sy + 10);
+                    ctx.lineTo(sx + b.w / 2, sy + b.h / 2);
+                    ctx.lineTo(sx + b.w - 10, sy + b.h - 12);
+                    ctx.stroke();
+                }
+
+                // Botões e Portões
+                for (const btn of buttons) {
+                    ctx.fillStyle = btn.pressed ? '#10b981' : '#ef4444';
+                    ctx.fillRect(btn.x - camX, btn.y - camY, btn.w, btn.h);
+                }
+                for (const g of gates) {
+                    if (g.open) continue;
+                    ctx.fillStyle = '#57534e';
+                    ctx.strokeStyle = '#0c0a09';
+                    ctx.lineWidth = 3;
+                    ctx.fillRect(g.x - camX, g.y - camY, g.w, g.h);
+                    ctx.strokeRect(g.x - camX, g.y - camY, g.w, g.h);
+                }
+
+                // Alavancas
+                for (const lev of levers) {
+                    const sx = lev.x - camX;
+                    const sy = lev.y - camY;
+                    ctx.fillStyle = '#44403c';
+                    ctx.fillRect(sx - 10, sy + 24, 28, 12);
+                    ctx.strokeStyle = lev.pulled ? '#10b981' : '#f59e0b';
+                    ctx.lineWidth = 5;
+                    ctx.beginPath();
+                    ctx.moveTo(sx + 4, sy + 24);
+                    ctx.lineTo(sx + (lev.pulled ? 18 : -10), sy);
+                    ctx.stroke();
+                }
+
+                // Rochas empurráveis
+                for (const r of pushRocks) {
+                    const sx = r.x - camX + r.w / 2;
+                    const sy = r.y - camY + r.h / 2;
+                    ctx.fillStyle = '#a8a29e';
+                    ctx.strokeStyle = '#292524';
+                    ctx.lineWidth = 3;
+                    ctx.beginPath();
+                    ctx.arc(sx, sy, r.w / 2, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+                }
+
+                // Perigos (Lava & Espinhos)
+                for (const h of hazards) {
+                    const sx = h.x - camX;
+                    const sy = h.y - camY;
+                    if (h.type === 'lava') {
+                        ctx.fillStyle = '#ea580c';
+                        ctx.fillRect(sx, sy, h.w, h.h);
+                        ctx.fillStyle = '#fde047';
+                        ctx.fillRect(sx, sy, h.w, 8);
+                    } else {
+                        ctx.fillStyle = '#e7e5e4';
+                        for (let x = sx; x < sx + h.w; x += 16) {
+                            ctx.beginPath();
+                            ctx.moveTo(x, sy + h.h);
+                            ctx.lineTo(x + 8, sy);
+                            ctx.lineTo(x + 16, sy + h.h);
+                            ctx.fill();
+                        }
+                    }
+                }
+
+                // Dinossauros aliados
+                for (const d of dinos) {
+                    const sx = d.x - camX;
+                    const sy = d.y - camY;
+                    ctx.save();
+                    if (d.type === 'brachio') {
+                        ctx.fillStyle = '#38bdf8';
+                        ctx.strokeStyle = '#0c4a6e';
+                        ctx.lineWidth = 3;
+                        ctx.beginPath();
+                        ctx.roundRect(sx, sy, 68, 45, 16);
+                        ctx.fill();
+                        ctx.stroke();
+                        // Pescoço longo
+                        ctx.fillRect(sx + 42, sy - 42, 18, 46);
+                        ctx.strokeRect(sx + 42, sy - 42, 18, 46);
+                        ctx.beginPath();
+                        ctx.roundRect(sx + 36, sy - 54, 34, 18, 8);
+                        ctx.fill();
+                        ctx.stroke();
+                    } else {
+                        // Velociraptor
+                        ctx.fillStyle = '#fb923c';
+                        ctx.strokeStyle = '#431407';
+                        ctx.lineWidth = 2.5;
+                        ctx.beginPath();
+                        ctx.roundRect(sx, sy + 10, 46, 26, 10);
+                        ctx.fill();
+                        ctx.stroke();
+                        ctx.beginPath();
+                        ctx.roundRect(sx + 32, sy - 4, 24, 16, 6);
+                        ctx.fill();
+                        ctx.stroke();
+                    }
+                    ctx.restore();
+                }
+
+                // Checkpoints (Totens de Fogo)
+                for (const cp of checkpoints) {
+                    const sx = cp.x - camX;
+                    const sy = cp.y - camY;
+                    ctx.fillStyle = '#78716c';
+                    ctx.fillRect(sx, sy, 26, 60);
+                    ctx.fillStyle = cp.active ? '#f97316' : '#44403c';
+                    ctx.beginPath();
+                    ctx.arc(sx + 13, sy - 6, 13, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                // Colecionáveis (Conchas, Cristais e Power-ups)
+                const bob = Math.sin(Date.now() * 0.006) * 4;
+                for (const sh of shells) {
+                    if (sh.collected) continue;
+                    ctx.fillStyle = '#fef08a';
+                    ctx.strokeStyle = '#b45309';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.arc(sh.x - camX, sh.y - camY + bob, 9, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+                }
+
+                for (const cr of crystals) {
+                    if (cr.collected) continue;
+                    const sx = cr.x - camX;
+                    const sy = cr.y - camY + bob;
+                    ctx.fillStyle = '#38bdf8';
+                    ctx.strokeStyle = '#e0f2fe';
+                    ctx.lineWidth = 2.5;
+                    ctx.beginPath();
+                    ctx.moveTo(sx, sy - 16);
+                    ctx.lineTo(sx + 12, sy);
+                    ctx.lineTo(sx, sy + 16);
+                    ctx.lineTo(sx - 12, sy);
+                    ctx.closePath();
+                    ctx.fill();
+                    ctx.stroke();
+                }
+
+                for (const pw of powerups) {
+                    if (pw.collected) continue;
+                    const icons = { heart: '❤️', hammer: '🔨', boots: '🪽', shield: '🛡️', magnet: '🧲' };
+                    ctx.font = '24px sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(icons[pw.type] || '⭐', pw.x - camX, pw.y - camY + bob + 8);
+                }
+
+                // Portal / Totem de Saída (ou Cristal do Sol na fase 12)
+                const gx = level.goal.x - camX;
+                const gy = level.goal.y - camY;
+                const locked = level.goal.lockedUntilBossDead && boss && !boss.dead;
+                ctx.fillStyle = locked ? '#57534e' : (level.goal.isSunCrystal ? '#facc15' : '#10b981');
+                ctx.strokeStyle = '#1c1917';
+                ctx.lineWidth = 4;
+                ctx.beginPath();
+                ctx.roundRect(gx - 24, gy - 10, 48, 100, 20);
+                ctx.fill();
+                ctx.stroke();
+                ctx.font = '26px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(locked ? '🔒' : (level.goal.isSunCrystal ? '☀️' : '🏁'), gx, gy + 45);
+
+                // Inimigos, Chefão, Projéteis e Jogadores
+                for (const en of enemies) EnemyModule.drawEnemy(ctx, en, camX, camY);
+                if (boss) EnemyModule.drawBoss(ctx, boss, camX, camY);
+
+                for (const lt of lavaTrails) {
+                    ctx.fillStyle = '#f97316';
+                    ctx.fillRect(lt.x - camX, lt.y - camY, lt.w, lt.h);
+                }
+
+                for (const pr of projectiles) {
+                    ctx.fillStyle = pr.kind === 'bubble' ? 'rgba(56, 189, 248, 0.7)' : '#78716c';
+                    ctx.beginPath();
+                    ctx.arc(pr.x - camX, pr.y - camY, pr.w / 2, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                if (player) PlayerModule.drawPlayer(ctx, player, camX, camY, !!level.isVehicleRace);
+                if (player2) PlayerModule.drawPlayer(ctx, player2, camX, camY, false);
+
+                ParticleSystem.draw(ctx, camX, camY);
+            }
+
+            ctx.restore();
         }
 
-        function showWin() {
-            const total = acertos + erros;
-            const pct = total ? Math.round((acertos / total) * 100) : 100;
-            const timeStr = document.getElementById('stat-time').innerText;
-            document.getElementById('win-score').innerText = score + ' pontos';
-            document.getElementById('win-details').innerHTML =
-                `Tempo: <b>${timeStr}</b> &nbsp;|&nbsp; Tentativas: <b>${moves}</b><br>
-                 Acerto: <b>${pct}%</b> &nbsp;|&nbsp; Pares: <b>${totalPairs}</b>`;
-            document.getElementById('win-overlay').classList.add('show');
+        let lastTime = performance.now();
+        function loop(now) {
+            const dt = Math.min(33, now - lastTime);
+            lastTime = now;
+            update(dt);
+            render();
+            requestAnimationFrame(loop);
         }
 
-        function closeWin() {
-            document.getElementById('win-overlay').classList.remove('show');
+        // ==================== GERENCIAMENTO DE TELAS E UI ====================
+        function setScreen(scr) {
+            gameState = scr;
+            document.getElementById('screen-menu').classList.toggle('hidden', scr !== 'MENU');
+            document.getElementById('hud').classList.toggle('hidden', scr !== 'PLAYING' && scr !== 'PAUSED');
+            document.getElementById('modal-pause').classList.toggle('hidden', scr !== 'PAUSED');
+            document.getElementById('modal-victory').classList.toggle('hidden', scr !== 'VICTORY');
+            document.getElementById('modal-defeat').classList.toggle('hidden', scr !== 'DEFEAT');
+            if (scr === 'MENU') refreshMenuStats();
         }
 
-        window.onload = () => {
-            document.getElementById('pairs-slider').value = totalPairs;
-            document.getElementById('pairs-display').innerText = totalPairs;
-            init();
-        };
+        function refreshMenuStats() {
+            let stars = 0;
+            let crystalsTotal = 0;
+            Object.values(SaveManager.data.levels).forEach(l => {
+                stars += l.stars || 0;
+                if (l.crystals) crystalsTotal += l.crystals.filter(Boolean).length;
+            });
+            document.getElementById('menu-stars-count').textContent = `${stars}/36`;
+            document.getElementById('menu-crystals-count').textContent = `${crystalsTotal}/36`;
+            document.getElementById('menu-shell-bank').textContent = SaveManager.data.shells;
+            document.getElementById('map-shell-bank').textContent = SaveManager.data.shells;
+            document.getElementById('shop-shell-bank').textContent = SaveManager.data.shells;
+        }
+
+        function renderMapScreen() {
+            refreshMenuStats();
+            const container = document.getElementById('map-worlds-container');
+            container.innerHTML = '';
+
+            const worlds = [
+                { id: 1, title: "Mundo 1: Vila de Rocha Branca", color: "border-amber-500 bg-amber-100/70" },
+                { id: 2, title: "Mundo 2: Floresta dos Cipós", color: "border-emerald-600 bg-emerald-100/70" },
+                { id: 3, title: "Mundo 3: Pedreira Profunda", color: "border-indigo-600 bg-indigo-100/70" },
+                { id: 4, title: "Mundo 4: Vulcão do Barão", color: "border-rose-600 bg-rose-100/70" }
+            ];
+
+            worlds.forEach(w => {
+                const section = document.createElement('div');
+                section.className = `border-2 ${w.color} rounded-2xl p-3`;
+                section.innerHTML = `<h3 class="font-stone text-lg sm:text-xl text-stone-800 mb-2">${w.title}</h3>`;
+
+                const grid = document.createElement('div');
+                grid.className = 'grid grid-cols-1 sm:grid-cols-3 gap-2.5';
+
+                LevelData.LEVELS.filter(l => l.world === w.id).forEach(lvl => {
+                    const idx = LevelData.LEVELS.findIndex(x => x.id === lvl.id);
+                    const unlocked = lvl.id <= SaveManager.data.unlockedLevel;
+                    const prog = SaveManager.data.levels[lvl.id] || { stars: 0, crystals: [false, false, false] };
+
+                    const card = document.createElement('button');
+                    card.disabled = !unlocked;
+                    card.className = unlocked
+                        ? 'btn-stone bg-white border-2 border-stone-800 rounded-xl p-2.5 text-left flex flex-col justify-between'
+                        : 'bg-stone-200 border-2 border-stone-400 rounded-xl p-2.5 text-left opacity-60 cursor-not-allowed';
+
+                    const starIcons = [1, 2, 3].map(s => (s <= prog.stars ? '⭐' : '☆')).join('');
+                    const crystalIcons = prog.crystals.map(c => (c ? '💎' : '🔹')).join('');
+
+                    card.innerHTML = `
+                        <div class="flex justify-between items-center">
+                            <span class="font-stone text-base text-amber-700">FASE ${lvl.id}</span>
+                            <span class="text-xs">${unlocked ? starIcons : '🔒'}</span>
+                        </div>
+                        <div class="font-extrabold text-xs sm:text-sm text-stone-800 truncate my-0.5">${unlocked ? lvl.name : 'Bloqueada'}</div>
+                        <div class="text-[11px] text-stone-500 flex justify-between">
+                            <span>${lvl.boss ? '👑 Chefão' : (lvl.isVehicleRace ? '🏎️ Veículo' : '🏃 Aventura')}</span>
+                            <span>${unlocked ? crystalIcons : ''}</span>
+                        </div>
+                    `;
+
+                    if (unlocked) {
+                        card.addEventListener('click', () => {
+                            AudioEngine.ensureContext();
+                            document.getElementById('screen-map').classList.add('hidden');
+                            loadLevel(idx);
+                        });
+                    }
+                    grid.appendChild(card);
+                });
+
+                section.appendChild(grid);
+                container.appendChild(section);
+            });
+        }
+
+        function renderShopScreen() {
+            refreshMenuStats();
+            const list = document.getElementById('shop-items-list');
+            list.innerHTML = '';
+
+            const items = [
+                {
+                    key: 'extraHeart',
+                    title: '❤️ Coração de Mamute (+1 Vida Máxima)',
+                    desc: 'Comece todas as fases com 4 corações de energia.',
+                    cost: 25
+                },
+                {
+                    key: 'strongClub',
+                    title: '🏏 Clava de Granito Polido (+50% Dano)',
+                    desc: 'Aumenta o dano dos golpes de Bruno e Luna contra inimigos e chefões.',
+                    cost: 35
+                },
+                {
+                    key: 'goldenOutfit',
+                    title: '👑 Traje Real Dourado (Cosmético)',
+                    desc: 'Veste Bruno e Luna com trajes dourados lendários de Rocha Branca.',
+                    cost: 50
+                }
+            ];
+
+            items.forEach(item => {
+                const owned = SaveManager.data.upgrades[item.key];
+                const canAfford = SaveManager.data.shells >= item.cost;
+
+                const row = document.createElement('div');
+                row.className = 'bg-white border-2 border-amber-300 rounded-2xl p-3.5 flex items-center justify-between gap-3';
+                row.innerHTML = `
+                    <div>
+                        <div class="font-extrabold text-stone-900 text-sm">${item.title}</div>
+                        <div class="text-xs text-stone-600">${item.desc}</div>
+                    </div>
+                `;
+
+                const btn = document.createElement('button');
+                if (owned) {
+                    btn.disabled = true;
+                    btn.className = 'px-3.5 py-2 rounded-xl bg-emerald-100 border-2 border-emerald-500 text-emerald-800 font-extrabold text-xs shrink-0';
+                    btn.textContent = 'ADQUIRIDO ✔';
+                } else {
+                    btn.disabled = !canAfford;
+                    btn.className = canAfford
+                        ? 'btn-stone px-3.5 py-2 rounded-xl bg-amber-400 border-2 border-amber-900 text-stone-950 font-stone text-sm shrink-0'
+                        : 'px-3.5 py-2 rounded-xl bg-stone-200 border-2 border-stone-400 text-stone-500 font-stone text-sm shrink-0 cursor-not-allowed';
+                    btn.textContent = `${item.cost} 🐚`;
+                    btn.addEventListener('click', () => {
+                        if (SaveManager.data.shells >= item.cost) {
+                            SaveManager.data.shells -= item.cost;
+                            SaveManager.data.upgrades[item.key] = true;
+                            SaveManager.save();
+                            AudioEngine.sfx.crystal();
+                            renderShopScreen();
+                        }
+                    });
+                }
+
+                row.appendChild(btn);
+                list.appendChild(row);
+            });
+        }
+
+        function bindControls() {
+            window.addEventListener('resize', resize);
+
+            window.addEventListener('keydown', e => {
+                keys[e.code] = true;
+                if (gameState === 'PLAYING') {
+                    if (e.code === 'KeyC' || e.code === 'KeyK') {
+                        PlayerModule.switchCharacter(player);
+                    } else if (e.code === 'Escape') {
+                        setScreen('PAUSED');
+                    }
+                } else if (gameState === 'PAUSED' && e.code === 'Escape') {
+                    setScreen('PLAYING');
+                }
+            });
+
+            window.addEventListener('keyup', e => {
+                keys[e.code] = false;
+            });
+
+            // Botões Touch Virtuais
+            const bindTouchBtn = (id, prop) => {
+                const el = document.getElementById(id);
+                const onDown = (e) => { e.preventDefault(); AudioEngine.ensureContext(); touchState[prop] = true; };
+                const onUp = (e) => { e.preventDefault(); touchState[prop] = false; };
+                el.addEventListener('pointerdown', onDown);
+                el.addEventListener('pointerup', onUp);
+                el.addEventListener('pointerleave', onUp);
+                el.addEventListener('pointercancel', onUp);
+            };
+            bindTouchBtn('touch-left', 'left');
+            bindTouchBtn('touch-right', 'right');
+            bindTouchBtn('touch-down', 'down');
+            bindTouchBtn('touch-jump', 'jump');
+            bindTouchBtn('touch-attack', 'attack');
+            bindTouchBtn('touch-interact', 'interact');
+
+            // Botões de Navegação
+            document.getElementById('btn-menu-play').addEventListener('click', () => {
+                AudioEngine.ensureContext();
+                AudioEngine.startMusic();
+                const startIdx = Math.min(SaveManager.data.unlockedLevel - 1, LevelData.LEVELS.length - 1);
+                loadLevel(startIdx);
+            });
+
+            document.getElementById('btn-menu-map').addEventListener('click', () => {
+                AudioEngine.ensureContext();
+                renderMapScreen();
+                document.getElementById('screen-map').classList.remove('hidden');
+            });
+
+            document.getElementById('btn-close-map').addEventListener('click', () => {
+                document.getElementById('screen-map').classList.add('hidden');
+                refreshMenuStats();
+            });
+
+            const openShop = () => {
+                AudioEngine.ensureContext();
+                renderShopScreen();
+                document.getElementById('screen-shop').classList.remove('hidden');
+            };
+            document.getElementById('btn-menu-shop').addEventListener('click', openShop);
+            document.getElementById('btn-map-shop').addEventListener('click', openShop);
+            document.getElementById('btn-close-shop').addEventListener('click', () => {
+                document.getElementById('screen-shop').classList.add('hidden');
+                renderMapScreen();
+            });
+
+            document.getElementById('btn-menu-options').addEventListener('click', () => {
+                document.getElementById('screen-options').classList.remove('hidden');
+            });
+            document.getElementById('btn-close-options').addEventListener('click', () => {
+                document.getElementById('screen-options').classList.add('hidden');
+            });
+
+            document.getElementById('btn-menu-credits').addEventListener('click', () => {
+                document.getElementById('screen-credits').classList.remove('hidden');
+            });
+            document.getElementById('btn-close-credits').addEventListener('click', () => {
+                document.getElementById('screen-credits').classList.add('hidden');
+            });
+
+            // Opções
+            document.getElementById('opt-sfx').addEventListener('click', e => {
+                AudioEngine.sfxOn = !AudioEngine.sfxOn;
+                e.target.textContent = AudioEngine.sfxOn ? 'ATIVADO' : 'DESATIVADO';
+                e.target.className = `btn-stone px-4 py-1.5 rounded-xl ${AudioEngine.sfxOn ? 'bg-emerald-500' : 'bg-stone-400'} text-white font-extrabold`;
+            });
+            document.getElementById('opt-music').addEventListener('click', e => {
+                AudioEngine.musicOn = !AudioEngine.musicOn;
+                e.target.textContent = AudioEngine.musicOn ? 'ATIVADA' : 'DESATIVADA';
+                e.target.className = `btn-stone px-4 py-1.5 rounded-xl ${AudioEngine.musicOn ? 'bg-emerald-500' : 'bg-stone-400'} text-white font-extrabold`;
+            });
+            document.getElementById('opt-coop').addEventListener('click', e => {
+                SaveManager.data.coop = !SaveManager.data.coop;
+                e.target.textContent = SaveManager.data.coop ? 'ATIVADO' : 'DESATIVADO';
+                e.target.className = `btn-stone px-4 py-1.5 rounded-xl ${SaveManager.data.coop ? 'bg-emerald-500' : 'bg-stone-400'} text-white font-extrabold`;
+            });
+            document.getElementById('opt-touch').addEventListener('click', e => {
+                const order = ['AUTO', 'ON', 'OFF'];
+                showTouchOverride = order[(order.indexOf(showTouchOverride) + 1) % order.length];
+                e.target.textContent = showTouchOverride;
+                updateTouchVisibility();
+            });
+            document.getElementById('opt-reset-save').addEventListener('click', e => {
+                SaveManager.reset();
+                refreshMenuStats();
+                e.target.textContent = 'Progresso Apagado!';
+                setTimeout(() => { e.target.textContent = 'Apagar Todo o Progresso Salvo'; }, 1500);
+            });
+
+            // HUD & Modais
+            document.getElementById('btn-hud-switch').addEventListener('click', () => {
+                if (gameState === 'PLAYING' && player) PlayerModule.switchCharacter(player);
+            });
+            document.getElementById('btn-hud-sound').addEventListener('click', () => {
+                const next = !AudioEngine.sfxOn;
+                AudioEngine.sfxOn = next;
+                AudioEngine.musicOn = next;
+                document.getElementById('hud-sound-icon').textContent = next ? '🔊' : '🔇';
+            });
+            document.getElementById('btn-hud-pause').addEventListener('click', () => {
+                if (gameState === 'PLAYING') setScreen('PAUSED');
+            });
+            document.getElementById('btn-pause-resume').addEventListener('click', () => setScreen('PLAYING'));
+            document.getElementById('btn-pause-restart').addEventListener('click', () => loadLevel(currentLevelIdx));
+            document.getElementById('btn-pause-menu').addEventListener('click', () => setScreen('MENU'));
+
+            document.getElementById('btn-vic-replay').addEventListener('click', () => loadLevel(currentLevelIdx));
+            document.getElementById('btn-vic-next').addEventListener('click', () => {
+                if (currentLevelIdx + 1 < LevelData.LEVELS.length) loadLevel(currentLevelIdx + 1);
+                else setScreen('MENU');
+            });
+
+            document.getElementById('btn-def-checkpoint').addEventListener('click', respawnAtCheckpoint);
+            document.getElementById('btn-def-restart').addEventListener('click', () => loadLevel(currentLevelIdx));
+            document.getElementById('btn-def-map').addEventListener('click', () => {
+                renderMapScreen();
+                setScreen('MENU');
+                document.getElementById('screen-map').classList.remove('hidden');
+            });
+        }
+
+        function init() {
+            resize();
+            refreshMenuStats();
+            bindControls();
+            requestAnimationFrame(loop);
+        }
+
+        return { init };
+    })();
+
+    window.onload = () => {
+        GameApp.init();
+    };
     </script>
 </body>
 </html>

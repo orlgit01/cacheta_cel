@@ -2,54 +2,124 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="mobile-web-app-capable" content="yes">
   <title>Trees Hate You</title>
   <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-    
-    body {
-      background: #050d05;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      min-height: 100vh;
-      font-family: 'Segoe UI', system-ui, sans-serif;
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
       overflow: hidden;
+      background: #050d05;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
       color: #e8f5e9;
       user-select: none;
+      -webkit-user-select: none;
+      position: fixed;
     }
 
     .container {
       position: relative;
-      box-shadow: 0 0 60px rgba(0, 100, 0, 0.45);
-      border: 4px solid #1b5e20;
-      border-radius: 10px;
-      overflow: hidden;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: #050d05;
     }
 
     canvas {
       display: block;
       background: linear-gradient(#142414 0%, #0a160a 100%);
-      cursor: none;
+      max-width: 100%;
+      max-height: 100%;
+      width: 414px;
+      height: 736px;
+    }
+
+    @media (min-width: 500px) {
+      canvas {
+        width: min(414px, 100vw);
+        height: min(736px, 100vh);
+      }
     }
 
     #ui {
       position: absolute;
-      top: 14px;
+      top: max(12px, env(safe-area-inset-top));
       left: 0;
       right: 0;
       display: flex;
       justify-content: space-between;
-      padding: 0 22px;
+      padding: 0 18px;
       pointer-events: none;
-      font-size: 20px;
+      font-size: 18px;
       font-weight: 700;
-      text-shadow: 0 2px 6px #000, 0 0 12px #000;
-      letter-spacing: 1px;
+      text-shadow: 0 2px 6px #000, 0 0 10px #000;
+      letter-spacing: 0.5px;
+      z-index: 10;
     }
 
     #ui span {
       color: #a5d6a7;
+    }
+
+    #touchControls {
+      position: absolute;
+      bottom: max(20px, env(safe-area-inset-bottom));
+      left: 0;
+      right: 0;
+      display: flex;
+      justify-content: space-between;
+      padding: 0 24px;
+      pointer-events: none;
+      z-index: 20;
+    }
+
+    .touch-btn {
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      background: rgba(46, 125, 50, 0.35);
+      border: 3px solid rgba(129, 199, 132, 0.6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+      color: #c8e6c9;
+      pointer-events: auto;
+      user-select: none;
+      -webkit-user-select: none;
+      transition: background 0.1s, transform 0.1s;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+    }
+
+    .touch-btn:active,
+    .touch-btn.active {
+      background: rgba(76, 175, 80, 0.65);
+      transform: scale(0.92);
+      border-color: #a5d6a7;
+    }
+
+    #btnShoot {
+      background: rgba(198, 40, 40, 0.35);
+      border-color: rgba(239, 154, 154, 0.6);
+    }
+
+    #btnShoot:active,
+    #btnShoot.active {
+      background: rgba(229, 57, 53, 0.7);
+      border-color: #ef9a9a;
     }
 
     #message {
@@ -58,70 +128,65 @@
       left: 50%;
       transform: translate(-50%, -50%);
       text-align: center;
-      background: rgba(5, 20, 5, 0.95);
-      padding: 42px 55px;
-      border-radius: 16px;
+      background: rgba(5, 20, 5, 0.96);
+      padding: 36px 28px;
+      border-radius: 18px;
       border: 3px solid #43a047;
       box-shadow: 0 0 40px rgba(67, 160, 71, 0.35);
       display: none;
-      max-width: 92%;
-      min-width: 340px;
+      width: min(340px, 90vw);
+      z-index: 30;
     }
 
     #message h1 {
-      font-size: 48px;
+      font-size: 36px;
       color: #81c784;
-      margin-bottom: 8px;
-      text-shadow: 0 0 20px #2e7d32;
-      letter-spacing: 2px;
+      margin-bottom: 6px;
+      text-shadow: 0 0 18px #2e7d32;
+      letter-spacing: 1px;
     }
 
     #message .subtitle {
-      font-size: 18px;
+      font-size: 15px;
       color: #a5d6a7;
-      margin-bottom: 18px;
+      margin-bottom: 14px;
       font-style: italic;
     }
 
     #message p {
-      font-size: 16px;
-      margin-bottom: 6px;
-      line-height: 1.55;
+      font-size: 15px;
+      margin-bottom: 5px;
+      line-height: 1.5;
       color: #c8e6c9;
     }
 
     #message .score-final {
-      font-size: 32px;
+      font-size: 28px;
       color: #fff59d;
-      margin: 22px 0 8px;
+      margin: 18px 0 6px;
       font-weight: 800;
       text-shadow: 0 0 12px #fbc02d;
     }
 
     #message .best {
-      font-size: 15px;
+      font-size: 14px;
       color: #81c784;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
 
     #message button {
-      margin-top: 12px;
-      padding: 14px 40px;
-      font-size: 18px;
+      margin-top: 10px;
+      padding: 14px 36px;
+      font-size: 17px;
       font-weight: 700;
       background: linear-gradient(#43a047, #2e7d32);
       color: white;
       border: none;
-      border-radius: 8px;
+      border-radius: 10px;
       cursor: pointer;
-      transition: transform 0.15s, box-shadow 0.15s;
       box-shadow: 0 4px 0 #1b5e20;
-      letter-spacing: 1px;
-    }
-
-    #message button:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 6px 0 #1b5e20;
+      letter-spacing: 0.5px;
+      -webkit-appearance: none;
     }
 
     #message button:active {
@@ -130,25 +195,41 @@
     }
 
     .controls {
-      margin-top: 22px;
-      font-size: 14px;
+      margin-top: 18px;
+      font-size: 13px;
       opacity: 0.85;
-      line-height: 1.6;
+      line-height: 1.55;
       color: #a5d6a7;
     }
 
     .controls b {
       color: #fff;
     }
+
+    @media (hover: hover) and (pointer: fine) {
+      #touchControls {
+        display: none;
+      }
+    }
   </style>
 </head>
 <body>
   <div class="container">
-    <canvas id="game" width="800" height="600"></canvas>
+    <canvas id="game" width="414" height="736"></canvas>
+
     <div id="ui">
       <div>PONTOS: <span id="score">0</span></div>
       <div>VIDAS: <span id="lives">❤❤❤</span></div>
     </div>
+
+    <div id="touchControls">
+      <div style="display:flex; gap:14px;">
+        <div class="touch-btn" id="btnLeft">◀</div>
+        <div class="touch-btn" id="btnRight">▶</div>
+      </div>
+      <div class="touch-btn" id="btnShoot">🪓</div>
+    </div>
+
     <div id="message">
       <h1>TREES HATE YOU</h1>
       <div class="subtitle">As árvores descobriram o que você faz com madeira...</div>
@@ -156,8 +237,8 @@
       <p>Elas querem vingança.</p>
       <p>E elas têm folhas afiadas.</p>
       <div class="controls">
-        <b>← →</b> ou <b>A D</b> — mover<br>
-        <b>ESPAÇO</b> — lançar machado
+        <b>◀ ▶</b> — mover<br>
+        <b>🪓</b> — lançar machado
       </div>
       <button id="startBtn">ENTRAR NA FLORESTA</button>
     </div>
@@ -171,7 +252,11 @@
     const messageEl = document.getElementById('message');
     const startBtn = document.getElementById('startBtn');
 
-    // ========== SISTEMA DE SOM (Web Audio API) ==========
+    // Tamanho lógico do iPhone 7 Plus
+    const W = 414;
+    const H = 736;
+
+    // ========== SOM ==========
     let audioCtx = null;
 
     function initAudio() {
@@ -185,7 +270,6 @@
 
     function playSound(type) {
       if (!audioCtx) return;
-
       const now = audioCtx.currentTime;
       const osc = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
@@ -193,7 +277,6 @@
       gain.connect(audioCtx.destination);
 
       if (type === 'shoot') {
-        // Machado sendo lançado
         osc.type = 'square';
         osc.frequency.setValueAtTime(280, now);
         osc.frequency.exponentialRampToValueAtTime(90, now + 0.12);
@@ -203,7 +286,6 @@
         osc.stop(now + 0.13);
       }
       else if (type === 'hit') {
-        // Árvore destruída
         osc.type = 'sawtooth';
         osc.frequency.setValueAtTime(180, now);
         osc.frequency.exponentialRampToValueAtTime(40, now + 0.25);
@@ -212,7 +294,6 @@
         osc.start(now);
         osc.stop(now + 0.26);
 
-        // Ruído extra de madeira
         const bufferSize = audioCtx.sampleRate * 0.15;
         const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
         const data = buffer.getChannelData(0);
@@ -229,7 +310,6 @@
         noise.start(now);
       }
       else if (type === 'hurt') {
-        // Jogador toma dano
         osc.type = 'sawtooth';
         osc.frequency.setValueAtTime(120, now);
         osc.frequency.exponentialRampToValueAtTime(50, now + 0.3);
@@ -239,7 +319,6 @@
         osc.stop(now + 0.31);
       }
       else if (type === 'gameover') {
-        // Game over - som descendente triste
         osc.type = 'triangle';
         osc.frequency.setValueAtTime(300, now);
         osc.frequency.exponentialRampToValueAtTime(60, now + 0.8);
@@ -249,7 +328,6 @@
         osc.stop(now + 0.85);
       }
       else if (type === 'start') {
-        // Começar o jogo
         osc.type = 'square';
         osc.frequency.setValueAtTime(200, now);
         osc.frequency.setValueAtTime(300, now + 0.1);
@@ -261,24 +339,27 @@
       }
     }
 
-    // ========== ESTADO DO JOGO ==========
+    // ========== ESTADO ==========
     let score = 0;
     let best = localStorage.getItem('treesHateYouBest') || 0;
     let lives = 3;
     let gameRunning = false;
-    let gameOver = false;
     let keys = {};
     let lastShot = 0;
     let spawnTimer = 0;
     let frame = 0;
     let shake = 0;
 
+    let touchLeft = false;
+    let touchRight = false;
+    let touchShoot = false;
+
     const player = {
-      x: 375,
-      y: 520,
+      x: W / 2 - 25,
+      y: H - 160,
       width: 50,
       height: 60,
-      speed: 6.5
+      speed: 6.2
     };
 
     let trees = [];
@@ -428,13 +509,13 @@
     function spawnTree() {
       const width = 52 + Math.random() * 28;
       trees.push({
-        x: Math.random() * (canvas.width - width - 20) + 10,
+        x: Math.random() * (W - width - 20) + 10,
         y: -90,
         width,
         height: 72 + Math.random() * 18,
-        speed: 0.9 + Math.random() * 1.3 + score * 0.01,
-        shootCooldown: 40 + Math.random() * 70,
-        angry: Math.random() > 0.65
+        speed: 1.1 + Math.random() * 1.4 + score * 0.012,
+        shootCooldown: 35 + Math.random() * 60,
+        angry: Math.random() > 0.62
       });
     }
 
@@ -457,34 +538,35 @@
 
       if (shake > 0) shake--;
 
-      if (keys['ArrowLeft'] || keys['a'] || keys['A']) {
+      const movingLeft = keys['ArrowLeft'] || keys['a'] || keys['A'] || touchLeft;
+      const movingRight = keys['ArrowRight'] || keys['d'] || keys['D'] || touchRight;
+
+      if (movingLeft) {
         player.x = Math.max(0, player.x - player.speed);
       }
-      if (keys['ArrowRight'] || keys['d'] || keys['D']) {
-        player.x = Math.min(canvas.width - player.width, player.x + player.speed);
+      if (movingRight) {
+        player.x = Math.min(W - player.width, player.x + player.speed);
       }
 
-      // Tiro
-      if ((keys[' '] || keys['Space']) && frame - lastShot > 16) {
+      const shooting = keys[' '] || keys['Space'] || touchShoot;
+      if (shooting && frame - lastShot > 15) {
         playerBullets.push({
           x: player.x + player.width / 2,
           y: player.y + 5,
-          speed: 11,
+          speed: 12,
           rot: 0
         });
         lastShot = frame;
         playSound('shoot');
       }
 
-      // Spawn
       spawnTimer++;
-      const spawnRate = Math.max(32, 85 - score * 0.18);
+      const spawnRate = Math.max(28, 75 - score * 0.2);
       if (spawnTimer > spawnRate) {
         spawnTree();
         spawnTimer = 0;
       }
 
-      // Árvores
       for (let i = trees.length - 1; i >= 0; i--) {
         const t = trees[i];
         t.y += t.speed;
@@ -494,11 +576,11 @@
           enemyBullets.push({
             x: t.x + t.width / 2,
             y: t.y + t.height * 0.45,
-            speed: 3.8 + Math.random() * 1.8,
-            vx: (player.x + 25 - (t.x + t.width / 2)) * 0.018,
+            speed: 4.2 + Math.random() * 2,
+            vx: (player.x + 25 - (t.x + t.width / 2)) * 0.02,
             rot: Math.random() * Math.PI
           });
-          t.shootCooldown = 45 + Math.random() * 65;
+          t.shootCooldown = 40 + Math.random() * 55;
         }
 
         if (t.y + t.height > player.y + 12 &&
@@ -510,10 +592,9 @@
           continue;
         }
 
-        if (t.y > canvas.height + 20) trees.splice(i, 1);
+        if (t.y > H + 20) trees.splice(i, 1);
       }
 
-      // Machados
       for (let i = playerBullets.length - 1; i >= 0; i--) {
         const b = playerBullets[i];
         b.y -= b.speed;
@@ -538,14 +619,13 @@
         }
       }
 
-      // Projéteis inimigos
       for (let i = enemyBullets.length - 1; i >= 0; i--) {
         const b = enemyBullets[i];
         b.y += b.speed;
         b.x += b.vx || 0;
         b.rot += 0.08;
 
-        if (b.y > canvas.height + 20 || b.x < -30 || b.x > canvas.width + 30) {
+        if (b.y > H + 20 || b.x < -30 || b.x > W + 30) {
           enemyBullets.splice(i, 1);
           continue;
         }
@@ -558,7 +638,6 @@
         }
       }
 
-      // Partículas
       for (let i = particles.length - 1; i >= 0; i--) {
         const p = particles[i];
         p.x += p.vx;
@@ -583,7 +662,6 @@
 
     function endGame() {
       gameRunning = false;
-      gameOver = true;
       playSound('gameover');
 
       if (score > best) {
@@ -609,13 +687,13 @@
         ctx.translate((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake);
       }
 
-      ctx.clearRect(-20, -20, canvas.width + 40, canvas.height + 40);
+      ctx.clearRect(-20, -20, W + 40, H + 40);
 
       ctx.fillStyle = '#0d1f0d';
-      ctx.fillRect(0, canvas.height - 18, canvas.width, 18);
+      ctx.fillRect(0, H - 90, W, 90);
       ctx.fillStyle = '#1a3320';
-      for (let i = 0; i < 20; i++) {
-        ctx.fillRect(i * 42 + (frame * 0.3 % 42), canvas.height - 18, 3, 6);
+      for (let i = 0; i < 12; i++) {
+        ctx.fillRect(i * 38 + (frame * 0.25 % 38), H - 90, 3, 7);
       }
 
       trees.forEach(drawTree);
@@ -634,7 +712,7 @@
     }
 
     function startGame() {
-      initAudio();           // Ativa o áudio (necessário por causa das políticas dos navegadores)
+      initAudio();
       playSound('start');
 
       score = 0;
@@ -643,12 +721,11 @@
       playerBullets = [];
       enemyBullets = [];
       particles = [];
-      player.x = 375;
+      player.x = W / 2 - 25;
       spawnTimer = 0;
       lastShot = 0;
       frame = 0;
       shake = 0;
-      gameOver = false;
       gameRunning = true;
 
       scoreEl.textContent = '0';
@@ -656,7 +733,7 @@
       messageEl.style.display = 'none';
     }
 
-    // Controles
+    // Teclado
     window.addEventListener('keydown', e => {
       keys[e.key] = true;
       if (['ArrowLeft', 'ArrowRight', ' ', 'Space'].includes(e.key)) e.preventDefault();
@@ -665,9 +742,35 @@
       keys[e.key] = false;
     });
 
+    // Toque
+    function setupTouch(btn, flagSetter) {
+      const start = (e) => {
+        e.preventDefault();
+        flagSetter(true);
+        btn.classList.add('active');
+      };
+      const end = (e) => {
+        e.preventDefault();
+        flagSetter(false);
+        btn.classList.remove('active');
+      };
+
+      btn.addEventListener('touchstart', start, { passive: false });
+      btn.addEventListener('touchend', end, { passive: false });
+      btn.addEventListener('touchcancel', end, { passive: false });
+      btn.addEventListener('mousedown', start);
+      btn.addEventListener('mouseup', end);
+      btn.addEventListener('mouseleave', end);
+    }
+
+    setupTouch(document.getElementById('btnLeft'), v => touchLeft = v);
+    setupTouch(document.getElementById('btnRight'), v => touchRight = v);
+    setupTouch(document.getElementById('btnShoot'), v => touchShoot = v);
+
+    document.addEventListener('touchmove', e => e.preventDefault(), { passive: false });
+
     startBtn.onclick = startGame;
 
-    // Tela inicial
     messageEl.style.display = 'block';
     loop();
   </script>

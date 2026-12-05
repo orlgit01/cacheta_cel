@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-PT">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -370,13 +370,13 @@
 <!-- ========== TELA INICIAL ========== -->
 <div id="screen-start" class="screen active">
   <h1>🧠 Memory Match</h1>
-  <p>Encontre todos os pares de cartas iguais antes que o tempo acabe!</p>
+  <p>Encontra todos os pares de cartas iguais antes que o tempo acabe!</p>
   <div class="instructions">
     <ul>
-      <li>Toque ou clique em duas cartas para virá-las.</li>
-      <li>Se forem iguais, elas ficam abertas e você ganha pontos.</li>
-      <li>Use power-ups para ajudar quando precisar.</li>
-      <li>Complete o tabuleiro antes do tempo zerar.</li>
+      <li>Clica em duas cartas para virá-las.</li>
+      <li>Se forem iguais, ficam abertas e ganhas pontos.</li>
+      <li>Usa power-ups para ajudar quando precisares.</li>
+      <li>Completa o tabuleiro antes do tempo zerar.</li>
     </ul>
   </div>
   <button class="btn" id="btn-play">Jogar</button>
@@ -385,7 +385,7 @@
 
 <!-- ========== SELEÇÃO DE DIFICULDADE ========== -->
 <div id="screen-difficulty" class="screen">
-  <h2>Escolha a Dificuldade</h2>
+  <h2>Escolhe a Dificuldade</h2>
   <div class="diff-grid">
     <div class="diff-card" data-diff="easy">
       <h3>🟢 Fácil</h3>
@@ -455,7 +455,7 @@
   <div class="overlay-content">
     <h2>🎉 Vitória!</h2>
     <div class="score-big" id="victory-score">0</div>
-    <p id="victory-msg">Você completou o tabuleiro!</p>
+    <p id="victory-msg">Completaste o tabuleiro!</p>
     <div id="victory-achievements"></div>
     <p>Recorde: <strong id="victory-best">0</strong></p>
     <button class="btn success" id="btn-next-level">Próximo Nível</button>
@@ -468,7 +468,7 @@
   <div class="overlay-content">
     <h2>💥 Tempo Esgotado</h2>
     <div class="score-big" id="defeat-score">0</div>
-    <p>Não desista! Tente de novo.</p>
+    <p>Não desistas! Tenta de novo.</p>
     <button class="btn danger" id="btn-retry">Tentar Novamente</button>
     <button class="btn secondary" id="btn-menu-defeat">Menu</button>
   </div>
@@ -494,11 +494,29 @@
 
 <script>
 /* ============================================================
-   CONFIGURAÇÃO GLOBAL – altere aqui para balancear o jogo
+   CONFIGURAÇÃO GLOBAL – Lista expandida com centenas de tipos
    ============================================================ */
 const CONFIG = {
-  // Emojis usados nas cartas (pode adicionar mais)
-  emojis: ['🐶','🐱','🐭','🐹','🐰','🦊','🐻','🐼','🐨','🐯','🦁','🐮','🐷','🐸','🐵','🐔','🐧','🐦','🦄','🐝','🦋','🐞','🐢','🐍'],
+  emojis: [
+    // Animais
+    '🐶','🐱','🐭','🐹','🐰','🦊','🐻','🐼','🐨','🐯','🦁','🐮','🐷','🐸','🐵','🐔','🐧','🐦','🦄','🐝','🦋','🐞','🐢','🐍',
+    '🐙','🐠','🐟','🐬','whale','🐳','🦈','🐊','🐅','🐆','🦓','gorilla','🦧','🐘','🦛','rhinoceros','🐪','🐫','🦒','kangaroo','🦘',
+    '🦬','🐃','🐂','🐄','🐎','🐖','🐏','🐑','🦙','🐐','🦌','🐕','🐩','🐈','🐈‍⬛','🐓','🦃','🦚','🦜','🦢','🦩','🕊️','🐇','🦝',
+    'skunk','🦨','🦡','🦫','🦦','🦥','🐁','🐀','🐿️','hedgehog','🦔','🦇','🐉','🦕','🦖',
+    // Comida & Bebida
+    '🍏','🍎','🍐','🍊','🍋','🍌','🍉','🍇','🍓','🫐','🍈','🍒','🍑','🥭','🍍','🥥','🥝','🍅','🍆','🥑','🥦','🥬','🥒','🌶️',
+    '🫑','🌽','🥕','🫒','蒜','🧄','🧅','🥔','🍠','🫘','🥐','🥯','🍞','🥖','🥨','🧀','🥚','🍳','🧈','🥞','🧇','🥓','🥩','🍗',
+    '🍖','🦴','🌭','🍔','🍟','🍕','🫓','🥪','🥙','🧆','🌮','🌯','tamale','🥗','🥘','🫕','🥫','🍝','🍜','🍲','🍛','🍣','🍱',
+    'dumpling','oyster','🍤','🍙','🍚','🍘','🍥','🥠','🥮','🍢','🍡','🍧','🍨','🍦','🥧','🧁','🍰','🎂','🍮','🍭','🍬','🍫',
+    // Atividades & Objetos
+    '⚽','🏀','🏈','⚾','🥎','🎾','🏐','🏉','🥏','🎱','🪀','🏓','🏸','🏒','🏑','🥍','🏏','🪃','🥅','⛳','🪁','🏹','🎣','🤿',
+    'boxing','🥋','🎽','🛹','🛼','🛷','⛸️','🥌',' skis','⛷️','🏂','🪂','🏋️','🤼','🤸','⛹️','🤺','🤾','🏌️','🏇','🧘','🏄','🏊',
+    '🚗','🚕','🚙','🚌','ad','🏎️','🚓','🚑','🚒','🚐','🛻','🚚','🚛','🚜','🏍️','🛵','🚲','🦽','🦼','🛺','🚡','🚠','🚟','🚃',
+    // Símbolos & Emoções
+    '😀','😃','😄','😁','😆','😅','🤣','😂','🙂','🙃','😉','😊','😇','🥰','😍','🤩','😘','😗','☺️','😚','😙','🥲','😋','😛',
+    '😜','🤪','😝','🤑','🤗','🤭','🤫','🤔','🤐','🤨','😐','😑','😶','😏','😒','🙄','😬','😌','😔','😪','🤤','😴','😷','🤒',
+    '❤️','🧡','💛','💚','💙','💜','🖤','🤍','🤎','💔','❤️‍🔥','❤️‍🩹','💕','💞','💓','💗','💖','💘','💝','✨','🌟','⭐','💫','💥'
+  ],
 
   // Configuração por dificuldade
   difficulties: {
@@ -508,9 +526,9 @@ const CONFIG = {
       columns: 4,
       powerups: { peek: 2, time: 1, auto: 1 },
       matchPoints: 100,
-      timeBonus: 5,          // pontos extras por segundo restante
-      flipDelay: 700,        // ms para virar de volta se errar
-      levelTimePenalty: 8    // segundos a menos por nível
+      timeBonus: 5,
+      flipDelay: 700,
+      levelTimePenalty: 8
     },
     normal: {
       pairs: 8,
@@ -544,7 +562,6 @@ const CONFIG = {
     }
   },
 
-  // Máximo de níveis (a dificuldade aumenta a cada nível)
   maxLevel: 5
 };
 
@@ -573,7 +590,7 @@ const state = {
 };
 
 /* ============================================================
-   ÁUDIO (Web Audio API – sem arquivos externos)
+   ÁUDIO (Web Audio API)
    ============================================================ */
 const AudioCtx = window.AudioContext || window.webkitAudioContext;
 let audioCtx = null;
@@ -651,7 +668,7 @@ function saveBest() {
    ============================================================ */
 function createBoard() {
   const cfg = CONFIG.difficulties[state.difficulty];
-  const pairs = cfg.pairs + Math.floor((state.level - 1) * 0.8); // aumenta um pouco a cada nível
+  const pairs = cfg.pairs + Math.floor((state.level - 1) * 0.8);
   const maxPairs = Math.min(pairs, CONFIG.emojis.length);
   state.totalPairs = maxPairs;
   state.pairsFound = 0;
@@ -660,10 +677,8 @@ function createBoard() {
   state.mistakes = 0;
   state.firstMove = true;
 
-  // Tempo com penalidade de nível (nunca abaixo de 25s)
   state.timeLeft = Math.max(25, cfg.time - (state.level - 1) * cfg.levelTimePenalty);
 
-  // Power-ups (no nível 1 usa o da dificuldade; depois ganha 1 a cada 2 níveis)
   if (state.level === 1) {
     state.powerups = { ...cfg.powerups };
   } else if (state.level % 2 === 0) {
@@ -735,7 +750,6 @@ function checkMatch() {
       state.lockBoard = false;
       updateHUD();
 
-      // Chance de ganhar power-up no match (15%)
       if (Math.random() < 0.15) {
         grantRandomPowerup();
       }
@@ -785,7 +799,6 @@ function updateHUD() {
   $('hud-level').textContent = state.level;
   $('hud-best').textContent = state.bestScore;
 
-  // Cor do tempo quando está baixo
   const timeEl = $('hud-time');
   timeEl.style.color = state.timeLeft <= 10 ? 'var(--danger)' : 'var(--accent)';
 }
@@ -843,7 +856,6 @@ function useTime() {
 function useAuto() {
   if (state.powerups.auto <= 0 || state.lockBoard || state.isPaused) return;
 
-  // Encontra um par ainda não encontrado
   const unmatched = state.cards.filter(c => !c.classList.contains('matched'));
   const emojiCount = {};
   unmatched.forEach(c => {
@@ -865,7 +877,6 @@ function useAuto() {
   soundPower();
   showToast('Par combinado automaticamente!', 'success');
 
-  // Fecha qualquer carta aberta
   state.flipped.forEach(c => c.classList.remove('flipped'));
   state.flipped = [];
 
@@ -895,7 +906,6 @@ function endGame(won) {
     state.score += timeBonus;
     const isNewRecord = saveBest();
 
-    // Conquistas
     state.achievements = [];
     if (state.level === 1 && state.difficulty === 'easy') {
       state.achievements.push('🏆 Primeira Vitória');
@@ -919,13 +929,12 @@ function endGame(won) {
     const achEl = $('victory-achievements');
     achEl.innerHTML = state.achievements.map(a => `<div class="achievement">${a}</div>`).join('');
 
-    // Próximo nível só até maxLevel
     $('btn-next-level').style.display = state.level < CONFIG.maxLevel ? 'inline-flex' : 'none';
 
     soundWin();
     showScreen('victory');
   } else {
-    saveBest(); // ainda salva se bateu recorde mesmo perdendo
+    saveBest();
     $('defeat-score').textContent = state.score;
     soundLose();
     showScreen('defeat');
@@ -962,7 +971,6 @@ function resumeGame() {
   updatePowerButtons();
 }
 
-// Eventos de botões
 $('btn-play').addEventListener('click', () => {
   soundClick();
   showScreen('difficulty');
@@ -983,7 +991,6 @@ $('btn-back-settings').addEventListener('click', () => {
   showScreen('start');
 });
 
-// Seleção de dificuldade
 document.querySelectorAll('.diff-card').forEach(card => {
   card.addEventListener('click', () => {
     soundClick();
@@ -1044,12 +1051,10 @@ $('btn-menu-defeat').addEventListener('click', () => {
   showScreen('start');
 });
 
-// Power-ups
 $('pwr-peek').addEventListener('click', usePeek);
 $('pwr-time').addEventListener('click', useTime);
 $('pwr-auto').addEventListener('click', useAuto);
 
-// Configurações
 $('toggle-sound').addEventListener('click', function() {
   state.soundEnabled = !state.soundEnabled;
   this.classList.toggle('on', state.soundEnabled);
@@ -1057,7 +1062,7 @@ $('toggle-sound').addEventListener('click', function() {
 });
 
 $('btn-reset-record').addEventListener('click', () => {
-  if (confirm('Tem certeza que deseja zerar o recorde?')) {
+  if (confirm('Tens a certeza de que desejas zerar o recorde?')) {
     localStorage.removeItem('memoryMatchBest');
     state.bestScore = 0;
     $('hud-best').textContent = 0;
@@ -1065,7 +1070,6 @@ $('btn-reset-record').addEventListener('click', () => {
   }
 });
 
-// Teclado
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape' || e.key === 'p' || e.key === 'P') {
     if (state.screen === 'game') pauseGame();
@@ -1076,7 +1080,6 @@ document.addEventListener('keydown', e => {
   if (e.key === '3' && state.screen === 'game') useAuto();
 });
 
-// Inicialização
 loadBest();
 </script>
 </body>

@@ -1,1086 +1,474 @@
 <!DOCTYPE html>
-<html lang="pt-PT">
+<html lang="pt-BR">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Memory Match - Jogo da Memória</title>
-<style>
-  :root {
-    --bg: #0f172a;
-    --card-bg: #1e293b;
-    --accent: #38bdf8;
-    --accent2: #a78bfa;
-    --success: #22c55e;
-    --danger: #ef4444;
-    --warning: #f59e0b;
-    --text: #f1f5f9;
-    --text-muted: #94a3b8;
-    --radius: 12px;
-    --shadow: 0 8px 32px rgba(0,0,0,0.4);
-  }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Cubo Mágico 3D</title>
+  <style>
+    :root {
+      --bg-color: #090d16;
+      --cubie-size: 74px;
+    }
 
-  * {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-    -webkit-tap-highlight-color: transparent;
-  }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      -webkit-tap-highlight-color: transparent;
+    }
 
-  body {
-    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-    background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #0f172a 100%);
-    color: var(--text);
-    min-height: 100dvh;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    overflow-x: hidden;
-    user-select: none;
-  }
+    html, body {
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: var(--bg-color);
+      touch-action: none;
+    }
 
-  /* ========== TELAS ========== */
-  .screen {
-    display: none;
-    width: 100%;
-    max-width: 520px;
-    padding: 20px;
-    text-align: center;
-    animation: fadeIn 0.35s ease;
-  }
-  .screen.active { display: block; }
+    .stage {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding:
+        env(safe-area-inset-top)
+        env(safe-area-inset-right)
+        env(safe-area-inset-bottom)
+        env(safe-area-inset-left);
+    }
 
-  @keyframes fadeIn {
-    from { opacity: 0; transform: translateY(12px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
+    .scene {
+      width: 414px;
+      height: 414px;
+      max-width: 100vw;
+      max-height: 100vw;
+      perspective: 1100px;
+      -webkit-perspective: 1100px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: grab;
+    }
 
-  h1 {
-    font-size: clamp(1.8rem, 6vw, 2.6rem);
-    background: linear-gradient(90deg, var(--accent), var(--accent2));
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    margin-bottom: 8px;
-  }
+    .scene:active {
+      cursor: grabbing;
+    }
 
-  h2 { font-size: 1.5rem; margin-bottom: 16px; color: var(--accent); }
-  p { color: var(--text-muted); line-height: 1.5; margin-bottom: 16px; }
+    .cube-world {
+      position: relative;
+      width: 0;
+      height: 0;
+      transform-style: preserve-3d;
+      -webkit-transform-style: preserve-3d;
+      will-change: transform;
+    }
 
-  /* Botões */
-  .btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    background: linear-gradient(135deg, var(--accent), #0ea5e9);
-    color: #0f172a;
-    border: none;
-    border-radius: 50px;
-    padding: 14px 28px;
-    font-size: 1.05rem;
-    font-weight: 700;
-    cursor: pointer;
-    transition: transform 0.15s, box-shadow 0.15s, filter 0.15s;
-    box-shadow: 0 4px 15px rgba(56,189,248,0.35);
-    min-width: 160px;
-    margin: 6px;
-  }
-  .btn:hover { transform: translateY(-2px); filter: brightness(1.1); }
-  .btn:active { transform: translateY(0); }
-  .btn.secondary {
-    background: transparent;
-    border: 2px solid var(--accent);
-    color: var(--accent);
-    box-shadow: none;
-  }
-  .btn.danger {
-    background: linear-gradient(135deg, var(--danger), #dc2626);
-    box-shadow: 0 4px 15px rgba(239,68,68,0.35);
-  }
-  .btn.success {
-    background: linear-gradient(135deg, var(--success), #16a34a);
-    box-shadow: 0 4px 15px rgba(34,197,94,0.35);
-  }
-  .btn:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-    transform: none;
-  }
+    .pivot {
+      position: absolute;
+      width: 0;
+      height: 0;
+      transform-style: preserve-3d;
+      -webkit-transform-style: preserve-3d;
+      will-change: transform;
+    }
 
-  /* Seleção de dificuldade */
-  .diff-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 12px;
-    margin: 20px 0;
-  }
-  .diff-card {
-    background: var(--card-bg);
-    border: 2px solid transparent;
-    border-radius: var(--radius);
-    padding: 18px 12px;
-    cursor: pointer;
-    transition: all 0.2s;
-  }
-  .diff-card:hover, .diff-card.selected {
-    border-color: var(--accent);
-    background: #1e3a5f;
-    transform: scale(1.03);
-  }
-  .diff-card h3 { margin-bottom: 6px; font-size: 1.15rem; }
-  .diff-card p { font-size: 0.85rem; margin: 0; }
+    .cubie {
+      position: absolute;
+      width: var(--cubie-size);
+      height: var(--cubie-size);
+      left: calc(var(--cubie-size) / -2);
+      top: calc(var(--cubie-size) / -2);
+      transform-style: preserve-3d;
+      -webkit-transform-style: preserve-3d;
+      will-change: transform;
+    }
 
-  /* HUD */
-  .hud {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: 8px;
-    background: rgba(30,41,59,0.85);
-    backdrop-filter: blur(8px);
-    border-radius: var(--radius);
-    padding: 10px 14px;
-    margin-bottom: 14px;
-    font-size: 0.9rem;
-    font-weight: 600;
-  }
-  .hud-item {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    min-width: 60px;
-  }
-  .hud-item span:first-child {
-    font-size: 0.7rem;
-    color: var(--text-muted);
-    text-transform: uppercase;
-  }
-  .hud-item span:last-child { color: var(--accent); font-size: 1.1rem; }
+    .face {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      background-color: #111111;
+      border: 2px solid #070709;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
 
-  /* Tabuleiro */
-  .board-container {
-    position: relative;
-    width: 100%;
-    max-width: 480px;
-    margin: 0 auto;
-  }
-  .board {
-    display: grid;
-    gap: 8px;
-    perspective: 1000px;
-  }
-  .card {
-    aspect-ratio: 1;
-    position: relative;
-    cursor: pointer;
-    transform-style: preserve-3d;
-    transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-  }
-  .card.flipped, .card.matched { transform: rotateY(180deg); }
-  .card.matched { cursor: default; }
-  .card-face {
-    position: absolute;
-    inset: 0;
-    border-radius: 10px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    backface-visibility: hidden;
-    font-size: clamp(1.4rem, 5vw, 2rem);
-    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
-  }
-  .card-back {
-    background: linear-gradient(135deg, #334155, #1e293b);
-    border: 2px solid #475569;
-  }
-  .card-back::after {
-    content: '?';
-    font-size: 1.6em;
-    color: var(--accent);
-    font-weight: 800;
-    opacity: 0.7;
-  }
-  .card-front {
-    background: linear-gradient(145deg, #1e293b, #0f172a);
-    border: 2px solid var(--accent);
-    transform: rotateY(180deg);
-  }
-  .card.matched .card-front {
-    border-color: var(--success);
-    box-shadow: 0 0 20px rgba(34,197,94,0.4);
-  }
-  .card.wrong {
-    animation: shake 0.4s ease;
-  }
-  @keyframes shake {
-    0%,100% { transform: rotateY(180deg) translateX(0); }
-    25% { transform: rotateY(180deg) translateX(-6px); }
-    75% { transform: rotateY(180deg) translateX(6px); }
-  }
+    .sticker {
+      width: 86%;
+      height: 86%;
+      border-radius: 7px;
+      box-shadow:
+        inset 0 2px 4px rgba(255, 255, 255, 0.38),
+        inset 0 -3px 6px rgba(0, 0, 0, 0.35);
+    }
 
-  /* Power-ups */
-  .powerups {
-    display: flex;
-    justify-content: center;
-    gap: 10px;
-    margin: 12px 0;
-    flex-wrap: wrap;
-  }
-  .power-btn {
-    background: var(--card-bg);
-    border: 2px solid var(--accent2);
-    color: var(--text);
-    border-radius: 50px;
-    padding: 8px 14px;
-    font-size: 0.85rem;
-    font-weight: 600;
-    cursor: pointer;
-    transition: all 0.2s;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-  }
-  .power-btn:hover:not(:disabled) {
-    background: #2e1065;
-    transform: scale(1.05);
-  }
-  .power-btn:disabled {
-    opacity: 0.4;
-    cursor: not-allowed;
-  }
-  .power-btn .count {
-    background: var(--accent2);
-    color: #0f172a;
-    border-radius: 50%;
-    width: 20px;
-    height: 20px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 0.75rem;
-  }
+    .sticker.U { background: linear-gradient(135deg, #ffffff, #e2e8f0); }
+    .sticker.D { background: linear-gradient(135deg, #fde047, #eab308); }
+    .sticker.F { background: linear-gradient(135deg, #4ade80, #16a34a); }
+    .sticker.B { background: linear-gradient(135deg, #60a5fa, #2563eb); }
+    .sticker.R { background: linear-gradient(135deg, #f87171, #dc2626); }
+    .sticker.L { background: linear-gradient(135deg, #fb923c, #ea580c); }
 
-  /* Controles de jogo */
-  .game-controls {
-    display: flex;
-    justify-content: center;
-    gap: 10px;
-    margin-top: 14px;
-    flex-wrap: wrap;
-  }
-
-  /* Mensagens flutuantes */
-  .toast {
-    position: fixed;
-    top: 20px;
-    left: 50%;
-    transform: translateX(-50%) translateY(-100px);
-    background: var(--card-bg);
-    color: var(--text);
-    padding: 12px 24px;
-    border-radius: 50px;
-    font-weight: 600;
-    box-shadow: var(--shadow);
-    z-index: 1000;
-    transition: transform 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-    border: 2px solid var(--accent);
-  }
-  .toast.show { transform: translateX(-50%) translateY(0); }
-  .toast.success { border-color: var(--success); }
-  .toast.danger { border-color: var(--danger); }
-  .toast.warning { border-color: var(--warning); }
-
-  /* Overlay de pausa / fim */
-  .overlay-content {
-    background: var(--card-bg);
-    border-radius: 20px;
-    padding: 32px 24px;
-    box-shadow: var(--shadow);
-    max-width: 360px;
-    margin: 0 auto;
-  }
-  .overlay-content h2 { margin-bottom: 8px; }
-  .score-big {
-    font-size: 2.8rem;
-    font-weight: 800;
-    color: var(--accent);
-    margin: 12px 0;
-  }
-  .achievement {
-    background: rgba(167,139,250,0.15);
-    border: 1px solid var(--accent2);
-    border-radius: 8px;
-    padding: 8px 12px;
-    margin: 8px 0;
-    font-size: 0.9rem;
-  }
-
-  /* Instruções */
-  .instructions {
-    text-align: left;
-    background: rgba(30,41,59,0.6);
-    border-radius: var(--radius);
-    padding: 16px;
-    margin: 16px 0;
-    font-size: 0.9rem;
-  }
-  .instructions li { margin: 6px 0; }
-
-  /* Configurações */
-  .setting-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 12px 0;
-    border-bottom: 1px solid #334155;
-  }
-  .toggle {
-    width: 50px;
-    height: 28px;
-    background: #475569;
-    border-radius: 14px;
-    position: relative;
-    cursor: pointer;
-    transition: background 0.2s;
-  }
-  .toggle.on { background: var(--success); }
-  .toggle::after {
-    content: '';
-    position: absolute;
-    width: 22px;
-    height: 22px;
-    background: white;
-    border-radius: 50%;
-    top: 3px;
-    left: 3px;
-    transition: transform 0.2s;
-  }
-  .toggle.on::after { transform: translateX(22px); }
-
-  /* Responsivo */
-  @media (max-width: 400px) {
-    .diff-grid { grid-template-columns: 1fr; }
-    .hud { font-size: 0.8rem; }
-    .btn { padding: 12px 20px; min-width: 140px; }
-  }
-</style>
+    .face-F { transform: rotateY(0deg) translateZ(calc(var(--cubie-size) / 2)); }
+    .face-B { transform: rotateY(180deg) translateZ(calc(var(--cubie-size) / 2)); }
+    .face-R { transform: rotateY(90deg) translateZ(calc(var(--cubie-size) / 2)); }
+    .face-L { transform: rotateY(-90deg) translateZ(calc(var(--cubie-size) / 2)); }
+    .face-U { transform: rotateX(90deg) translateZ(calc(var(--cubie-size) / 2)); }
+    .face-D { transform: rotateX(-90deg) translateZ(calc(var(--cubie-size) / 2)); }
+  </style>
 </head>
 <body>
-
-<!-- ========== TELA INICIAL ========== -->
-<div id="screen-start" class="screen active">
-  <h1>🧠 Memory Match</h1>
-  <p>Encontra todos os pares de cartas iguais antes que o tempo acabe!</p>
-  <div class="instructions">
-    <ul>
-      <li>Clica em duas cartas para virá-las.</li>
-      <li>Se forem iguais, ficam abertas e ganhas pontos.</li>
-      <li>Usa power-ups para ajudar quando precisares.</li>
-      <li>Completa o tabuleiro antes do tempo zerar.</li>
-    </ul>
-  </div>
-  <button class="btn" id="btn-play">Jogar</button>
-  <button class="btn secondary" id="btn-settings-start">Configurações</button>
-</div>
-
-<!-- ========== SELEÇÃO DE DIFICULDADE ========== -->
-<div id="screen-difficulty" class="screen">
-  <h2>Escolhe a Dificuldade</h2>
-  <div class="diff-grid">
-    <div class="diff-card" data-diff="easy">
-      <h3>🟢 Fácil</h3>
-      <p>6 pares • 90s<br>3 power-ups</p>
-    </div>
-    <div class="diff-card" data-diff="normal">
-      <h3>🟡 Normal</h3>
-      <p>8 pares • 75s<br>2 power-ups</p>
-    </div>
-    <div class="diff-card" data-diff="hard">
-      <h3>🟠 Difícil</h3>
-      <p>10 pares • 60s<br>1 power-up</p>
-    </div>
-    <div class="diff-card" data-diff="extreme">
-      <h3>🔴 Extremo</h3>
-      <p>12 pares • 50s<br>0 power-ups iniciais</p>
+  <div class="stage" id="stage">
+    <div class="scene" id="scene">
+      <div class="cube-world" id="cubeWorld"></div>
     </div>
   </div>
-  <button class="btn" id="btn-start-game" disabled>Começar</button>
-  <button class="btn secondary" id="btn-back-start">Voltar</button>
-</div>
 
-<!-- ========== TELA DE JOGO ========== -->
-<div id="screen-game" class="screen">
-  <div class="hud">
-    <div class="hud-item"><span>Pontos</span><span id="hud-score">0</span></div>
-    <div class="hud-item"><span>Tempo</span><span id="hud-time">90</span></div>
-    <div class="hud-item"><span>Pares</span><span id="hud-pairs">0/6</span></div>
-    <div class="hud-item"><span>Nível</span><span id="hud-level">1</span></div>
-    <div class="hud-item"><span>Recorde</span><span id="hud-best">0</span></div>
-  </div>
+  <script>
+    const stage = document.getElementById('stage');
+    const cubeWorld = document.getElementById('cubeWorld');
 
-  <div class="board-container">
-    <div class="board" id="board"></div>
-  </div>
+    let cubies = [];
+    let moveQueue = [];
+    let isAnimating = false;
+    let cameraMatrix = new DOMMatrix();
+    const animationDuration = 200;
 
-  <div class="powerups" id="powerups">
-    <button class="power-btn" id="pwr-peek" disabled title="Revela todas as cartas por 1.5s">
-      👁 Peek <span class="count" id="cnt-peek">0</span>
-    </button>
-    <button class="power-btn" id="pwr-time" disabled title="+12 segundos">
-      ⏱ Tempo <span class="count" id="cnt-time">0</span>
-    </button>
-    <button class="power-btn" id="pwr-auto" disabled title="Combina um par automaticamente">
-      ✨ Auto <span class="count" id="cnt-auto">0</span>
-    </button>
-  </div>
+    const MOVES_DEF = {
+      'U':  { axis: 'y', layer: -1, dir: -1 },
+      "U'": { axis: 'y', layer: -1, dir:  1 },
+      'D':  { axis: 'y', layer:  1, dir:  1 },
+      "D'": { axis: 'y', layer:  1, dir: -1 },
+      'E':  { axis: 'y', layer:  0, dir:  1 },
+      "E'": { axis: 'y', layer:  0, dir: -1 },
+      'R':  { axis: 'x', layer:  1, dir:  1 },
+      "R'": { axis: 'x', layer:  1, dir: -1 },
+      'L':  { axis: 'x', layer: -1, dir: -1 },
+      "L'": { axis: 'x', layer: -1, dir:  1 },
+      'M':  { axis: 'x', layer:  0, dir: -1 },
+      "M'": { axis: 'x', layer:  0, dir:  1 },
+      'F':  { axis: 'z', layer:  1, dir:  1 },
+      "F'": { axis: 'z', layer:  1, dir: -1 },
+      'B':  { axis: 'z', layer: -1, dir: -1 },
+      "B'": { axis: 'z', layer: -1, dir:  1 },
+      'S':  { axis: 'z', layer:  0, dir:  1 },
+      "S'": { axis: 'z', layer:  0, dir: -1 }
+    };
 
-  <div class="game-controls">
-    <button class="btn secondary" id="btn-pause">Pausar</button>
-  </div>
-</div>
+    const FACE_DIRS = ['U', 'D', 'L', 'R', 'F', 'B'];
 
-<!-- ========== TELA DE PAUSA ========== -->
-<div id="screen-pause" class="screen">
-  <div class="overlay-content">
-    <h2>⏸ Pausado</h2>
-    <p>O tempo está parado.</p>
-    <button class="btn" id="btn-resume">Continuar</button>
-    <button class="btn secondary" id="btn-restart-pause">Reiniciar</button>
-    <button class="btn secondary" id="btn-menu-pause">Menu</button>
-  </div>
-</div>
-
-<!-- ========== TELA DE VITÓRIA ========== -->
-<div id="screen-victory" class="screen">
-  <div class="overlay-content">
-    <h2>🎉 Vitória!</h2>
-    <div class="score-big" id="victory-score">0</div>
-    <p id="victory-msg">Completaste o tabuleiro!</p>
-    <div id="victory-achievements"></div>
-    <p>Recorde: <strong id="victory-best">0</strong></p>
-    <button class="btn success" id="btn-next-level">Próximo Nível</button>
-    <button class="btn secondary" id="btn-menu-victory">Menu</button>
-  </div>
-</div>
-
-<!-- ========== TELA DE DERROTA ========== -->
-<div id="screen-defeat" class="screen">
-  <div class="overlay-content">
-    <h2>💥 Tempo Esgotado</h2>
-    <div class="score-big" id="defeat-score">0</div>
-    <p>Não desistas! Tenta de novo.</p>
-    <button class="btn danger" id="btn-retry">Tentar Novamente</button>
-    <button class="btn secondary" id="btn-menu-defeat">Menu</button>
-  </div>
-</div>
-
-<!-- ========== CONFIGURAÇÕES ========== -->
-<div id="screen-settings" class="screen">
-  <h2>⚙️ Configurações</h2>
-  <div class="setting-row">
-    <span>Som</span>
-    <div class="toggle on" id="toggle-sound"></div>
-  </div>
-  <div class="setting-row">
-    <span>Reiniciar Recorde</span>
-    <button class="btn secondary" style="min-width:auto;padding:8px 16px;font-size:0.9rem" id="btn-reset-record">Zerar</button>
-  </div>
-  <br>
-  <button class="btn" id="btn-back-settings">Voltar</button>
-</div>
-
-<!-- Toast -->
-<div class="toast" id="toast"></div>
-
-<script>
-/* ============================================================
-   CONFIGURAÇÃO GLOBAL – Lista expandida com centenas de tipos
-   ============================================================ */
-const CONFIG = {
-  emojis: [
-    // Animais
-    '🐶','🐱','🐭','🐹','🐰','🦊','🐻','🐼','🐨','🐯','🦁','🐮','🐷','🐸','🐵','🐔','🐧','🐦','🦄','🐝','🦋','🐞','🐢','🐍',
-    '🐙','🐠','🐟','🐬','whale','🐳','🦈','🐊','🐅','🐆','🦓','gorilla','🦧','🐘','🦛','rhinoceros','🐪','🐫','🦒','kangaroo','🦘',
-    '🦬','🐃','🐂','🐄','🐎','🐖','🐏','🐑','🦙','🐐','🦌','🐕','🐩','🐈','🐈‍⬛','🐓','🦃','🦚','🦜','🦢','🦩','🕊️','🐇','🦝',
-    'skunk','🦨','🦡','🦫','🦦','🦥','🐁','🐀','🐿️','hedgehog','🦔','🦇','🐉','🦕','🦖',
-    // Comida & Bebida
-    '🍏','🍎','🍐','🍊','🍋','🍌','🍉','🍇','🍓','🫐','🍈','🍒','🍑','🥭','🍍','🥥','🥝','🍅','🍆','🥑','🥦','🥬','🥒','🌶️',
-    '🫑','🌽','🥕','🫒','蒜','🧄','🧅','🥔','🍠','🫘','🥐','🥯','🍞','🥖','🥨','🧀','🥚','🍳','🧈','🥞','🧇','🥓','🥩','🍗',
-    '🍖','🦴','🌭','🍔','🍟','🍕','🫓','🥪','🥙','🧆','🌮','🌯','tamale','🥗','🥘','🫕','🥫','🍝','🍜','🍲','🍛','🍣','🍱',
-    'dumpling','oyster','🍤','🍙','🍚','🍘','🍥','🥠','🥮','🍢','🍡','🍧','🍨','🍦','🥧','🧁','🍰','🎂','🍮','🍭','🍬','🍫',
-    // Atividades & Objetos
-    '⚽','🏀','🏈','⚾','🥎','🎾','🏐','🏉','🥏','🎱','🪀','🏓','🏸','🏒','🏑','🥍','🏏','🪃','🥅','⛳','🪁','🏹','🎣','🤿',
-    'boxing','🥋','🎽','🛹','🛼','🛷','⛸️','🥌',' skis','⛷️','🏂','🪂','🏋️','🤼','🤸','⛹️','🤺','🤾','🏌️','🏇','🧘','🏄','🏊',
-    '🚗','🚕','🚙','🚌','ad','🏎️','🚓','🚑','🚒','🚐','🛻','🚚','🚛','🚜','🏍️','🛵','🚲','🦽','🦼','🛺','🚡','🚠','🚟','🚃',
-    // Símbolos & Emoções
-    '😀','😃','😄','😁','😆','😅','🤣','😂','🙂','🙃','😉','😊','😇','🥰','😍','🤩','😘','😗','☺️','😚','😙','🥲','😋','😛',
-    '😜','🤪','😝','🤑','🤗','🤭','🤫','🤔','🤐','🤨','😐','😑','😶','😏','😒','🙄','😬','😌','😔','😪','🤤','😴','😷','🤒',
-    '❤️','🧡','💛','💚','💙','💜','🖤','🤍','🤎','💔','❤️‍🔥','❤️‍🩹','💕','💞','💓','💗','💖','💘','💝','✨','🌟','⭐','💫','💥'
-  ],
-
-  // Configuração por dificuldade
-  difficulties: {
-    easy: {
-      pairs: 6,
-      time: 90,
-      columns: 4,
-      powerups: { peek: 2, time: 1, auto: 1 },
-      matchPoints: 100,
-      timeBonus: 5,
-      flipDelay: 700,
-      levelTimePenalty: 8
-    },
-    normal: {
-      pairs: 8,
-      time: 75,
-      columns: 4,
-      powerups: { peek: 1, time: 1, auto: 1 },
-      matchPoints: 120,
-      timeBonus: 6,
-      flipDelay: 650,
-      levelTimePenalty: 7
-    },
-    hard: {
-      pairs: 10,
-      time: 60,
-      columns: 5,
-      powerups: { peek: 1, time: 0, auto: 0 },
-      matchPoints: 150,
-      timeBonus: 8,
-      flipDelay: 600,
-      levelTimePenalty: 6
-    },
-    extreme: {
-      pairs: 12,
-      time: 50,
-      columns: 4,
-      powerups: { peek: 0, time: 0, auto: 0 },
-      matchPoints: 200,
-      timeBonus: 10,
-      flipDelay: 550,
-      levelTimePenalty: 5
+    function getCubieSize() {
+      return parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--cubie-size')) || 74;
     }
-  },
 
-  maxLevel: 5
-};
+    function aplicarMatrizCamera() {
+      const transformStr = cameraMatrix.toString();
+      cubeWorld.style.webkitTransform = transformStr;
+      cubeWorld.style.transform = transformStr;
+    }
 
-/* ============================================================
-   ESTADO DO JOGO
-   ============================================================ */
-const state = {
-  screen: 'start',
-  difficulty: null,
-  level: 1,
-  score: 0,
-  bestScore: 0,
-  timeLeft: 0,
-  pairsFound: 0,
-  totalPairs: 0,
-  cards: [],
-  flipped: [],
-  lockBoard: false,
-  powerups: { peek: 0, time: 0, auto: 0 },
-  soundEnabled: true,
-  timerId: null,
-  isPaused: false,
-  mistakes: 0,
-  firstMove: true,
-  achievements: []
-};
+    function resetarCamera() {
+      cameraMatrix = new DOMMatrix()
+        .rotateSelf(-25, 0, 0)
+        .rotateSelf(0, -35, 0);
+      aplicarMatrizCamera();
+    }
 
-/* ============================================================
-   ÁUDIO (Web Audio API)
-   ============================================================ */
-const AudioCtx = window.AudioContext || window.webkitAudioContext;
-let audioCtx = null;
+    function atualizarTransformCubie(cubie, size = getCubieSize()) {
+      const tx = cubie.x * size;
+      const ty = cubie.y * size;
+      const tz = cubie.z * size;
+      const transformStr = `translate3d(${tx}px, ${ty}px, ${tz}px) ${cubie.matrix.toString()}`;
+      cubie.el.style.webkitTransform = transformStr;
+      cubie.el.style.transform = transformStr;
+    }
 
-function initAudio() {
-  if (!audioCtx) audioCtx = new AudioCtx();
-}
+    function criarCubo() {
+      cubeWorld.innerHTML = '';
+      cubies = [];
+      moveQueue = [];
+      isAnimating = false;
+      resetarCamera();
 
-function playTone(freq, duration, type = 'sine', volume = 0.15) {
-  if (!state.soundEnabled || !audioCtx) return;
-  const osc = audioCtx.createOscillator();
-  const gain = audioCtx.createGain();
-  osc.type = type;
-  osc.frequency.value = freq;
-  gain.gain.setValueAtTime(volume, audioCtx.currentTime);
-  gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
-  osc.connect(gain);
-  gain.connect(audioCtx.destination);
-  osc.start();
-  osc.stop(audioCtx.currentTime + duration);
-}
+      const size = getCubieSize();
 
-function soundFlip()   { playTone(420, 0.08, 'triangle', 0.1); }
-function soundMatch()  { playTone(600, 0.12, 'sine'); setTimeout(() => playTone(800, 0.15, 'sine'), 80); }
-function soundWrong()  { playTone(220, 0.2, 'sawtooth', 0.08); }
-function soundWin()    { [523,659,784,1046].forEach((f,i) => setTimeout(() => playTone(f, 0.2), i*120)); }
-function soundLose()   { playTone(180, 0.4, 'sawtooth', 0.12); }
-function soundPower()  { playTone(880, 0.1); setTimeout(() => playTone(1100, 0.15), 80); }
-function soundClick()  { playTone(350, 0.05, 'square', 0.06); }
+      for (let x = -1; x <= 1; x++) {
+        for (let y = -1; y <= 1; y++) {
+          for (let z = -1; z <= 1; z++) {
+            const el = document.createElement('div');
+            el.className = 'cubie';
 
-/* ============================================================
-   UTILITÁRIOS
-   ============================================================ */
-function $(id) { return document.getElementById(id); }
+            FACE_DIRS.forEach(dir => {
+              const faceEl = document.createElement('div');
+              faceEl.className = `face face-${dir}`;
+              faceEl.dataset.face = dir;
 
-function showScreen(name) {
-  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-  $(`screen-${name}`).classList.add('active');
-  state.screen = name;
-}
+              const isExternal =
+                (dir === 'U' && y === -1) ||
+                (dir === 'D' && y === 1) ||
+                (dir === 'L' && x === -1) ||
+                (dir === 'R' && x === 1) ||
+                (dir === 'F' && z === 1) ||
+                (dir === 'B' && z === -1);
 
-function showToast(msg, type = '') {
-  const t = $('toast');
-  t.textContent = msg;
-  t.className = 'toast show ' + type;
-  setTimeout(() => t.classList.remove('show'), 2200);
-}
+              if (isExternal) {
+                const sticker = document.createElement('div');
+                sticker.className = `sticker ${dir}`;
+                faceEl.appendChild(sticker);
+              }
 
-function shuffle(arr) {
-  for (let i = arr.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [arr[i], arr[j]] = [arr[j], arr[i]];
-  }
-  return arr;
-}
+              el.appendChild(faceEl);
+            });
 
-function loadBest() {
-  const saved = localStorage.getItem('memoryMatchBest');
-  state.bestScore = saved ? parseInt(saved, 10) : 0;
-  $('hud-best').textContent = state.bestScore;
-}
+            const cubieObj = {
+              x, y, z,
+              matrix: new DOMMatrix(),
+              el
+            };
 
-function saveBest() {
-  if (state.score > state.bestScore) {
-    state.bestScore = state.score;
-    localStorage.setItem('memoryMatchBest', state.bestScore);
-    $('hud-best').textContent = state.bestScore;
-    return true;
-  }
-  return false;
-}
-
-/* ============================================================
-   CRIAÇÃO DO TABULEIRO
-   ============================================================ */
-function createBoard() {
-  const cfg = CONFIG.difficulties[state.difficulty];
-  const pairs = cfg.pairs + Math.floor((state.level - 1) * 0.8);
-  const maxPairs = Math.min(pairs, CONFIG.emojis.length);
-  state.totalPairs = maxPairs;
-  state.pairsFound = 0;
-  state.flipped = [];
-  state.lockBoard = false;
-  state.mistakes = 0;
-  state.firstMove = true;
-
-  state.timeLeft = Math.max(25, cfg.time - (state.level - 1) * cfg.levelTimePenalty);
-
-  if (state.level === 1) {
-    state.powerups = { ...cfg.powerups };
-  } else if (state.level % 2 === 0) {
-    state.powerups.peek = (state.powerups.peek || 0) + 1;
-  }
-
-  const selected = shuffle([...CONFIG.emojis]).slice(0, maxPairs);
-  const deck = shuffle([...selected, ...selected]);
-
-  const board = $('board');
-  board.innerHTML = '';
-  board.style.gridTemplateColumns = `repeat(${cfg.columns}, 1fr)`;
-
-  state.cards = deck.map((emoji, index) => {
-    const card = document.createElement('div');
-    card.className = 'card';
-    card.dataset.index = index;
-    card.dataset.emoji = emoji;
-    card.innerHTML = `
-      <div class="card-face card-back"></div>
-      <div class="card-face card-front">${emoji}</div>
-    `;
-    card.addEventListener('click', () => flipCard(card));
-    board.appendChild(card);
-    return card;
-  });
-
-  updateHUD();
-  updatePowerButtons();
-}
-
-/* ============================================================
-   LÓGICA DE JOGO
-   ============================================================ */
-function flipCard(card) {
-  if (state.lockBoard || state.isPaused) return;
-  if (card.classList.contains('flipped') || card.classList.contains('matched')) return;
-  if (state.flipped.length === 2) return;
-
-  initAudio();
-  soundFlip();
-  card.classList.add('flipped');
-  state.flipped.push(card);
-
-  if (state.firstMove) {
-    state.firstMove = false;
-    startTimer();
-  }
-
-  if (state.flipped.length === 2) {
-    checkMatch();
-  }
-}
-
-function checkMatch() {
-  const [c1, c2] = state.flipped;
-  const match = c1.dataset.emoji === c2.dataset.emoji;
-
-  if (match) {
-    state.lockBoard = true;
-    setTimeout(() => {
-      c1.classList.add('matched');
-      c2.classList.add('matched');
-      soundMatch();
-      state.pairsFound++;
-      const cfg = CONFIG.difficulties[state.difficulty];
-      state.score += cfg.matchPoints * state.level;
-      state.flipped = [];
-      state.lockBoard = false;
-      updateHUD();
-
-      if (Math.random() < 0.15) {
-        grantRandomPowerup();
+            atualizarTransformCubie(cubieObj, size);
+            cubeWorld.appendChild(el);
+            cubies.push(cubieObj);
+          }
+        }
       }
+    }
 
-      if (state.pairsFound === state.totalPairs) {
-        endGame(true);
-      }
-    }, 350);
-  } else {
-    state.lockBoard = true;
-    state.mistakes++;
-    setTimeout(() => {
-      c1.classList.add('wrong');
-      c2.classList.add('wrong');
-      soundWrong();
+    function enfileirarMovimento(moveCode) {
+      if (!MOVES_DEF[moveCode]) return;
+      moveQueue.push(moveCode);
+      processarFila();
+    }
+
+    function processarFila() {
+      if (isAnimating || moveQueue.length === 0) return;
+      const moveCode = moveQueue.shift();
+      girarCamada(moveCode);
+    }
+
+    function girarCamada(moveCode) {
+      const def = MOVES_DEF[moveCode];
+      isAnimating = true;
+
+      const { axis, layer, dir } = def;
+      const angle = dir * 90;
+      const layerCubies = cubies.filter(c => c[axis] === layer);
+
+      const pivot = document.createElement('div');
+      pivot.className = 'pivot';
+      cubeWorld.appendChild(pivot);
+
+      layerCubies.forEach(c => pivot.appendChild(c.el));
+      void pivot.offsetWidth;
+
+      const rotateFn = axis === 'x' ? 'rotateX' : axis === 'y' ? 'rotateY' : 'rotateZ';
+      pivot.style.webkitTransition = `-webkit-transform ${animationDuration}ms cubic-bezier(0.4, 0.0, 0.2, 1)`;
+      pivot.style.transition = `transform ${animationDuration}ms cubic-bezier(0.4, 0.0, 0.2, 1)`;
+      pivot.style.webkitTransform = `${rotateFn}(${angle}deg)`;
+      pivot.style.transform = `${rotateFn}(${angle}deg)`;
+
       setTimeout(() => {
-        c1.classList.remove('flipped', 'wrong');
-        c2.classList.remove('flipped', 'wrong');
-        state.flipped = [];
-        state.lockBoard = false;
-      }, 400);
-    }, CONFIG.difficulties[state.difficulty].flipDelay);
-  }
-}
+        const rotMatrix = new DOMMatrix();
+        if (axis === 'x') rotMatrix.rotateSelf(angle, 0, 0);
+        if (axis === 'y') rotMatrix.rotateSelf(0, angle, 0);
+        if (axis === 'z') rotMatrix.rotateSelf(0, 0, angle);
 
-function startTimer() {
-  clearInterval(state.timerId);
-  state.timerId = setInterval(() => {
-    if (state.isPaused) return;
-    state.timeLeft--;
-    updateHUD();
-    if (state.timeLeft <= 0) {
-      endGame(false);
+        const size = getCubieSize();
+        const rad = (angle * Math.PI) / 180;
+        const cos = Math.round(Math.cos(rad));
+        const sin = Math.round(Math.sin(rad));
+
+        layerCubies.forEach(c => {
+          const oldX = c.x, oldY = c.y, oldZ = c.z;
+          if (axis === 'x') {
+            c.y = oldY * cos - oldZ * sin;
+            c.z = oldY * sin + oldZ * cos;
+          } else if (axis === 'y') {
+            c.x = oldX * cos + oldZ * sin;
+            c.z = -oldX * sin + oldZ * cos;
+          } else if (axis === 'z') {
+            c.x = oldX * cos - oldY * sin;
+            c.y = oldX * sin + oldY * cos;
+          }
+
+          c.matrix = rotMatrix.multiply(c.matrix);
+          cubeWorld.appendChild(c.el);
+          atualizarTransformCubie(c, size);
+        });
+
+        pivot.remove();
+        isAnimating = false;
+        processarFila();
+      }, animationDuration + 15);
     }
-  }, 1000);
-}
 
-function stopTimer() {
-  clearInterval(state.timerId);
-  state.timerId = null;
-}
+    let isDragging = false;
+    let dragMode = null;
+    let startX = 0;
+    let startY = 0;
+    let clickedCubie = null;
+    let clickedFaceNormal = null;
 
-function updateHUD() {
-  $('hud-score').textContent = state.score;
-  $('hud-time').textContent = state.timeLeft;
-  $('hud-pairs').textContent = `${state.pairsFound}/${state.totalPairs}`;
-  $('hud-level').textContent = state.level;
-  $('hud-best').textContent = state.bestScore;
+    function obterNormalGlobalDaFace(cubie, faceCode) {
+      const localNormals = {
+        'U': new DOMPoint(0, -1, 0, 0),
+        'D': new DOMPoint(0,  1, 0, 0),
+        'L': new DOMPoint(-1, 0, 0, 0),
+        'R': new DOMPoint( 1, 0, 0, 0),
+        'F': new DOMPoint(0, 0,  1, 0),
+        'B': new DOMPoint(0, 0, -1, 0)
+      };
 
-  const timeEl = $('hud-time');
-  timeEl.style.color = state.timeLeft <= 10 ? 'var(--danger)' : 'var(--accent)';
-}
+      const worldNormal = cubie.matrix.transformPoint(localNormals[faceCode]);
+      return {
+        x: Math.round(worldNormal.x),
+        y: Math.round(worldNormal.y),
+        z: Math.round(worldNormal.z)
+      };
+    }
 
-function updatePowerButtons() {
-  $('cnt-peek').textContent = state.powerups.peek;
-  $('cnt-time').textContent = state.powerups.time;
-  $('cnt-auto').textContent = state.powerups.auto;
-  $('pwr-peek').disabled = state.powerups.peek <= 0 || state.isPaused;
-  $('pwr-time').disabled = state.powerups.time <= 0 || state.isPaused;
-  $('pwr-auto').disabled = state.powerups.auto <= 0 || state.isPaused;
-}
+    function iniciarArraste(clientX, clientY, target) {
+      isDragging = true;
+      startX = clientX;
+      startY = clientY;
 
-/* ============================================================
-   POWER-UPS
-   ============================================================ */
-function grantRandomPowerup() {
-  const types = ['peek', 'time', 'auto'];
-  const type = types[Math.floor(Math.random() * types.length)];
-  state.powerups[type]++;
-  updatePowerButtons();
-  showToast(`Power-up: ${type === 'peek' ? '👁 Peek' : type === 'time' ? '⏱ Tempo Extra' : '✨ Auto-Match'}!`, 'success');
-  soundPower();
-}
+      const faceEl = target.closest('.face');
+      const cubieEl = target.closest('.cubie');
 
-function usePeek() {
-  if (state.powerups.peek <= 0 || state.lockBoard || state.isPaused) return;
-  state.powerups.peek--;
-  updatePowerButtons();
-  soundPower();
-  showToast('Todas as cartas reveladas por 1.5s!', 'warning');
+      if (faceEl && cubieEl && !isAnimating) {
+        dragMode = 'face';
+        clickedCubie = cubies.find(c => c.el === cubieEl);
+        clickedFaceNormal = obterNormalGlobalDaFace(clickedCubie, faceEl.dataset.face);
+      } else {
+        dragMode = 'camera';
+      }
+    }
 
-  const hidden = state.cards.filter(c => !c.classList.contains('matched') && !c.classList.contains('flipped'));
-  hidden.forEach(c => c.classList.add('flipped'));
-  state.lockBoard = true;
+    function moverArraste(clientX, clientY) {
+      if (!isDragging) return;
 
-  setTimeout(() => {
-    hidden.forEach(c => {
-      if (!c.classList.contains('matched')) c.classList.remove('flipped');
+      const dx = clientX - startX;
+      const dy = clientY - startY;
+
+      if (dragMode === 'camera') {
+        const angle = Math.hypot(dx, dy) * 0.55;
+        if (angle > 0.01) {
+          const rotDelta = new DOMMatrix().rotateAxisAngleSelf(-dy, dx, 0, angle);
+          cameraMatrix = rotDelta.multiply(cameraMatrix);
+          aplicarMatrizCamera();
+        }
+        startX = clientX;
+        startY = clientY;
+      } else if (dragMode === 'face') {
+        if (Math.hypot(dx, dy) < 20) return;
+        isDragging = false;
+        interpretarGiroPorArraste(dx, dy);
+      }
+    }
+
+    function interpretarGiroPorArraste(dx, dy) {
+      if (!clickedCubie || !clickedFaceNormal) return;
+
+      const axes = [
+        { name: 'x', vec: cameraMatrix.transformPoint(new DOMPoint(1, 0, 0, 0)) },
+        { name: 'y', vec: cameraMatrix.transformPoint(new DOMPoint(0, 1, 0, 0)) },
+        { name: 'z', vec: cameraMatrix.transformPoint(new DOMPoint(0, 0, 1, 0)) }
+      ];
+
+      const tangentAxes = axes.filter(a => Math.abs(clickedFaceNormal[a.name]) === 0);
+
+      let bestAxis = tangentAxes[0];
+      let bestDot = -Infinity;
+      let moveSign = 1;
+
+      tangentAxes.forEach(axisObj => {
+        const len = Math.hypot(axisObj.vec.x, axisObj.vec.y) || 1;
+        const projX = axisObj.vec.x / len;
+        const projY = axisObj.vec.y / len;
+        const dot = dx * projX + dy * projY;
+
+        if (Math.abs(dot) > bestDot) {
+          bestDot = Math.abs(dot);
+          bestAxis = axisObj;
+          moveSign = dot >= 0 ? 1 : -1;
+        }
+      });
+
+      const rotAxisObj = tangentAxes.find(a => a.name !== bestAxis.name);
+      const rotAxis = rotAxisObj.name;
+      const layerVal = clickedCubie[rotAxis];
+
+      const n = clickedFaceNormal;
+      const d = { x: 0, y: 0, z: 0 };
+      d[bestAxis.name] = moveSign;
+
+      const cross = {
+        x: n.y * d.z - n.z * d.y,
+        y: n.z * d.x - n.x * d.z,
+        z: n.x * d.y - n.y * d.x
+      };
+
+      const rotDir = Math.sign(cross[rotAxis]);
+
+      const matchedMove = Object.keys(MOVES_DEF).find(code => {
+        const def = MOVES_DEF[code];
+        return def.axis === rotAxis && def.layer === layerVal && def.dir === rotDir;
+      });
+
+      if (matchedMove) {
+        enfileirarMovimento(matchedMove);
+      }
+    }
+
+    function finalizarArraste() {
+      isDragging = false;
+      dragMode = null;
+      clickedCubie = null;
+      clickedFaceNormal = null;
+    }
+
+    stage.addEventListener('touchstart', e => {
+      if (e.touches.length === 1) {
+        iniciarArraste(e.touches[0].clientX, e.touches[0].clientY, e.target);
+      }
+    }, { passive: true });
+
+    window.addEventListener('touchmove', e => {
+      if (e.touches.length === 1) {
+        moverArraste(e.touches[0].clientX, e.touches[0].clientY);
+      }
+    }, { passive: true });
+
+    window.addEventListener('touchend', finalizarArraste);
+
+    stage.addEventListener('mousedown', e => iniciarArraste(e.clientX, e.clientY, e.target));
+    window.addEventListener('mousemove', e => moverArraste(e.clientX, e.clientY));
+    window.addEventListener('mouseup', finalizarArraste);
+
+    window.addEventListener('keydown', e => {
+      if (e.ctrlKey || e.altKey || e.metaKey) return;
+      const key = e.key.toUpperCase();
+      if (['U', 'D', 'L', 'R', 'F', 'B', 'M', 'E', 'S'].includes(key)) {
+        e.preventDefault();
+        enfileirarMovimento(e.shiftKey ? `${key}'` : key);
+      } else if (e.code === 'Space') {
+        e.preventDefault();
+        resetarCamera();
+      }
     });
-    state.lockBoard = false;
-  }, 1500);
-}
 
-function useTime() {
-  if (state.powerups.time <= 0 || state.isPaused) return;
-  state.powerups.time--;
-  state.timeLeft += 12;
-  updatePowerButtons();
-  updateHUD();
-  soundPower();
-  showToast('+12 segundos!', 'success');
-}
-
-function useAuto() {
-  if (state.powerups.auto <= 0 || state.lockBoard || state.isPaused) return;
-
-  const unmatched = state.cards.filter(c => !c.classList.contains('matched'));
-  const emojiCount = {};
-  unmatched.forEach(c => {
-    emojiCount[c.dataset.emoji] = emojiCount[c.dataset.emoji] || [];
-    emojiCount[c.dataset.emoji].push(c);
-  });
-
-  let pair = null;
-  for (const emoji in emojiCount) {
-    if (emojiCount[emoji].length >= 2) {
-      pair = emojiCount[emoji].slice(0, 2);
-      break;
-    }
-  }
-  if (!pair) return;
-
-  state.powerups.auto--;
-  updatePowerButtons();
-  soundPower();
-  showToast('Par combinado automaticamente!', 'success');
-
-  state.flipped.forEach(c => c.classList.remove('flipped'));
-  state.flipped = [];
-
-  pair.forEach(c => {
-    c.classList.add('flipped', 'matched');
-  });
-  state.pairsFound++;
-  const cfg = CONFIG.difficulties[state.difficulty];
-  state.score += cfg.matchPoints * state.level;
-  updateHUD();
-
-  if (state.pairsFound === state.totalPairs) {
-    endGame(true);
-  }
-}
-
-/* ============================================================
-   FIM DE JOGO / VITÓRIA / DERROTA
-   ============================================================ */
-function endGame(won) {
-  stopTimer();
-  state.lockBoard = true;
-
-  if (won) {
-    const cfg = CONFIG.difficulties[state.difficulty];
-    const timeBonus = state.timeLeft * cfg.timeBonus * state.level;
-    state.score += timeBonus;
-    const isNewRecord = saveBest();
-
-    state.achievements = [];
-    if (state.level === 1 && state.difficulty === 'easy') {
-      state.achievements.push('🏆 Primeira Vitória');
-    }
-    if (state.mistakes === 0) {
-      state.achievements.push('🎯 Sem Erros');
-    }
-    if (state.difficulty === 'extreme') {
-      state.achievements.push('🔥 Venceu no Extremo');
-    }
-    if (isNewRecord) {
-      state.achievements.push('⭐ Novo Recorde');
-    }
-    if (state.level >= 3) {
-      state.achievements.push('📈 Nível 3+');
-    }
-
-    $('victory-score').textContent = state.score;
-    $('victory-best').textContent = state.bestScore;
-    $('victory-msg').textContent = `Nível ${state.level} completo! Bônus de tempo: +${timeBonus}`;
-    const achEl = $('victory-achievements');
-    achEl.innerHTML = state.achievements.map(a => `<div class="achievement">${a}</div>`).join('');
-
-    $('btn-next-level').style.display = state.level < CONFIG.maxLevel ? 'inline-flex' : 'none';
-
-    soundWin();
-    showScreen('victory');
-  } else {
-    saveBest();
-    $('defeat-score').textContent = state.score;
-    soundLose();
-    showScreen('defeat');
-  }
-}
-
-/* ============================================================
-   CONTROLE DE TELAS E EVENTOS
-   ============================================================ */
-function startNewGame() {
-  state.score = 0;
-  state.level = 1;
-  state.achievements = [];
-  createBoard();
-  showScreen('game');
-}
-
-function nextLevel() {
-  state.level++;
-  createBoard();
-  showScreen('game');
-  showToast(`Nível ${state.level}! Mais difícil...`, 'warning');
-}
-
-function pauseGame() {
-  if (state.screen !== 'game') return;
-  state.isPaused = true;
-  showScreen('pause');
-}
-
-function resumeGame() {
-  state.isPaused = false;
-  showScreen('game');
-  updatePowerButtons();
-}
-
-$('btn-play').addEventListener('click', () => {
-  soundClick();
-  showScreen('difficulty');
-});
-
-$('btn-back-start').addEventListener('click', () => {
-  soundClick();
-  showScreen('start');
-});
-
-$('btn-settings-start').addEventListener('click', () => {
-  soundClick();
-  showScreen('settings');
-});
-
-$('btn-back-settings').addEventListener('click', () => {
-  soundClick();
-  showScreen('start');
-});
-
-document.querySelectorAll('.diff-card').forEach(card => {
-  card.addEventListener('click', () => {
-    soundClick();
-    document.querySelectorAll('.diff-card').forEach(c => c.classList.remove('selected'));
-    card.classList.add('selected');
-    state.difficulty = card.dataset.diff;
-    $('btn-start-game').disabled = false;
-  });
-});
-
-$('btn-start-game').addEventListener('click', () => {
-  if (!state.difficulty) return;
-  soundClick();
-  initAudio();
-  startNewGame();
-});
-
-$('btn-pause').addEventListener('click', () => {
-  soundClick();
-  pauseGame();
-});
-
-$('btn-resume').addEventListener('click', () => {
-  soundClick();
-  resumeGame();
-});
-
-$('btn-restart-pause').addEventListener('click', () => {
-  soundClick();
-  state.isPaused = false;
-  startNewGame();
-});
-
-$('btn-menu-pause').addEventListener('click', () => {
-  soundClick();
-  stopTimer();
-  state.isPaused = false;
-  showScreen('start');
-});
-
-$('btn-next-level').addEventListener('click', () => {
-  soundClick();
-  nextLevel();
-});
-
-$('btn-menu-victory').addEventListener('click', () => {
-  soundClick();
-  showScreen('start');
-});
-
-$('btn-retry').addEventListener('click', () => {
-  soundClick();
-  startNewGame();
-});
-
-$('btn-menu-defeat').addEventListener('click', () => {
-  soundClick();
-  showScreen('start');
-});
-
-$('pwr-peek').addEventListener('click', usePeek);
-$('pwr-time').addEventListener('click', useTime);
-$('pwr-auto').addEventListener('click', useAuto);
-
-$('toggle-sound').addEventListener('click', function() {
-  state.soundEnabled = !state.soundEnabled;
-  this.classList.toggle('on', state.soundEnabled);
-  soundClick();
-});
-
-$('btn-reset-record').addEventListener('click', () => {
-  if (confirm('Tens a certeza de que desejas zerar o recorde?')) {
-    localStorage.removeItem('memoryMatchBest');
-    state.bestScore = 0;
-    $('hud-best').textContent = 0;
-    showToast('Recorde zerado!', 'warning');
-  }
-});
-
-document.addEventListener('keydown', e => {
-  if (e.key === 'Escape' || e.key === 'p' || e.key === 'P') {
-    if (state.screen === 'game') pauseGame();
-    else if (state.screen === 'pause') resumeGame();
-  }
-  if (e.key === '1' && state.screen === 'game') usePeek();
-  if (e.key === '2' && state.screen === 'game') useTime();
-  if (e.key === '3' && state.screen === 'game') useAuto();
-});
-
-loadBest();
-</script>
+    criarCubo();
+  </script>
 </body>
 </html>

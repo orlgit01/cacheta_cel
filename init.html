@@ -209,7 +209,7 @@
       flex: 1 1 auto;
       min-height: 0;
       max-height: calc(100dvh - 58px);
-      aspect-ratio: 1020 / 540;
+      aspect-ratio: 980 / 520;
       margin: auto;
       border-radius: 18px;
       overflow: hidden;
@@ -389,7 +389,7 @@
     <button class="touch-fab fab-skip hidden-fab" id="skipBtn" type="button" title="Pular para o próximo pássaro">⏭ Pular</button>
     <button class="touch-fab fab-skill hidden-fab" id="skillBtn" type="button">⚡ PODER!</button>
 
-    <canvas id="gameCanvas" width="1020" height="540"></canvas>
+    <canvas id="gameCanvas" width="980" height="520"></canvas>
 
     <!-- Tela de Sobreposição (Início / Fim de Fase / Mapa / Pausa) -->
     <div class="overlay" id="overlay">
@@ -426,6 +426,23 @@
     const canvas = document.getElementById('gameCanvas');
     const ctx = canvas.getContext('2d');
 
+    // Coordenadas virtuais fixas da física e renderização
+    const WORLD_WIDTH = 980;
+    const WORLD_HEIGHT = 520;
+
+    function syncCanvasResolution() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const targetW = Math.round(WORLD_WIDTH * dpr);
+      const targetH = Math.round(WORLD_HEIGHT * dpr);
+      if (canvas.width !== targetW || canvas.height !== targetH) {
+        canvas.width = targetW;
+        canvas.height = targetH;
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    syncCanvasResolution();
+    window.addEventListener('resize', syncCanvasResolution);
+
     // Elementos do HUD
     const hudLevelLabel = document.getElementById('hudLevelLabel');
     const hudScore = document.getElementById('hudScore');
@@ -459,17 +476,17 @@
     ];
 
     // Constantes Físicas e de Cenário
-    const GROUND_Y = 456;
+    const GROUND_Y = 438;
     const SLING_X = 175;
-    const SLING_Y = 360;
+    const SLING_Y = 345;
     const MAX_PULL = 95;
     const GRAVITY = 0.35;
     const LAUNCH_POWER = 0.218;
     const STORAGE_KEY = 'angry_birds_especial_save_v2';
-    const MAX_PARTICLES = 130;
-    const MAX_SHOCKWAVES = 8;
-    const MAX_FLOATING_TEXTS = 14;
-    const MAX_TRAILS = 64;
+    const MAX_PARTICLES = 90;
+    const MAX_SHOCKWAVES = 6;
+    const MAX_FLOATING_TEXTS = 10;
+    const MAX_TRAILS = 48;
 
     const savedProgress = {
       stars: {}, // { levelIndex: 1..3 }
@@ -699,7 +716,7 @@
       if (!musicEnabled || !audioCtx || audioCtx.state !== 'running') return;
       try {
         const now = audioCtx.currentTime;
-        const bufferSize = Math.floor(audioCtx.sampleRate * 0.04);
+        const bufferSize = Math.max(128, Math.floor(audioCtx.sampleRate * 0.035));
         const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
         const data = buffer.getChannelData(0);
         for (let i = 0; i < bufferSize; i++) {
@@ -1611,7 +1628,7 @@
       // Atualizar nuvens
       for (const c of clouds) {
         c.x += c.speed;
-        if (c.x > canvas.width + 110) c.x = -110;
+        if (c.x > WORLD_WIDTH + 110) c.x = -110;
       }
 
       // Efeitos ambientais especiais (Estrela cadente no Espaço / Raios e Morcegos no Terror)
@@ -1619,8 +1636,8 @@
         if (!shootingStar.active && Math.random() < 0.008) {
           shootingStar = {
             active: true,
-            x: 150 + Math.random() * 650,
-            y: 25 + Math.random() * 90,
+            x: 150 + Math.random() * 620,
+            y: 25 + Math.random() * 85,
             vx: 6.5 + Math.random() * 4,
             vy: 2.2 + Math.random() * 2,
             life: 32
@@ -1640,7 +1657,7 @@
         }
         for (const bat of bats) {
           bat.x += bat.speed;
-          if (bat.x > canvas.width + 40) bat.x = -40;
+          if (bat.x > WORLD_WIDTH + 40) bat.x = -40;
         }
       }
 
@@ -1804,7 +1821,7 @@
           }
         }
 
-        if (b.x > canvas.width + 85 || b.x < -75) {
+        if (b.x > WORLD_WIDTH + 85 || b.x < -75) {
           b.stopped = true;
         }
       }
@@ -2040,19 +2057,34 @@
         ctx.stroke();
 
         // Solo lunar / metálico
-        const groundGrad = ctx.createLinearGradient(0, GROUND_Y, 0, canvas.height);
+        const groundGrad = ctx.createLinearGradient(0, GROUND_Y, 0, WORLD_HEIGHT);
         groundGrad.addColorStop(0, '#475569');
         groundGrad.addColorStop(1, '#1e293b');
         ctx.fillStyle = groundGrad;
-        ctx.fillRect(0, GROUND_Y, canvas.width + 80, canvas.height - GROUND_Y);
+        ctx.fillRect(0, GROUND_Y, WORLD_WIDTH + 80, WORLD_HEIGHT - GROUND_Y);
 
         ctx.fillStyle = '#64748b';
-        ctx.fillRect(0, GROUND_Y, canvas.width + 80, 10);
+        ctx.fillRect(0, GROUND_Y, WORLD_WIDTH + 80, 10);
         ctx.fillStyle = 'rgba(15, 23, 42, 0.35)';
-        for (let x = 30; x < canvas.width + 60; x += 55) {
+        for (let x = 30; x < WORLD_WIDTH + 60; x += 55) {
           ctx.beginPath();
           ctx.ellipse(x, GROUND_Y + 28 + (x % 4) * 8, 15, 7, 0, 0, Math.PI * 2);
           ctx.fill();
+        }
+      } else if (theme === 'horror') {
+        // ===== CENÁRIO DE TERROR =====
+        const sky = ctx.createLinearGradient(0, 0, 0, GROUND_Y);
+        sky.addColorStop(0, '#0c0a09');
+        sky.addColorStop(0.35, '#1c1917');
+        sky.addColorStop(0.72, '#3b0764');
+        sky.addColorStop(1, '#4c0519');
+        ctx.fillStyle = sky;
+        ctx.fillRect(0, 0, WORLD_WIDTH + 80, GROUND_Y);
+
+        // Relâmpago distante
+        if (state.lightningAlpha > 0) {
+          ctx.fillStyle = `rgba(243, 232, 255, ${state.lightningAlpha})`;
+          ctx.fillRect(0, 0, WORLD_WIDTH + 80, GROUND_Y);
         }
       } else if (theme === 'horror') {
         // ===== CENÁRIO DE TERROR =====
@@ -2153,20 +2185,20 @@
         }
 
         // Solo de cemitério
-        const dirtGrad = ctx.createLinearGradient(0, GROUND_Y, 0, canvas.height);
+        const dirtGrad = ctx.createLinearGradient(0, GROUND_Y, 0, WORLD_HEIGHT);
         dirtGrad.addColorStop(0, '#292524');
         dirtGrad.addColorStop(1, '#0c0a09');
         ctx.fillStyle = dirtGrad;
-        ctx.fillRect(0, GROUND_Y, canvas.width + 80, canvas.height - GROUND_Y);
+        ctx.fillRect(0, GROUND_Y, WORLD_WIDTH + 80, WORLD_HEIGHT - GROUND_Y);
 
         ctx.fillStyle = '#365314';
-        ctx.fillRect(0, GROUND_Y, canvas.width + 80, 8);
+        ctx.fillRect(0, GROUND_Y, WORLD_WIDTH + 80, 8);
         ctx.fillStyle = '#1a2e05';
-        ctx.fillRect(0, GROUND_Y + 6, canvas.width + 80, 5);
+        ctx.fillRect(0, GROUND_Y + 6, WORLD_WIDTH + 80, 5);
 
         // Lápides
         ctx.fillStyle = '#44403c';
-        const graves = [95, 255, 405, 910];
+        const graves = [95, 255, 405, 870];
         for (const gx of graves) {
           ctx.fillRect(gx, GROUND_Y - 28, 14, 28);
           ctx.beginPath();
@@ -2176,7 +2208,7 @@
 
         // Névoa roxa rasteira
         ctx.fillStyle = 'rgba(107, 33, 168, 0.14)';
-        ctx.fillRect(0, GROUND_Y - 75, canvas.width + 80, 75);
+        ctx.fillRect(0, GROUND_Y - 75, WORLD_WIDTH + 80, 75);
       } else {
         // ===== CENÁRIO CLÁSSICO =====
         const sky = ctx.createLinearGradient(0, 0, 0, GROUND_Y);
@@ -2184,7 +2216,7 @@
         sky.addColorStop(0.55, '#38bdf8');
         sky.addColorStop(1, '#e0f2fe');
         ctx.fillStyle = sky;
-        ctx.fillRect(0, 0, canvas.width + 80, GROUND_Y);
+        ctx.fillRect(0, 0, WORLD_WIDTH + 80, GROUND_Y);
 
         const sunX = 870;
         const sunY = 85;
@@ -2246,19 +2278,19 @@
           ctx.restore();
         }
 
-        const dirtGrad = ctx.createLinearGradient(0, GROUND_Y, 0, canvas.height);
+        const dirtGrad = ctx.createLinearGradient(0, GROUND_Y, 0, WORLD_HEIGHT);
         dirtGrad.addColorStop(0, '#92400e');
         dirtGrad.addColorStop(1, '#451a03');
         ctx.fillStyle = dirtGrad;
-        ctx.fillRect(0, GROUND_Y, canvas.width + 80, canvas.height - GROUND_Y);
+        ctx.fillRect(0, GROUND_Y, WORLD_WIDTH + 80, WORLD_HEIGHT - GROUND_Y);
 
         ctx.fillStyle = '#22c55e';
-        ctx.fillRect(0, GROUND_Y, canvas.width + 80, 14);
+        ctx.fillRect(0, GROUND_Y, WORLD_WIDTH + 80, 14);
         ctx.fillStyle = '#15803d';
-        ctx.fillRect(0, GROUND_Y + 11, canvas.width + 80, 5);
+        ctx.fillRect(0, GROUND_Y + 11, WORLD_WIDTH + 80, 5);
 
         ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
-        for (let x = 24; x < canvas.width + 60; x += 68) {
+        for (let x = 24; x < WORLD_WIDTH + 60; x += 68) {
           ctx.beginPath();
           ctx.ellipse(x, GROUND_Y + 34 + (x % 3) * 12, 9, 5, 0.2, 0, Math.PI * 2);
           ctx.fill();
@@ -2813,7 +2845,7 @@
         ctx.restore();
       }
 
-      // Textos flutuantes
+      // Textos flutuantes (+500, BOOM!, COMBO, etc.)
       for (const ft of state.floatingTexts) {
         ctx.save();
         ctx.globalAlpha = Math.min(1, ft.life / 18);
@@ -2830,16 +2862,39 @@
       ctx.restore();
     }
 
-    function loop() {
+    let rafId = null;
+    let lastFrameTime = 0;
+    let accumulator = 0;
+    const FIXED_STEP_MS = 1000 / 60;
+    const MAX_FRAME_DT_MS = 50;
+
+    function loop(now = 0) {
+      if (!lastFrameTime) {
+        lastFrameTime = now;
+      }
+      const rawDelta = now - lastFrameTime;
+      lastFrameTime = now;
+      const clampedDelta = Math.max(0, Math.min(rawDelta, MAX_FRAME_DT_MS));
+      accumulator += clampedDelta;
+
       try {
-        update();
+        let steps = 0;
+        while (accumulator >= FIXED_STEP_MS && steps < 3) {
+          update();
+          accumulator -= FIXED_STEP_MS;
+          steps++;
+        }
+        if (accumulator > FIXED_STEP_MS * 2) {
+          accumulator = 0;
+        }
+        syncCanvasResolution();
         draw();
       } catch (err) {
-        // Garante que o loop nunca pare por erro pontual
         state.dragging = false;
         activePointerId = null;
+        accumulator = 0;
       }
-      requestAnimationFrame(loop);
+      rafId = requestAnimationFrame(loop);
     }
 
     // =========================================================================
@@ -2858,8 +2913,8 @@
       const rect = canvas.getBoundingClientRect();
       if (!rect.width || !rect.height) return;
       const pt = {
-        x: ((clientX - rect.left) / rect.width) * canvas.width + state.camX,
-        y: ((clientY - rect.top) / rect.height) * canvas.height
+        x: ((clientX - rect.left) / rect.width) * WORLD_WIDTH + state.camX,
+        y: ((clientY - rect.top) / rect.height) * WORLD_HEIGHT
       };
 
       if (!primary.flying) {
@@ -2885,8 +2940,8 @@
       const rect = canvas.getBoundingClientRect();
       if (!rect.width || !rect.height) return;
       const pt = {
-        x: ((clientX - rect.left) / rect.width) * canvas.width + state.camX,
-        y: ((clientY - rect.top) / rect.height) * canvas.height
+        x: ((clientX - rect.left) / rect.width) * WORLD_WIDTH + state.camX,
+        y: ((clientY - rect.top) / rect.height) * WORLD_HEIGHT
       };
 
       let dx = pt.x - SLING_X;
@@ -2989,25 +3044,27 @@
       if (document.hidden) {
         state.dragging = false;
         activePointerId = null;
+        lastFrameTime = 0;
+        accumulator = 0;
         const primary = getPrimaryBird();
         if (primary && !primary.flying) {
           primary.x = SLING_X;
           primary.y = SLING_Y;
         }
         stopBackgroundMusic();
-      } else if (musicEnabled && state.phase === 'playing') {
-        startBackgroundMusic();
-      }
-    });
-
-    window.addEventListener('blur', () => {
-      if (state.dragging) {
-        const primary = getPrimaryBird();
-        state.dragging = false;
-        activePointerId = null;
-        if (primary && !primary.flying) {
-          primary.x = SLING_X;
-          primary.y = SLING_Y;
+        if (rafId !== null) {
+          cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+      } else {
+        lastFrameTime = 0;
+        accumulator = 0;
+        syncCanvasResolution();
+        if (rafId === null) {
+          rafId = requestAnimationFrame(loop);
+        }
+        if (musicEnabled && state.phase === 'playing') {
+          startBackgroundMusic();
         }
       }
     });
@@ -3127,7 +3184,9 @@
 
     // Inicializar Fase 1 e Loop Principal
     loadLevel(0, true);
-    loop();
+    if (rafId === null) {
+      rafId = requestAnimationFrame(loop);
+    }
   </script>
 </body>
 </html>

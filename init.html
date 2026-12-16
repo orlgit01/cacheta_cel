@@ -2,265 +2,272 @@
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Genius 6 Cores - Jogo da Memória</title>
-    <!-- Carregando Tailwind CSS para estrutura responsiva e utilitários -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#0b1120">
+    <title>Genius 6 Cores - Jogo da Memória Musical</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Fonte moderna Outfit e JetBrains Mono para números -->
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@700&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet">
     <style>
-        /* Estilos personalizados para o visual neon/arcade e animações suaves */
         :root {
-            --bg-dark: #0f172a;
-            --card-bg: #1e293b;
+            --safe-top: env(safe-area-inset-top, 0px);
+            --safe-bottom: env(safe-area-inset-bottom, 0px);
+            --safe-left: env(safe-area-inset-left, 0px);
+            --safe-right: env(safe-area-inset-right, 0px);
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        html, body {
+            height: 100%;
+            min-height: 100dvh;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            touch-action: manipulation;
+            font-family: 'Inter', sans-serif;
+            background-color: #090d1a;
+            background-image:
+                radial-gradient(circle at 20% 15%, rgba(56, 189, 248, 0.14), transparent 42%),
+                radial-gradient(circle at 80% 85%, rgba(168, 85, 247, 0.14), transparent 45%),
+                radial-gradient(circle at 50% 50%, #0f172a 0%, #070b14 100%);
         }
 
         body {
-            font-family: 'Outfit', sans-serif;
-            background-color: var(--bg-dark);
-            background-image: 
-                radial-gradient(circle at 15% 50%, rgba(56, 189, 248, 0.08), transparent 25%),
-                radial-gradient(circle at 85% 30%, rgba(168, 85, 247, 0.08), transparent 25%);
-            user-select: none;
-            -webkit-tap-highlight-color: transparent;
+            padding-top: max(12px, var(--safe-top));
+            padding-bottom: max(14px, var(--safe-bottom));
+            padding-left: max(14px, var(--safe-left));
+            padding-right: max(14px, var(--safe-right));
         }
 
         .font-mono-num {
             font-family: 'JetBrains Mono', monospace;
         }
 
-        /* Estilo base dos quadrados coloridos */
+        /* Estilo base dos 6 quadrados coloridos (limpos, táteis e com profundidade 3D) */
         .game-pad {
-            transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), 
-                        filter 0.15s ease, 
-                        box-shadow 0.15s ease,
-                        background-color 0.15s ease;
             position: relative;
-            overflow: hidden;
+            width: 100%;
+            height: 100%;
+            border-radius: 22px;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1),
+                        filter 0.12s ease,
+                        box-shadow 0.14s ease,
+                        border-color 0.12s ease;
             cursor: pointer;
-            border: 3px solid rgba(255, 255, 255, 0.1);
+            filter: brightness(0.74) saturate(0.92);
+            box-shadow:
+                inset 0 2px 3px rgba(255, 255, 255, 0.25),
+                inset 0 -8px 14px rgba(0, 0, 0, 0.42),
+                0 8px 18px -4px rgba(0, 0, 0, 0.55);
+            overflow: hidden;
         }
 
-        /* Reflexo sutil no topo de cada botão para efeito tátil */
+        /* Brilho especular superior sutil para sensação de botão físico premium */
+        .game-pad::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            background: linear-gradient(155deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.04) 42%, transparent 65%);
+            pointer-events: none;
+            transition: opacity 0.12s ease;
+        }
+
+        /* Halo central expansivo quando o quadrado acende */
         .game-pad::after {
             content: '';
             position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            height: 45%;
-            background: linear-gradient(to bottom, rgba(255, 255, 255, 0.22), transparent);
+            inset: -10%;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.65) 0%, rgba(255, 255, 255, 0) 68%);
+            opacity: 0;
+            transform: scale(0.45);
+            transition: opacity 0.14s ease, transform 0.18s cubic-bezier(0.16, 1, 0.3, 1);
             pointer-events: none;
-            border-radius: inherit;
         }
 
-        /* Efeito de pressionar físico */
         .game-pad:active:not(:disabled) {
-            transform: scale(0.95);
+            transform: scale(0.94);
         }
 
-        /* Estado bloqueado (enquanto o computador mostra a sequência ou antes de iniciar) */
+        .game-pad.lit {
+            filter: brightness(1.32) saturate(1.18);
+            transform: scale(0.965);
+            border-color: rgba(255, 255, 255, 0.85);
+            z-index: 10;
+        }
+
+        .game-pad.lit::after {
+            opacity: 0.85;
+            transform: scale(1.15);
+        }
+
+        /* Cores vibrantes individuais e halos luminosos */
+        .pad-0 { background: linear-gradient(145deg, #fb7185 0%, #e11d48 55%, #9f1239 100%); }
+        .pad-0.lit { box-shadow: 0 0 32px 6px rgba(244, 63, 94, 0.85), inset 0 0 22px rgba(255, 255, 255, 0.55); }
+
+        .pad-1 { background: linear-gradient(145deg, #38bdf8 0%, #0284c7 55%, #075985 100%); }
+        .pad-1.lit { box-shadow: 0 0 32px 6px rgba(56, 189, 248, 0.85), inset 0 0 22px rgba(255, 255, 255, 0.55); }
+
+        .pad-2 { background: linear-gradient(145deg, #34d399 0%, #059669 55%, #065f46 100%); }
+        .pad-2.lit { box-shadow: 0 0 32px 6px rgba(52, 211, 153, 0.85), inset 0 0 22px rgba(255, 255, 255, 0.55); }
+
+        .pad-3 { background: linear-gradient(145deg, #facc15 0%, #d97706 58%, #92400e 100%); }
+        .pad-3.lit { box-shadow: 0 0 32px 6px rgba(250, 204, 21, 0.85), inset 0 0 22px rgba(255, 255, 255, 0.65); }
+
+        .pad-4 { background: linear-gradient(145deg, #c084fc 0%, #7c3aed 55%, #4c1d95 100%); }
+        .pad-4.lit { box-shadow: 0 0 32px 6px rgba(192, 132, 252, 0.85), inset 0 0 22px rgba(255, 255, 255, 0.55); }
+
+        .pad-5 { background: linear-gradient(145deg, #fb923c 0%, #ea580c 55%, #9a3412 100%); }
+        .pad-5.lit { box-shadow: 0 0 32px 6px rgba(251, 146, 60, 0.85), inset 0 0 22px rgba(255, 255, 255, 0.55); }
+
+        /* Tabuleiro bloqueado durante reprodução da sequência */
         .board-locked .game-pad {
-            cursor: not-allowed;
+            pointer-events: none;
+            cursor: default;
         }
 
-        /* Cores individuais em estado de repouso (levemente escurecidas para contraste ao acender) */
-        .pad-0 { background-color: #b91c1c; box-shadow: 0 8px 0 #7f1d1d, 0 12px 20px rgba(0,0,0,0.4); } /* Vermelho */
-        .pad-1 { background-color: #1d4ed8; box-shadow: 0 8px 0 #1e3a8a, 0 12px 20px rgba(0,0,0,0.4); } /* Azul */
-        .pad-2 { background-color: #15803d; box-shadow: 0 8px 0 #14532d, 0 12px 20px rgba(0,0,0,0.4); } /* Verde */
-        .pad-3 { background-color: #ca8a04; box-shadow: 0 8px 0 #854d0e, 0 12px 20px rgba(0,0,0,0.4); } /* Amarelo */
-        .pad-4 { background-color: #7e22ce; box-shadow: 0 8px 0 #581c87, 0 12px 20px rgba(0,0,0,0.4); } /* Roxo */
-        .pad-5 { background-color: #c2410c; box-shadow: 0 8px 0 #7c2d12, 0 12px 20px rgba(0,0,0,0.4); } /* Laranja */
-
-        /* Estados ACESOS (Brilho intenso + Glow Neon + Elevação) */
-        .pad-0.lit {
-            background-color: #ff4d4d;
-            box-shadow: 0 4px 0 #991b1b, 0 0 35px #ef4444, 0 0 60px rgba(239, 68, 68, 0.7);
-            border-color: #fecaca;
-            transform: scale(1.03);
-            z-index: 10;
-        }
-        .pad-1.lit {
-            background-color: #3b82f6;
-            box-shadow: 0 4px 0 #1e40af, 0 0 35px #3b82f6, 0 0 60px rgba(59, 130, 246, 0.7);
-            border-color: #bfdbfe;
-            transform: scale(1.03);
-            z-index: 10;
-        }
-        .pad-2.lit {
-            background-color: #22c55e;
-            box-shadow: 0 4px 0 #166534, 0 0 35px #22c55e, 0 0 60px rgba(34, 197, 94, 0.7);
-            border-color: #bbf7d0;
-            transform: scale(1.03);
-            z-index: 10;
-        }
-        .pad-3.lit {
-            background-color: #facc15;
-            box-shadow: 0 4px 0 #a16207, 0 0 35px #eab308, 0 0 60px rgba(234, 179, 8, 0.7);
-            border-color: #fef08a;
-            transform: scale(1.03);
-            z-index: 10;
-        }
-        .pad-4.lit {
-            background-color: #c084fc;
-            box-shadow: 0 4px 0 #6b21a8, 0 0 35px #a855f7, 0 0 60px rgba(168, 85, 247, 0.7);
-            border-color: #e9d5ff;
-            transform: scale(1.03);
-            z-index: 10;
-        }
-        .pad-5.lit {
-            background-color: #fb923c;
-            box-shadow: 0 4px 0 #9a3412, 0 0 35px #f97316, 0 0 60px rgba(249, 115, 22, 0.7);
-            border-color: #fed7aa;
-            transform: scale(1.03);
-            z-index: 10;
-        }
-
-        /* Animação de tremor quando o jogador erra */
+        /* Animação de erro */
         @keyframes shake {
             0%, 100% { transform: translateX(0); }
-            20% { transform: translateX(-10px); }
-            40% { transform: translateX(10px); }
-            60% { transform: translateX(-8px); }
-            80% { transform: translateX(8px); }
+            20% { transform: translateX(-7px); }
+            40% { transform: translateX(7px); }
+            60% { transform: translateX(-5px); }
+            80% { transform: translateX(5px); }
         }
         .shake-board {
-            animation: shake 0.45s ease-in-out;
+            animation: shake 0.38s ease-in-out;
         }
 
-        /* Animação de pulso suave para status */
+        /* Pulso suave na barra de status */
         @keyframes pulseSlow {
             0%, 100% { opacity: 1; }
-            50% { opacity: 0.7; }
+            50% { opacity: 0.72; }
         }
         .status-pulse {
-            animation: pulseSlow 1.5s infinite;
+            animation: pulseSlow 1.4s infinite;
         }
     </style>
 </head>
-<body class="min-h-screen text-slate-100 flex flex-col items-center justify-center p-4">
+<body class="text-slate-100 flex flex-col items-center justify-center">
 
-    <!-- Container Principal -->
-    <main class="w-full max-w-lg bg-slate-800/80 backdrop-blur-md border border-slate-700/80 rounded-3xl p-5 sm:p-8 shadow-2xl flex flex-col items-center gap-6">
-        
-        <!-- Cabeçalho e Placar -->
-        <header class="w-full flex flex-col items-center gap-4">
+    <!-- Container Principal Mobile-First (ajuste fluido sem rolagem) -->
+    <main class="w-full max-w-md sm:max-w-lg h-full max-h-[820px] bg-slate-900/75 backdrop-blur-xl border border-slate-700/70 rounded-3xl p-4 sm:p-6 shadow-2xl flex flex-col justify-between gap-3 sm:gap-4">
+
+        <!-- Cabeçalho Compacto & Placar -->
+        <header class="w-full flex flex-col gap-2.5 shrink-0">
             <div class="flex items-center justify-between w-full">
-                <div>
-                    <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight bg-gradient-to-r from-sky-400 via-purple-400 to-amber-400 bg-clip-text text-transparent">
-                        GENIUS 6
-                    </h1>
-                    <p class="text-xs sm:text-sm text-slate-400 font-medium">Memória & Reflexos</p>
+                <div class="flex items-center gap-2.5">
+                    <div>
+                        <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight bg-gradient-to-r from-sky-400 via-purple-400 to-amber-400 bg-clip-text text-transparent leading-none">
+                            GENIUS 6
+                        </h1>
+                        <p class="text-[11px] sm:text-xs text-slate-400 font-medium mt-0.5">Memória & Melodia Evolutiva</p>
+                    </div>
                 </div>
 
-                <!-- Botão de Som (Mudo/Ativo) -->
-                <button id="soundToggleBtn" title="Alternar Som" class="p-2.5 rounded-2xl bg-slate-700/70 hover:bg-slate-700 text-slate-200 border border-slate-600/50 transition active:scale-95">
-                    <!-- Ícone Som Ativo -->
-                    <svg id="iconSoundOn" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
-                    </svg>
-                    <!-- Ícone Mudo (Oculto inicialmente) -->
-                    <svg id="iconSoundOff" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-rose-400 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2" />
-                    </svg>
-                </button>
+                <div class="flex items-center gap-2">
+                    <!-- Badge discreto da camada musical ativa -->
+                    <span id="musicStageBadge" class="px-2.5 py-1 rounded-full text-[11px] font-semibold tracking-wide bg-sky-500/15 text-sky-300 border border-sky-400/25">
+                        ♪ Melodia
+                    </span>
+
+                    <!-- Botão de Som (Mudo/Ativo) -->
+                    <button id="soundToggleBtn" type="button" title="Alternar Som" aria-label="Alternar Som"
+                        class="p-2.5 rounded-2xl bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-slate-700/80 transition active:scale-95 cursor-pointer">
+                        <svg id="iconSoundOn" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+                        </svg>
+                        <svg id="iconSoundOff" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-rose-400 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2" />
+                        </svg>
+                    </button>
+                </div>
             </div>
 
-            <!-- Cards de Pontuação e Recorde -->
-            <div class="grid grid-cols-2 gap-3 w-full">
-                <div class="bg-slate-900/70 border border-slate-700/60 rounded-2xl p-3 flex flex-col items-center justify-center">
-                    <span class="text-xs uppercase tracking-wider text-slate-400 font-semibold">Nível / Pontos</span>
-                    <span id="scoreDisplay" class="text-2xl sm:text-3xl font-bold font-mono-num text-white mt-0.5">0</span>
+            <!-- Cards Compactos de Pontuação -->
+            <div class="grid grid-cols-2 gap-2.5 w-full">
+                <div class="bg-slate-950/60 border border-slate-800 rounded-2xl py-2 px-3 flex items-center justify-between">
+                    <span class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Nível</span>
+                    <span id="scoreDisplay" class="text-xl sm:text-2xl font-bold font-mono-num text-white">0</span>
                 </div>
-                <div class="bg-slate-900/70 border border-slate-700/60 rounded-2xl p-3 flex flex-col items-center justify-center">
-                    <span class="text-xs uppercase tracking-wider text-amber-400/90 font-semibold flex items-center gap-1">
-                        🏆 Recorde
-                    </span>
-                    <span id="highScoreDisplay" class="text-2xl sm:text-3xl font-bold font-mono-num text-amber-400 mt-0.5">0</span>
+                <div class="bg-slate-950/60 border border-slate-800 rounded-2xl py-2 px-3 flex items-center justify-between">
+                    <span class="text-[11px] uppercase tracking-wider text-amber-400/90 font-semibold">🏆 Recorde</span>
+                    <span id="highScoreDisplay" class="text-xl sm:text-2xl font-bold font-mono-num text-amber-400">0</span>
                 </div>
+            </div>
+
+            <!-- Barra de Status Dinâmica -->
+            <div id="statusBanner" class="w-full py-2 px-3.5 rounded-2xl bg-slate-950/80 border border-slate-800 text-center transition-colors duration-200">
+                <p id="statusText" class="text-xs sm:text-sm font-semibold text-slate-300 truncate">
+                    Toque em <span class="text-sky-400 font-bold">Iniciar Jogo</span> para ouvir a melodia!
+                </p>
             </div>
         </header>
 
-        <!-- Barra de Status Dinâmica -->
-        <div id="statusBanner" class="w-full py-2.5 px-4 rounded-2xl bg-slate-900/90 border border-slate-700 text-center transition-colors duration-300">
-            <p id="statusText" class="text-sm sm:text-base font-semibold text-slate-300">
-                Pressione <span class="text-sky-400 font-bold">Iniciar Jogo</span> para começar!
-            </p>
-        </div>
+        <!-- Tabuleiro Ergonômico 2x3 (Mobile) / 3x2 (Telas Maiores) -->
+        <section class="flex-1 min-h-0 w-full flex items-center justify-center py-0.5">
+            <div id="gameBoard" class="board-locked grid grid-cols-2 sm:grid-cols-3 grid-rows-3 sm:grid-rows-2 gap-3 sm:gap-4 w-full h-full max-h-[430px] sm:max-h-[340px]">
+                <button type="button" data-index="0" aria-label="Quadrado Vermelho"
+                    class="game-pad pad-0 focus:outline-none">
+                    <span class="sr-only">Vermelho</span>
+                </button>
 
-        <!-- Tabuleiro com os 6 Quadrados Coloridos -->
-        <!-- Responsivo: 2 colunas x 3 linhas no mobile, 3 colunas x 2 linhas em telas maiores -->
-        <div id="gameBoard" class="board-locked grid grid-cols-2 sm:grid-cols-3 gap-4 sm:gap-5 w-full p-2">
-            <!-- Quadrado 0: Vermelho -->
-            <button type="button" data-index="0" aria-label="Quadrado Vermelho"
-                class="game-pad pad-0 aspect-square rounded-2xl flex items-end justify-center pb-3 focus:outline-none">
-                <span class="text-xs font-bold uppercase tracking-widest text-white/60 pointer-events-none">1</span>
-            </button>
+                <button type="button" data-index="1" aria-label="Quadrado Azul"
+                    class="game-pad pad-1 focus:outline-none">
+                    <span class="sr-only">Azul</span>
+                </button>
 
-            <!-- Quadrado 1: Azul -->
-            <button type="button" data-index="1" aria-label="Quadrado Azul"
-                class="game-pad pad-1 aspect-square rounded-2xl flex items-end justify-center pb-3 focus:outline-none">
-                <span class="text-xs font-bold uppercase tracking-widest text-white/60 pointer-events-none">2</span>
-            </button>
+                <button type="button" data-index="2" aria-label="Quadrado Verde"
+                    class="game-pad pad-2 focus:outline-none">
+                    <span class="sr-only">Verde</span>
+                </button>
 
-            <!-- Quadrado 2: Verde -->
-            <button type="button" data-index="2" aria-label="Quadrado Verde"
-                class="game-pad pad-2 aspect-square rounded-2xl flex items-end justify-center pb-3 focus:outline-none">
-                <span class="text-xs font-bold uppercase tracking-widest text-white/60 pointer-events-none">3</span>
-            </button>
+                <button type="button" data-index="3" aria-label="Quadrado Amarelo"
+                    class="game-pad pad-3 focus:outline-none">
+                    <span class="sr-only">Amarelo</span>
+                </button>
 
-            <!-- Quadrado 3: Amarelo -->
-            <button type="button" data-index="3" aria-label="Quadrado Amarelo"
-                class="game-pad pad-3 aspect-square rounded-2xl flex items-end justify-center pb-3 focus:outline-none">
-                <span class="text-xs font-bold uppercase tracking-widest text-white/60 pointer-events-none">4</span>
-            </button>
+                <button type="button" data-index="4" aria-label="Quadrado Roxo"
+                    class="game-pad pad-4 focus:outline-none">
+                    <span class="sr-only">Roxo</span>
+                </button>
 
-            <!-- Quadrado 4: Roxo -->
-            <button type="button" data-index="4" aria-label="Quadrado Roxo"
-                class="game-pad pad-4 aspect-square rounded-2xl flex items-end justify-center pb-3 focus:outline-none">
-                <span class="text-xs font-bold uppercase tracking-widest text-white/60 pointer-events-none">5</span>
-            </button>
-
-            <!-- Quadrado 5: Laranja -->
-            <button type="button" data-index="5" aria-label="Quadrado Laranja"
-                class="game-pad pad-5 aspect-square rounded-2xl flex items-end justify-center pb-3 focus:outline-none">
-                <span class="text-xs font-bold uppercase tracking-widest text-white/60 pointer-events-none">6</span>
-            </button>
-        </div>
-
-        <!-- Barra de Progresso da Rodada Atual -->
-        <div class="w-full flex flex-col gap-1.5">
-            <div class="flex justify-between text-xs text-slate-400 font-medium px-1">
-                <span>Progresso da sequência</span>
-                <span id="stepCounter" class="font-mono-num">0 / 0</span>
+                <button type="button" data-index="5" aria-label="Quadrado Laranja"
+                    class="game-pad pad-5 focus:outline-none">
+                    <span class="sr-only">Laranja</span>
+                </button>
             </div>
-            <div class="w-full h-2 bg-slate-900 rounded-full overflow-hidden border border-slate-700/50">
-                <div id="progressBar" class="h-full bg-gradient-to-r from-sky-400 to-emerald-400 transition-all duration-200 w-0"></div>
-            </div>
-        </div>
+        </section>
 
-        <!-- Botão Principal de Ação (Iniciar / Reiniciar) -->
-        <div class="w-full pt-1">
+        <!-- Rodapé: Progresso e Botão Principal de Polegar -->
+        <footer class="w-full flex flex-col gap-2.5 shrink-0">
+            <div class="w-full flex items-center justify-between text-[11px] font-medium text-slate-400 px-1">
+                <span>Progresso da melodia</span>
+                <span id="stepCounter" class="font-mono-num text-slate-300 font-semibold">0/0</span>
+            </div>
+            <div class="w-full h-1.5 bg-slate-950 rounded-full overflow-hidden border border-slate-800/80">
+                <div id="progressBar" class="h-full w-0 bg-gradient-to-r from-sky-400 via-purple-400 to-emerald-400 transition-all duration-200 rounded-full"></div>
+            </div>
+
             <button id="startBtn" type="button"
-                class="w-full py-3.5 px-6 rounded-2xl font-bold text-base sm:text-lg tracking-wide text-white bg-gradient-to-r from-sky-500 to-indigo-600 hover:from-sky-400 hover:to-indigo-500 shadow-lg shadow-indigo-500/25 border border-sky-400/30 transition transform active:scale-[0.98] cursor-pointer">
+                class="w-full py-3.5 px-6 rounded-2xl font-bold text-sm sm:text-base tracking-wide text-white bg-gradient-to-r from-sky-500 to-indigo-600 hover:from-sky-400 hover:to-indigo-500 shadow-lg shadow-sky-500/20 transition-all active:scale-[0.98] cursor-pointer">
                 Iniciar Jogo
             </button>
-        </div>
+        </footer>
 
-        <!-- Dica de teclado para desktop -->
-        <p class="text-[11px] text-slate-500 text-center hidden sm:block">
-            Dica: Você também pode usar as teclas <kbd class="px-1.5 py-0.5 bg-slate-900 border border-slate-700 rounded text-slate-400">1</kbd> a <kbd class="px-1.5 py-0.5 bg-slate-900 border border-slate-700 rounded text-slate-400">6</kbd> no teclado.
-        </p>
     </main>
 
     <script>
-        /**
-         * LÓGICA DO JOGO GENIUS 6 CORES
-         * Inclui sintetizador Web Audio API, gerenciamento de estado,
-         * controle de tempo assíncrono seguro e persistência de recorde.
-         */
-
         // --- Elementos do DOM ---
         const gameBoard = document.getElementById('gameBoard');
         const pads = Array.from(document.querySelectorAll('.game-pad'));
@@ -271,264 +278,653 @@
         const highScoreDisplay = document.getElementById('highScoreDisplay');
         const stepCounter = document.getElementById('stepCounter');
         const progressBar = document.getElementById('progressBar');
+        const musicStageBadge = document.getElementById('musicStageBadge');
         const soundToggleBtn = document.getElementById('soundToggleBtn');
         const iconSoundOn = document.getElementById('iconSoundOn');
         const iconSoundOff = document.getElementById('iconSoundOff');
 
-        // --- Configurações Musicais (Frequências em Hz - Acorde Maior Pentatônico + Oitava) ---
+        // --- Escala Pentatônica Maior Enriquecida (Dó4 a Dó5) ---
         const PAD_FREQUENCIES = [
-            261.63, // 0: Vermelho - Dó (C4)
-            293.66, // 1: Azul     - Ré (D4)
-            329.63, // 2: Verde    - Mi (E4)
-            392.00, // 3: Amarelo  - Sol (G4)
-            440.00, // 4: Roxo     - Lá (A4)
-            523.25  // 5: Laranja  - Dó agudo (C5)
+            261.63, // 0: Vermelho - Dó4 (C4 - Tônica)
+            293.66, // 1: Azul     - Ré4 (D4 - Segunda)
+            329.63, // 2: Verde    - Mi4 (E4 - Terça)
+            392.00, // 3: Amarelo  - Sol4 (G4 - Quinta)
+            440.00, // 4: Roxo     - Lá4 (A4 - Sexta)
+            523.25  // 5: Laranja  - Dó5 (C5 - Oitava)
         ];
 
-        // --- Variáveis de Estado do Jogo ---
-        let sequence = [];           // Sequência gerada pelo jogo
-        let playerStep = 0;          // Índice atual que o jogador está tentando acertar
-        let score = 0;               // Nível / Pontuação atual
-        let highScore = 0;           // Melhor pontuação salva
-        let isPlayingSequence = false; // Bloqueia cliques enquanto o jogo exibe a sequência
-        let isGameActive = false;    // Indica se uma partida está em andamento
-        let isMuted = false;         // Controle de áudio
-        let gameSessionId = 0;       // ID de sessão para cancelar loops antigos ao reiniciar
+        // Progressão harmônica cativante (I - V - vi - IV: C - G - Am - F)
+        const BASS_PROGRESSION = [
+            65.41,  // C2
+            98.00,  // G2
+            110.00, // A2
+            87.31   // F2
+        ];
 
-        // Contexto de Áudio (inicializado na primeira interação do usuário)
+        const HARMONY_CHORDS = [
+            [261.63, 329.63, 392.00], // C maior
+            [196.00, 293.66, 392.00], // G maior
+            [220.00, 261.63, 329.63], // Am menor
+            [174.61, 261.63, 349.23]  // F maior
+        ];
+
+        // --- Estado do Jogo ---
+        let sequence = [];
+        let playerStep = 0;
+        let score = 0;
+        let currentLevel = 1;
+        let highScore = 0;
+        let isPlayingSequence = false;
+        let isGameActive = false;
+        let isMuted = false;
+        let gameSessionId = 0;
+        let activeTimers = new Set();
+
+        // Nós Web Audio API
         let audioCtx = null;
+        let masterGain = null;
+        let compressorNode = null;
+        let delaySendNode = null;
 
         /**
-         * Inicializa ou retoma o AudioContext (necessário pelas políticas dos navegadores)
+         * Feedback tátil discreto para dispositivos móveis (Android / navegadores compatíveis)
          */
-        function initAudio() {
-            if (!audioCtx) {
-                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-                audioCtx = new AudioContextClass();
-            }
-            if (audioCtx.state === 'suspended') {
-                audioCtx.resume();
-            }
-        }
-
-        /**
-         * Toca uma nota musical suave para um quadrado específico
-         * @param {number} index - Índice do quadrado (0 a 5)
-         * @param {number} duration - Duração do som em segundos
-         */
-        function playPadTone(index, duration = 0.35) {
-            if (isMuted) return;
+        function triggerHaptic(pattern) {
             try {
-                initAudio();
-                const osc = audioCtx.createOscillator();
-                const gainNode = audioCtx.createGain();
-
-                // Onda triangular combinada com envelope suave cria som agradável tipo arcade/marimba
-                osc.type = 'triangle';
-                osc.frequency.setValueAtTime(PAD_FREQUENCIES[index], audioCtx.currentTime);
-
-                // Envelope ADSR simples para evitar cliques/estalos no áudio
-                const now = audioCtx.currentTime;
-                gainNode.gain.setValueAtTime(0.001, now);
-                gainNode.gain.exponentialRampToValueAtTime(0.35, now + 0.03);
-                gainNode.gain.exponentialRampToValueAtTime(0.001, now + duration);
-
-                osc.connect(gainNode);
-                gainNode.connect(audioCtx.destination);
-
-                osc.start(now);
-                osc.stop(now + duration + 0.02);
+                if (navigator && typeof navigator.vibrate === 'function') {
+                    navigator.vibrate(pattern);
+                }
             } catch (e) {
-                console.warn('Erro ao reproduzir áudio:', e);
+                // Ignora silenciosamente em navegadores sem suporte
             }
         }
 
         /**
-         * Toca um som grave de erro quando o jogador erra a sequência
+         * Registra um timeout vinculado à sessão atual para cancelamento instantâneo ao reiniciar
          */
-        function playErrorSound() {
+        function scheduleTimeout(callback, delay) {
+            const id = setTimeout(() => {
+                activeTimers.delete(id);
+                callback();
+            }, delay);
+            activeTimers.add(id);
+            return id;
+        }
+
+        /**
+         * Limpa todos os timers ativos e apaga imediatamente os quadrados
+         */
+        function clearAllTimersAndLights() {
+            activeTimers.forEach((id) => clearTimeout(id));
+            activeTimers.clear();
+            pads.forEach((pad) => pad.classList.remove('lit'));
+        }
+
+        /**
+         * Espera assíncrona com validação de sessão
+         */
+        function sleep(ms, sessionId = gameSessionId) {
+            return new Promise((resolve) => {
+                scheduleTimeout(() => {
+                    resolve(sessionId === gameSessionId);
+                }, ms);
+            });
+        }
+
+        /**
+         * Inicializa o motor Web Audio com compressor dinâmico e eco estéreo suave
+         */
+        async function initAudio() {
+            try {
+                if (!audioCtx) {
+                    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                    if (!AudioContextClass) return false;
+                    audioCtx = new AudioContextClass();
+
+                    // Compressor evita distorção em alto-falantes pequenos de celular
+                    compressorNode = audioCtx.createDynamicsCompressor();
+                    compressorNode.threshold.setValueAtTime(-15, audioCtx.currentTime);
+                    compressorNode.knee.setValueAtTime(18, audioCtx.currentTime);
+                    compressorNode.ratio.setValueAtTime(5, audioCtx.currentTime);
+                    compressorNode.attack.setValueAtTime(0.004, audioCtx.currentTime);
+                    compressorNode.release.setValueAtTime(0.14, audioCtx.currentTime);
+
+                    // Eco / Ambiência sutil para dar profundidade musical
+                    const delay = audioCtx.createDelay(1.0);
+                    delay.delayTime.setValueAtTime(0.24, audioCtx.currentTime);
+
+                    const delayFeedback = audioCtx.createGain();
+                    delayFeedback.gain.setValueAtTime(0.22, audioCtx.currentTime);
+
+                    const delayFilter = audioCtx.createBiquadFilter();
+                    delayFilter.type = 'lowpass';
+                    delayFilter.frequency.setValueAtTime(1800, audioCtx.currentTime);
+
+                    delaySendNode = audioCtx.createGain();
+                    delaySendNode.gain.setValueAtTime(0.22, audioCtx.currentTime);
+
+                    delaySendNode.connect(delay);
+                    delay.connect(delayFilter);
+                    delayFilter.connect(delayFeedback);
+                    delayFeedback.connect(delay);
+                    delayFilter.connect(compressorNode);
+
+                    masterGain = audioCtx.createGain();
+                    masterGain.gain.setValueAtTime(isMuted ? 0 : 0.88, audioCtx.currentTime);
+
+                    compressorNode.connect(masterGain);
+                    masterGain.connect(audioCtx.destination);
+                }
+
+                if (audioCtx.state === 'suspended' || audioCtx.state === 'interrupted') {
+                    await audioCtx.resume();
+                }
+
+                // Desbloqueio silencioso no primeiro toque em mobile
+                if (!audioCtx._unlocked && audioCtx.state === 'running') {
+                    const silentBuffer = audioCtx.createBuffer(1, 1, 22050);
+                    const source = audioCtx.createBufferSource();
+                    source.buffer = silentBuffer;
+                    source.connect(audioCtx.destination);
+                    source.start(0);
+                    audioCtx._unlocked = true;
+                }
+
+                return audioCtx.state === 'running';
+            } catch (e) {
+                console.warn('Erro ao inicializar áudio:', e);
+                return false;
+            }
+        }
+
+        /**
+         * Curva de dificuldade progressiva equilibrada para mobile:
+         * Nível 1-2: 105-111 BPM (Calmo, melodia clara)
+         * Nível 3-4: 117-123 BPM (+ Baixo)
+         * Nível 5-6: 129-135 BPM (+ Batida)
+         * Nível 7+:  141 até 160 BPM (+ Harmonia)
+         */
+        function getDifficultyTiming(level) {
+            const bpm = Math.min(160, 99 + level * 6);
+            const beatMs = Math.round(60000 / bpm);
+            // Garante duração visual confortável no celular mesmo em níveis altos
+            const litDuration = Math.max(210, Math.round(beatMs * 0.64));
+            const pauseBetween = Math.max(115, Math.round(beatMs * 0.36));
+            return { bpm, litDuration, pauseBetween };
+        }
+
+        /**
+         * Atualiza o selo discreto da camada musical desbloqueada
+         */
+        function updateMusicStageBadge(level) {
+            if (!musicStageBadge) return;
+            if (level >= 7) {
+                musicStageBadge.textContent = '✦ Full Band';
+                musicStageBadge.className = 'px-2.5 py-1 rounded-full text-[11px] font-semibold tracking-wide bg-amber-500/15 text-amber-300 border border-amber-400/30';
+            } else if (level >= 5) {
+                musicStageBadge.textContent = '🥁 + Batida';
+                musicStageBadge.className = 'px-2.5 py-1 rounded-full text-[11px] font-semibold tracking-wide bg-purple-500/15 text-purple-300 border border-purple-400/30';
+            } else if (level >= 3) {
+                musicStageBadge.textContent = '🎸 + Baixo';
+                musicStageBadge.className = 'px-2.5 py-1 rounded-full text-[11px] font-semibold tracking-wide bg-emerald-500/15 text-emerald-300 border border-emerald-400/30';
+            } else {
+                musicStageBadge.textContent = '♪ Melodia';
+                musicStageBadge.className = 'px-2.5 py-1 rounded-full text-[11px] font-semibold tracking-wide bg-sky-500/15 text-sky-300 border border-sky-400/25';
+            }
+        }
+
+        /**
+         * COMPOSITOR MELÓDICO APRIMORADO:
+         * Constrói frases musicais de pergunta e resposta em Dó Maior Pentatônica,
+         * com resolução harmônica nos finais de frase (notas 4, 8, 12...) e variedade visual.
+         */
+        function composeNextNote(currentSeq) {
+            const len = currentSeq.length;
+
+            // Abertura sempre firme na Tônica (Dó4 = 0) ou Quinta (Sol4 = 3)
+            if (len === 0) {
+                return Math.random() < 0.8 ? 0 : 3;
+            }
+
+            const lastNote = currentSeq[len - 1];
+            const prevNote = len >= 2 ? currentSeq[len - 2] : -1;
+
+            // Finais de frase musical (a cada 4 notas): resolve em notas de repouso (Dó4=0, Mi4=2, Sol4=3, Dó5=5)
+            if ((len + 1) % 4 === 0) {
+                const cadenceTargets = len % 8 === 7 ? [0, 5] : [2, 3, 0];
+                // Escolhe a nota de resolução mais próxima e diferente da última para maior clareza
+                let best = cadenceTargets[0];
+                let bestDist = 99;
+                for (const target of cadenceTargets) {
+                    const dist = Math.abs(target - lastNote);
+                    if (target !== lastNote && dist < bestDist) {
+                        best = target;
+                        bestDist = dist;
+                    }
+                }
+                return best;
+            }
+
+            // Eco de motivo melódico (pergunta e resposta entre compassos)
+            if (len >= 4 && len % 4 === 1 && Math.random() < 0.5) {
+                const motifRef = currentSeq[len - 4];
+                const shifted = motifRef <= 3 ? motifRef + 1 : motifRef - 1;
+                if (shifted !== lastNote) return shifted;
+            }
+
+            // Seleção ponderada favorecendo graus conjuntos e saltos melódicos agradáveis
+            const candidates = [];
+            for (let note = 0; note < 6; note++) {
+                const dist = Math.abs(note - lastNote);
+                let weight = 1;
+
+                if (dist === 0) {
+                    // Nunca repete a mesma cor 3 vezes seguidas e limita repetições duplas no início
+                    if (prevNote === lastNote || len < 3) {
+                        weight = 0;
+                    } else {
+                        weight = 1.1;
+                    }
+                } else if (dist === 1) {
+                    weight = 5.8; // Grau conjunto (movimento melódico natural)
+                } else if (dist === 2) {
+                    weight = 4.0; // Terça melódica
+                } else if (dist === 3) {
+                    weight = 1.8; // Quarta/quinta expressiva
+                } else {
+                    weight = 0.55; // Salto amplo ocasional
+                }
+
+                // Acentua notas estruturais da tríade de Dó Maior (Dó, Mi, Sol, Dó+)
+                if (note === 0 || note === 2 || note === 3 || note === 5) {
+                    weight *= 1.25;
+                }
+
+                if (weight > 0) {
+                    candidates.push({ note, weight });
+                }
+            }
+
+            const total = candidates.reduce((acc, c) => acc + c.weight, 0);
+            let r = Math.random() * total;
+            for (const c of candidates) {
+                r -= c.weight;
+                if (r <= 0) return c.note;
+            }
+            return (lastNote + 1) % 6;
+        }
+
+        /**
+         * SINTETIZADOR MULTI-CAMADAS:
+         * Gera timbre estilo marimba/bell-synth quente com acompanhamento evolutivo por nível
+         */
+        async function playMusicalStep(padIndex, stepIndex = 0, duration = 0.34) {
+            if (isMuted) return;
+
+            try {
+                const ready = await initAudio();
+                if (!ready || !audioCtx) return;
+
+                const now = audioCtx.currentTime;
+                const dest = compressorNode || audioCtx.destination;
+                const freq = PAD_FREQUENCIES[padIndex];
+
+                // 1. MELODIA PRINCIPAL (Marimba / Synth Bell com harmônico de oitava suave)
+                const osc1 = audioCtx.createOscillator();
+                const osc2 = audioCtx.createOscillator();
+                const overtoneOsc = audioCtx.createOscillator();
+                const filter = audioCtx.createBiquadFilter();
+                const leadGain = audioCtx.createGain();
+                const overtoneGain = audioCtx.createGain();
+
+                osc1.type = 'triangle';
+                osc1.frequency.setValueAtTime(freq, now);
+
+                osc2.type = 'sine';
+                osc2.frequency.setValueAtTime(freq * 1.003, now);
+
+                // Harmônico agudo curto no ataque para clareza em alto-falantes de celular
+                overtoneOsc.type = 'sine';
+                overtoneOsc.frequency.setValueAtTime(freq * 2, now);
+                overtoneGain.gain.setValueAtTime(0.001, now);
+                overtoneGain.gain.exponentialRampToValueAtTime(0.1, now + 0.012);
+                overtoneGain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+
+                filter.type = 'lowpass';
+                filter.frequency.setValueAtTime(2600, now);
+                filter.frequency.exponentialRampToValueAtTime(880, now + duration);
+
+                leadGain.gain.setValueAtTime(0.001, now);
+                leadGain.gain.exponentialRampToValueAtTime(0.34, now + 0.018);
+                leadGain.gain.exponentialRampToValueAtTime(0.001, now + duration + 0.09);
+
+                osc1.connect(filter);
+                osc2.connect(filter);
+                overtoneOsc.connect(overtoneGain);
+                overtoneGain.connect(filter);
+                filter.connect(leadGain);
+                leadGain.connect(dest);
+
+                if (delaySendNode) {
+                    leadGain.connect(delaySendNode);
+                }
+
+                osc1.start(now);
+                osc2.start(now);
+                overtoneOsc.start(now);
+                osc1.stop(now + duration + 0.11);
+                osc2.stop(now + duration + 0.11);
+                overtoneOsc.stop(now + 0.13);
+
+                // 2. CAMADA DE BAIXO (Nível 3+)
+                if (currentLevel >= 3) {
+                    const chordIdx = Math.floor(stepIndex / 2) % BASS_PROGRESSION.length;
+                    const bassFreq = BASS_PROGRESSION[chordIdx];
+
+                    const bassOsc = audioCtx.createOscillator();
+                    const bassSub = audioCtx.createOscillator();
+                    const bassFilter = audioCtx.createBiquadFilter();
+                    const bassGain = audioCtx.createGain();
+
+                    bassOsc.type = 'sawtooth';
+                    bassOsc.frequency.setValueAtTime(bassFreq, now);
+
+                    bassSub.type = 'sine';
+                    bassSub.frequency.setValueAtTime(bassFreq, now);
+
+                    bassFilter.type = 'lowpass';
+                    bassFilter.frequency.setValueAtTime(380, now);
+                    bassFilter.frequency.exponentialRampToValueAtTime(135, now + duration);
+
+                    bassGain.gain.setValueAtTime(0.001, now);
+                    bassGain.gain.exponentialRampToValueAtTime(0.28, now + 0.018);
+                    bassGain.gain.exponentialRampToValueAtTime(0.001, now + duration + 0.06);
+
+                    bassOsc.connect(bassFilter);
+                    bassSub.connect(bassFilter);
+                    bassFilter.connect(bassGain);
+                    bassGain.connect(dest);
+
+                    bassOsc.start(now);
+                    bassSub.start(now);
+                    bassOsc.stop(now + duration + 0.08);
+                    bassSub.stop(now + duration + 0.08);
+                }
+
+                // 3. CAMADA DE PERCUSSÃO (Nível 5+: Kick + Hi-Hat + Clap no contratempo)
+                if (currentLevel >= 5) {
+                    const beatPos = stepIndex % 4;
+
+                    // Bumbo (Kick) nos tempos 0 e 2
+                    if (beatPos === 0 || beatPos === 2) {
+                        const kickOsc = audioCtx.createOscillator();
+                        const kickGain = audioCtx.createGain();
+
+                        kickOsc.type = 'sine';
+                        kickOsc.frequency.setValueAtTime(145, now);
+                        kickOsc.frequency.exponentialRampToValueAtTime(44, now + 0.11);
+
+                        kickGain.gain.setValueAtTime(0.001, now);
+                        kickGain.gain.exponentialRampToValueAtTime(0.42, now + 0.008);
+                        kickGain.gain.exponentialRampToValueAtTime(0.001, now + 0.17);
+
+                        kickOsc.connect(kickGain);
+                        kickGain.connect(dest);
+
+                        kickOsc.start(now);
+                        kickOsc.stop(now + 0.19);
+                    }
+
+                    // Chimbal / Clap leve nos tempos 1 e 3
+                    if (beatPos === 1 || beatPos === 3) {
+                        const bufferSize = Math.floor(audioCtx.sampleRate * 0.08);
+                        const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+                        const data = noiseBuffer.getChannelData(0);
+                        for (let i = 0; i < bufferSize; i++) {
+                            data[i] = Math.random() * 2 - 1;
+                        }
+
+                        const noise = audioCtx.createBufferSource();
+                        noise.buffer = noiseBuffer;
+
+                        const bpFilter = audioCtx.createBiquadFilter();
+                        bpFilter.type = 'bandpass';
+                        bpFilter.frequency.setValueAtTime(beatPos === 3 ? 2400 : 6200, now);
+                        bpFilter.Q.setValueAtTime(1.4, now);
+
+                        const percGain = audioCtx.createGain();
+                        percGain.gain.setValueAtTime(beatPos === 3 ? 0.18 : 0.13, now);
+                        percGain.gain.exponentialRampToValueAtTime(0.001, now + 0.075);
+
+                        noise.connect(bpFilter);
+                        bpFilter.connect(percGain);
+                        percGain.connect(dest);
+
+                        noise.start(now);
+                    }
+                }
+
+                // 4. CAMADA HARMÔNICA / ARPEJO BRILHANTE (Nível 7+)
+                if (currentLevel >= 7) {
+                    const chordIdx = Math.floor(stepIndex / 2) % HARMONY_CHORDS.length;
+                    const chord = HARMONY_CHORDS[chordIdx];
+                    const arpFreq = chord[stepIndex % chord.length] * 2;
+
+                    const arpOsc = audioCtx.createOscillator();
+                    const arpGain = audioCtx.createGain();
+
+                    arpOsc.type = 'sine';
+                    arpOsc.frequency.setValueAtTime(arpFreq, now);
+
+                    arpGain.gain.setValueAtTime(0.001, now);
+                    arpGain.gain.exponentialRampToValueAtTime(0.11, now + 0.03);
+                    arpGain.gain.exponentialRampToValueAtTime(0.001, now + duration + 0.16);
+
+                    arpOsc.connect(arpGain);
+                    arpGain.connect(dest);
+                    if (delaySendNode) arpGain.connect(delaySendNode);
+
+                    arpOsc.start(now);
+                    arpOsc.stop(now + duration + 0.18);
+                }
+            } catch (e) {
+                console.warn('Erro ao reproduzir nota musical:', e);
+            }
+        }
+
+        /**
+         * Som musical de erro (cadência descendente suave)
+         */
+        async function playErrorSound() {
             if (isMuted) return;
             try {
-                initAudio();
+                const ready = await initAudio();
+                if (!ready || !audioCtx) return;
+
                 const osc = audioCtx.createOscillator();
+                const filter = audioCtx.createBiquadFilter();
                 const gainNode = audioCtx.createGain();
 
                 osc.type = 'sawtooth';
                 const now = audioCtx.currentTime;
-                // Descida de frequência dramática
-                osc.frequency.setValueAtTime(160, now);
-                osc.frequency.linearRampToValueAtTime(75, now + 0.45);
+                osc.frequency.setValueAtTime(175, now);
+                osc.frequency.linearRampToValueAtTime(72, now + 0.44);
 
-                gainNode.gain.setValueAtTime(0.3, now);
-                gainNode.gain.exponentialRampToValueAtTime(0.001, now + 0.5);
+                filter.type = 'lowpass';
+                filter.frequency.setValueAtTime(600, now);
 
-                osc.connect(gainNode);
-                gainNode.connect(audioCtx.destination);
+                gainNode.gain.setValueAtTime(0.28, now);
+                gainNode.gain.exponentialRampToValueAtTime(0.001, now + 0.48);
+
+                osc.connect(filter);
+                filter.connect(gainNode);
+                gainNode.connect(compressorNode || audioCtx.destination);
 
                 osc.start(now);
-                osc.stop(now + 0.52);
+                osc.stop(now + 0.5);
             } catch (e) {
                 console.warn('Erro ao reproduzir som de falha:', e);
             }
         }
 
         /**
-         * Toca uma pequena fanfarra de vitória ao completar uma rodada
+         * Arpejo celebratório ao vencer a rodada (mais rico nos marcos de nova camada)
          */
-        function playSuccessChime() {
+        async function playTransitionCadence(completedLevel) {
             if (isMuted) return;
             try {
-                initAudio();
-                const notes = [523.25, 659.25]; // Dó5 -> Mi5
+                const ready = await initAudio();
+                if (!ready || !audioCtx) return;
+
+                const dest = compressorNode || audioCtx.destination;
+                const isMilestone = completedLevel === 2 || completedLevel === 4 || completedLevel === 6;
+
+                const notes = isMilestone
+                    ? [261.63, 329.63, 392.00, 523.25] // Fanfarra Dó - Mi - Sol - Dó+
+                    : [392.00, 523.25];                // Resolução Sol4 -> Dó5
+
                 notes.forEach((freq, idx) => {
                     const osc = audioCtx.createOscillator();
                     const gain = audioCtx.createGain();
-                    const startTime = audioCtx.currentTime + idx * 0.09;
+                    const startTime = audioCtx.currentTime + idx * (isMilestone ? 0.06 : 0.08);
+                    const dur = isMilestone ? 0.34 : 0.22;
 
-                    osc.type = 'sine';
+                    osc.type = 'triangle';
                     osc.frequency.setValueAtTime(freq, startTime);
 
                     gain.gain.setValueAtTime(0.001, startTime);
                     gain.gain.exponentialRampToValueAtTime(0.2, startTime + 0.02);
-                    gain.gain.exponentialRampToValueAtTime(0.001, startTime + 0.2);
+                    gain.gain.exponentialRampToValueAtTime(0.001, startTime + dur);
 
                     osc.connect(gain);
-                    gain.connect(audioCtx.destination);
+                    gain.connect(dest);
+                    if (delaySendNode) gain.connect(delaySendNode);
+
                     osc.start(startTime);
-                    osc.stop(startTime + 0.22);
+                    osc.stop(startTime + dur + 0.03);
                 });
             } catch (e) {
-                console.warn('Erro no som de sucesso:', e);
+                console.warn('Erro na cadência musical:', e);
             }
         }
 
         /**
-         * Função utilitária de pausa assíncrona
+         * Acende um quadrado específico, toca a nota musical e apaga com segurança
          */
-        function sleep(ms) {
-            return new Promise(resolve => setTimeout(resolve, ms));
+        async function activatePad(index, stepIndex = 0, durationMs = 340, sessionId = gameSessionId) {
+            const pad = pads[index];
+            if (!pad || sessionId !== gameSessionId) return false;
+
+            pad.classList.add('lit');
+            playMusicalStep(index, stepIndex, Math.max(0.18, durationMs / 1000));
+
+            const stillValid = await sleep(durationMs, sessionId);
+            pad.classList.remove('lit');
+            return stillValid;
         }
 
         /**
-         * Carrega o recorde salvo no localStorage
+         * Bloqueia ou libera o toque nos quadrados
          */
-        function loadHighScore() {
-            try {
-                const saved = localStorage.getItem('genius6_highscore');
-                highScore = saved ? parseInt(saved, 10) || 0 : 0;
-            } catch (e) {
-                highScore = 0;
-            }
-            highScoreDisplay.textContent = highScore;
+        function setBoardLocked(locked) {
+            isPlayingSequence = locked;
+            gameBoard.classList.toggle('board-locked', locked);
         }
 
         /**
-         * Atualiza e salva o recorde se a pontuação atual for maior
+         * Atualiza pontuação e salva recorde
          */
         function updateScore(newScore) {
             score = newScore;
             scoreDisplay.textContent = score;
-
             if (score > highScore) {
                 highScore = score;
                 highScoreDisplay.textContent = highScore;
                 try {
-                    localStorage.setItem('genius6_highscore', highScore.toString());
-                } catch (e) {
-                    // Ignora caso localStorage esteja bloqueado
-                }
+                    localStorage.setItem('genius6_highscore', String(highScore));
+                } catch (e) {}
             }
         }
 
         /**
-         * Atualiza a barra de progresso visual da sequência atual
+         * Carrega recorde salvo
+         */
+        function loadHighScore() {
+            try {
+                const saved = parseInt(localStorage.getItem('genius6_highscore') || '0', 10);
+                if (!isNaN(saved) && saved > 0) {
+                    highScore = saved;
+                    highScoreDisplay.textContent = highScore;
+                }
+            } catch (e) {}
+        }
+
+        /**
+         * Atualiza barra de progresso da rodada
          */
         function updateProgress(current, total) {
-            stepCounter.textContent = `${current} / ${total}`;
-            const percent = total > 0 ? (current / total) * 100 : 0;
-            progressBar.style.width = `${percent}%`;
+            stepCounter.textContent = `${current}/${total}`;
+            const pct = total > 0 ? Math.min(100, Math.round((current / total) * 100)) : 0;
+            progressBar.style.width = `${pct}%`;
         }
 
         /**
-         * Atualiza a mensagem e o estilo visual do banner de status
-         * @param {string} message - Texto HTML ou simples
-         * @param {'neutral'|'watch'|'turn'|'success'|'gameover'} type - Tipo de estado
+         * Atualiza mensagem e destaque da barra de status
          */
-        function setStatus(message, type = 'neutral') {
-            statusText.innerHTML = message;
-            statusBanner.className = 'w-full py-2.5 px-4 rounded-2xl border text-center transition-all duration-300 ';
-            statusText.classList.remove('status-pulse');
+        function setStatus(htmlMessage, mode = 'idle') {
+            statusText.innerHTML = htmlMessage;
+            statusBanner.classList.remove(
+                'border-slate-800',
+                'border-amber-500/60',
+                'border-emerald-500/60',
+                'border-rose-500/60',
+                'status-pulse'
+            );
 
-            switch (type) {
-                case 'watch':
-                    statusBanner.classList.add('bg-amber-950/50', 'border-amber-500/50', 'text-amber-300');
-                    statusText.classList.add('status-pulse');
-                    break;
-                case 'turn':
-                    statusBanner.classList.add('bg-emerald-950/50', 'border-emerald-500/50', 'text-emerald-300');
-                    break;
-                case 'success':
-                    statusBanner.classList.add('bg-sky-950/50', 'border-sky-500/50', 'text-sky-300');
-                    break;
-                case 'gameover':
-                    statusBanner.classList.add('bg-rose-950/60', 'border-rose-500/60', 'text-rose-300');
-                    break;
-                default:
-                    statusBanner.classList.add('bg-slate-900/90', 'border-slate-700', 'text-slate-300');
-            }
-        }
-
-        /**
-         * Bloqueia ou desbloqueia a interação do jogador com os 6 quadrados
-         */
-        function setBoardLocked(locked) {
-            isPlayingSequence = locked;
-            if (locked) {
-                gameBoard.classList.add('board-locked');
+            if (mode === 'watch') {
+                statusBanner.classList.add('border-amber-500/60', 'status-pulse');
+            } else if (mode === 'turn') {
+                statusBanner.classList.add('border-emerald-500/60');
+            } else if (mode === 'gameover') {
+                statusBanner.classList.add('border-rose-500/60');
             } else {
-                gameBoard.classList.remove('board-locked');
+                statusBanner.classList.add('border-slate-800');
             }
         }
 
         /**
-         * Acende visualmente e toca o som de um quadrado específico
-         * @param {number} index - Índice do quadrado (0 a 5)
-         * @param {number} durationMs - Tempo que ficará aceso em milissegundos
+         * Inicia ou reinicia a partida limpando qualquer timer/sessão anterior
          */
-        async function activatePad(index, durationMs = 400) {
-            const pad = pads[index];
-            if (!pad) return;
+        async function startGame() {
+            gameSessionId++;
+            const currentSession = gameSessionId;
 
-            pad.classList.add('lit');
-            playPadTone(index, durationMs / 1000);
+            clearAllTimersAndLights();
+            setBoardLocked(true);
+            triggerHaptic(18);
 
-            await sleep(durationMs);
-            pad.classList.remove('lit');
-        }
+            await initAudio();
+            if (currentSession !== gameSessionId) return;
 
-        /**
-         * Inicia uma nova partida do zero
-         */
-        function startGame() {
-            initAudio();
-            gameSessionId++; // Invalida qualquer reprodução anterior em andamento
             sequence = [];
             playerStep = 0;
+            currentLevel = 1;
             isGameActive = true;
 
             updateScore(0);
             updateProgress(0, 0);
+            updateMusicStageBadge(1);
             gameBoard.classList.remove('shake-board');
 
             startBtn.textContent = 'Reiniciar Jogo';
             startBtn.classList.remove('from-sky-500', 'to-indigo-600');
-            startBtn.classList.add('from-slate-700', 'to-slate-600', 'hover:from-slate-600', 'hover:to-slate-500');
+            startBtn.classList.add('from-slate-800', 'to-slate-700', 'hover:from-slate-700', 'hover:to-slate-600');
 
-            nextRound(gameSessionId);
+            nextRound(currentSession);
         }
 
         /**
-         * Adiciona um novo passo aleatório (0 a 5) e reproduz toda a sequência
+         * Avança para o próximo nível compondo mais uma nota e reproduzindo a música
          */
         async function nextRound(sessionId) {
             if (sessionId !== gameSessionId || !isGameActive) return;
@@ -536,134 +932,169 @@
             setBoardLocked(true);
             playerStep = 0;
 
-            // Sorteia um dos 6 quadrados (0 a 5)
-            const randomPad = Math.floor(Math.random() * 6);
-            sequence.push(randomPad);
+            const nextNote = composeNextNote(sequence);
+            sequence.push(nextNote);
 
+            currentLevel = sequence.length;
+            updateMusicStageBadge(currentLevel);
             updateProgress(0, sequence.length);
-            setStatus('👀 Observe a sequência...', 'watch');
+            setStatus('👀 Ouça e observe a sequência...', 'watch');
 
-            // Pequena pausa antes de começar a piscar para o jogador se preparar
-            await sleep(650);
-            if (sessionId !== gameSessionId || !isGameActive) return;
+            if (!(await sleep(580, sessionId)) || !isGameActive) return;
 
-            // Velocidade aumenta sutilmente conforme o nível sobe (mínimo 240ms)
-            const litDuration = Math.max(240, 460 - sequence.length * 14);
-            const pauseBetween = Math.max(120, 240 - sequence.length * 8);
+            const { litDuration, pauseBetween } = getDifficultyTiming(currentLevel);
 
-            // Reproduz cada item da sequência
             for (let i = 0; i < sequence.length; i++) {
                 if (sessionId !== gameSessionId || !isGameActive) return;
-                await activatePad(sequence[i], litDuration);
-                await sleep(pauseBetween);
+                const ok = await activatePad(sequence[i], i, litDuration, sessionId);
+                if (!ok || !isGameActive) return;
+                if (!(await sleep(pauseBetween, sessionId)) || !isGameActive) return;
             }
 
             if (sessionId !== gameSessionId || !isGameActive) return;
 
-            // Libera o tabuleiro para o jogador repetir
             setBoardLocked(false);
-            setStatus('👆 Sua vez! Repita a sequência.', 'turn');
+            setStatus('👆 Sua vez! Repita a melodia.', 'turn');
         }
 
         /**
-         * Processa o clique/toque do jogador em um dos quadrados
+         * Processa o toque do jogador em um quadrado
          */
         async function handlePadInput(index) {
-            // Ignora cliques se o jogo não começou ou se o computador está exibindo a sequência
             if (!isGameActive || isPlayingSequence) return;
+            if (playerStep >= sequence.length) return;
 
             const currentSession = gameSessionId;
+            const currentStepIndex = playerStep;
+            const expectedIndex = sequence[currentStepIndex];
 
-            // Feedback visual e sonoro imediato ao clicar
-            activatePad(index, 260);
-
-            // Verifica se o quadrado clicado corresponde ao passo esperado
-            if (index === sequence[playerStep]) {
+            if (index === expectedIndex) {
+                triggerHaptic(14);
                 playerStep++;
                 updateProgress(playerStep, sequence.length);
 
-                // Verifica se o jogador completou toda a sequência desta rodada
-                if (playerStep === sequence.length) {
+                const completedRound = playerStep === sequence.length;
+                if (completedRound) {
                     setBoardLocked(true);
-                    updateScore(sequence.length);
-                    setStatus('✨ Muito bem! Próximo nível...', 'success');
+                }
 
-                    await sleep(350);
-                    if (currentSession !== gameSessionId) return;
-                    playSuccessChime();
+                activatePad(index, currentStepIndex, 250, currentSession);
 
-                    await sleep(650);
-                    if (currentSession !== gameSessionId) return;
+                if (completedRound) {
+                    const completedLevel = sequence.length;
+                    updateScore(completedLevel);
+                    triggerHaptic([20, 40, 30]);
+
+                    if (completedLevel === 2) {
+                        setStatus('🎸 Nível 3: Linha de baixo desbloqueada!', 'success');
+                    } else if (completedLevel === 4) {
+                        setStatus('🥁 Nível 5: Batida rítmica desbloqueada!', 'success');
+                    } else if (completedLevel === 6) {
+                        setStatus('✦ Nível 7: Harmonia completa desbloqueada!', 'success');
+                    } else {
+                        setStatus('🎉 Perfeito! Próxima nota...', 'success');
+                    }
+
+                    if (!(await sleep(320, currentSession))) return;
+                    playTransitionCadence(completedLevel);
+
+                    if (!(await sleep(600, currentSession))) return;
                     nextRound(currentSession);
                 }
             } else {
-                // O jogador errou!
-                triggerGameOver();
+                triggerGameOver(index, currentSession);
             }
         }
 
         /**
-         * Encerra a partida quando o jogador erra
+         * Encerra o jogo quando o jogador erra a sequência
          */
-        function triggerGameOver() {
+        function triggerGameOver(wrongIndex, sessionId = gameSessionId) {
             isGameActive = false;
             setBoardLocked(true);
+            clearAllTimersAndLights();
             playErrorSound();
+            triggerHaptic([70, 50, 90]);
 
-            // Efeito visual de tremor no tabuleiro
             gameBoard.classList.remove('shake-board');
-            void gameBoard.offsetWidth; // Força reflow para reiniciar animação
+            void gameBoard.offsetWidth;
             gameBoard.classList.add('shake-board');
 
-            // Destaca brevemente qual era o quadrado correto
-            const correctIndex = sequence[playerStep];
-            if (pads[correctIndex]) {
-                pads[correctIndex].classList.add('lit');
-                setTimeout(() => pads[correctIndex].classList.remove('lit'), 700);
+            const wrongPad = pads[wrongIndex];
+            if (wrongPad) {
+                wrongPad.classList.add('lit');
+                scheduleTimeout(() => wrongPad.classList.remove('lit'), 180);
             }
 
-            setStatus(`💥 Fim de jogo! Você alcançou o nível <strong>${score}</strong>.`, 'gameover');
+            // Mostra qual era a cor correta esperada
+            const correctIndex = sequence[playerStep];
+            const correctPad = pads[correctIndex];
+            if (correctPad) {
+                scheduleTimeout(() => {
+                    if (sessionId !== gameSessionId) return;
+                    correctPad.classList.add('lit');
+                    scheduleTimeout(() => correctPad.classList.remove('lit'), 650);
+                }, 200);
+            }
+
+            setStatus(`💥 Fim de jogo! Você chegou ao nível <strong>${score}</strong>.`, 'gameover');
             startBtn.textContent = 'Jogar Novamente';
-            startBtn.classList.remove('from-slate-700', 'to-slate-600');
+            startBtn.classList.remove('from-slate-800', 'to-slate-700');
             startBtn.classList.add('from-sky-500', 'to-indigo-600');
         }
 
-        // --- Event Listeners ---
+        // --- Eventos de Interação (Otimizados para Multi-touch e Prevenção de Duplo Disparo) ---
+        let lastInputTime = 0;
 
-        // Botão Iniciar / Reiniciar
-        startBtn.addEventListener('click', startGame);
+        pads.forEach((pad) => {
+            const index = Number(pad.dataset.index);
 
-        // Cliques nos 6 quadrados coloridos
-        pads.forEach(pad => {
-            pad.addEventListener('click', () => {
-                const index = parseInt(pad.getAttribute('data-index'), 10);
+            pad.addEventListener('pointerdown', (e) => {
+                if (e.pointerType === 'mouse' && e.button !== 0) return;
+                e.preventDefault();
+
+                const now = performance.now();
+                if (now - lastInputTime < 85) return;
+                lastInputTime = now;
+
                 handlePadInput(index);
+            });
+
+            pad.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    handlePadInput(index);
+                }
             });
         });
 
-        // Suporte a teclado (teclas 1 a 6) para maior acessibilidade no desktop
-        window.addEventListener('keydown', (e) => {
-            if (e.repeat) return;
-            const keyNum = parseInt(e.key, 10);
-            if (keyNum >= 1 && keyNum <= 6) {
-                handlePadInput(keyNum - 1);
-            }
+        startBtn.addEventListener('click', () => {
+            startGame();
         });
 
-        // Alternar áudio (Mudo / Ativo)
-        soundToggleBtn.addEventListener('click', () => {
+        soundToggleBtn.addEventListener('click', async () => {
             isMuted = !isMuted;
-            if (isMuted) {
-                iconSoundOn.classList.add('hidden');
-                iconSoundOff.classList.remove('hidden');
-            } else {
-                iconSoundOff.classList.add('hidden');
-                iconSoundOn.classList.remove('hidden');
-                initAudio();
+            iconSoundOn.classList.toggle('hidden', isMuted);
+            iconSoundOff.classList.toggle('hidden', !isMuted);
+            triggerHaptic(10);
+
+            if (!isMuted) {
+                await initAudio();
+            }
+            if (masterGain && audioCtx) {
+                masterGain.gain.setTargetAtTime(isMuted ? 0 : 0.88, audioCtx.currentTime, 0.02);
             }
         });
 
-        // Inicializa recorde ao carregar a página
+        // Desbloqueio preventivo de áudio no primeiro gesto do usuário
+        const unlockOnFirstGesture = () => {
+            initAudio();
+            document.removeEventListener('pointerdown', unlockOnFirstGesture);
+            document.removeEventListener('keydown', unlockOnFirstGesture);
+        };
+        document.addEventListener('pointerdown', unlockOnFirstGesture, { passive: true });
+        document.addEventListener('keydown', unlockOnFirstGesture, { passive: true });
+
         loadHighScore();
     </script>
 </body>

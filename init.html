@@ -1,1086 +1,670 @@
 <!DOCTYPE html>
-<html lang="pt-PT">
+<html lang="pt-BR">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Memory Match - Jogo da Memória</title>
-<style>
-  :root {
-    --bg: #0f172a;
-    --card-bg: #1e293b;
-    --accent: #38bdf8;
-    --accent2: #a78bfa;
-    --success: #22c55e;
-    --danger: #ef4444;
-    --warning: #f59e0b;
-    --text: #f1f5f9;
-    --text-muted: #94a3b8;
-    --radius: 12px;
-    --shadow: 0 8px 32px rgba(0,0,0,0.4);
-  }
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Genius 6 Cores - Jogo da Memória</title>
+    <!-- Carregando Tailwind CSS para estrutura responsiva e utilitários -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Fonte moderna Outfit e JetBrains Mono para números -->
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@700&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        /* Estilos personalizados para o visual neon/arcade e animações suaves */
+        :root {
+            --bg-dark: #0f172a;
+            --card-bg: #1e293b;
+        }
 
-  * {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-    -webkit-tap-highlight-color: transparent;
-  }
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: var(--bg-dark);
+            background-image: 
+                radial-gradient(circle at 15% 50%, rgba(56, 189, 248, 0.08), transparent 25%),
+                radial-gradient(circle at 85% 30%, rgba(168, 85, 247, 0.08), transparent 25%);
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
 
-  body {
-    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-    background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #0f172a 100%);
-    color: var(--text);
-    min-height: 100dvh;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    overflow-x: hidden;
-    user-select: none;
-  }
+        .font-mono-num {
+            font-family: 'JetBrains Mono', monospace;
+        }
 
-  /* ========== TELAS ========== */
-  .screen {
-    display: none;
-    width: 100%;
-    max-width: 520px;
-    padding: 20px;
-    text-align: center;
-    animation: fadeIn 0.35s ease;
-  }
-  .screen.active { display: block; }
+        /* Estilo base dos quadrados coloridos */
+        .game-pad {
+            transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), 
+                        filter 0.15s ease, 
+                        box-shadow 0.15s ease,
+                        background-color 0.15s ease;
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+            border: 3px solid rgba(255, 255, 255, 0.1);
+        }
 
-  @keyframes fadeIn {
-    from { opacity: 0; transform: translateY(12px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
+        /* Reflexo sutil no topo de cada botão para efeito tátil */
+        .game-pad::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 45%;
+            background: linear-gradient(to bottom, rgba(255, 255, 255, 0.22), transparent);
+            pointer-events: none;
+            border-radius: inherit;
+        }
 
-  h1 {
-    font-size: clamp(1.8rem, 6vw, 2.6rem);
-    background: linear-gradient(90deg, var(--accent), var(--accent2));
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    margin-bottom: 8px;
-  }
+        /* Efeito de pressionar físico */
+        .game-pad:active:not(:disabled) {
+            transform: scale(0.95);
+        }
 
-  h2 { font-size: 1.5rem; margin-bottom: 16px; color: var(--accent); }
-  p { color: var(--text-muted); line-height: 1.5; margin-bottom: 16px; }
+        /* Estado bloqueado (enquanto o computador mostra a sequência ou antes de iniciar) */
+        .board-locked .game-pad {
+            cursor: not-allowed;
+        }
 
-  /* Botões */
-  .btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    background: linear-gradient(135deg, var(--accent), #0ea5e9);
-    color: #0f172a;
-    border: none;
-    border-radius: 50px;
-    padding: 14px 28px;
-    font-size: 1.05rem;
-    font-weight: 700;
-    cursor: pointer;
-    transition: transform 0.15s, box-shadow 0.15s, filter 0.15s;
-    box-shadow: 0 4px 15px rgba(56,189,248,0.35);
-    min-width: 160px;
-    margin: 6px;
-  }
-  .btn:hover { transform: translateY(-2px); filter: brightness(1.1); }
-  .btn:active { transform: translateY(0); }
-  .btn.secondary {
-    background: transparent;
-    border: 2px solid var(--accent);
-    color: var(--accent);
-    box-shadow: none;
-  }
-  .btn.danger {
-    background: linear-gradient(135deg, var(--danger), #dc2626);
-    box-shadow: 0 4px 15px rgba(239,68,68,0.35);
-  }
-  .btn.success {
-    background: linear-gradient(135deg, var(--success), #16a34a);
-    box-shadow: 0 4px 15px rgba(34,197,94,0.35);
-  }
-  .btn:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-    transform: none;
-  }
+        /* Cores individuais em estado de repouso (levemente escurecidas para contraste ao acender) */
+        .pad-0 { background-color: #b91c1c; box-shadow: 0 8px 0 #7f1d1d, 0 12px 20px rgba(0,0,0,0.4); } /* Vermelho */
+        .pad-1 { background-color: #1d4ed8; box-shadow: 0 8px 0 #1e3a8a, 0 12px 20px rgba(0,0,0,0.4); } /* Azul */
+        .pad-2 { background-color: #15803d; box-shadow: 0 8px 0 #14532d, 0 12px 20px rgba(0,0,0,0.4); } /* Verde */
+        .pad-3 { background-color: #ca8a04; box-shadow: 0 8px 0 #854d0e, 0 12px 20px rgba(0,0,0,0.4); } /* Amarelo */
+        .pad-4 { background-color: #7e22ce; box-shadow: 0 8px 0 #581c87, 0 12px 20px rgba(0,0,0,0.4); } /* Roxo */
+        .pad-5 { background-color: #c2410c; box-shadow: 0 8px 0 #7c2d12, 0 12px 20px rgba(0,0,0,0.4); } /* Laranja */
 
-  /* Seleção de dificuldade */
-  .diff-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 12px;
-    margin: 20px 0;
-  }
-  .diff-card {
-    background: var(--card-bg);
-    border: 2px solid transparent;
-    border-radius: var(--radius);
-    padding: 18px 12px;
-    cursor: pointer;
-    transition: all 0.2s;
-  }
-  .diff-card:hover, .diff-card.selected {
-    border-color: var(--accent);
-    background: #1e3a5f;
-    transform: scale(1.03);
-  }
-  .diff-card h3 { margin-bottom: 6px; font-size: 1.15rem; }
-  .diff-card p { font-size: 0.85rem; margin: 0; }
+        /* Estados ACESOS (Brilho intenso + Glow Neon + Elevação) */
+        .pad-0.lit {
+            background-color: #ff4d4d;
+            box-shadow: 0 4px 0 #991b1b, 0 0 35px #ef4444, 0 0 60px rgba(239, 68, 68, 0.7);
+            border-color: #fecaca;
+            transform: scale(1.03);
+            z-index: 10;
+        }
+        .pad-1.lit {
+            background-color: #3b82f6;
+            box-shadow: 0 4px 0 #1e40af, 0 0 35px #3b82f6, 0 0 60px rgba(59, 130, 246, 0.7);
+            border-color: #bfdbfe;
+            transform: scale(1.03);
+            z-index: 10;
+        }
+        .pad-2.lit {
+            background-color: #22c55e;
+            box-shadow: 0 4px 0 #166534, 0 0 35px #22c55e, 0 0 60px rgba(34, 197, 94, 0.7);
+            border-color: #bbf7d0;
+            transform: scale(1.03);
+            z-index: 10;
+        }
+        .pad-3.lit {
+            background-color: #facc15;
+            box-shadow: 0 4px 0 #a16207, 0 0 35px #eab308, 0 0 60px rgba(234, 179, 8, 0.7);
+            border-color: #fef08a;
+            transform: scale(1.03);
+            z-index: 10;
+        }
+        .pad-4.lit {
+            background-color: #c084fc;
+            box-shadow: 0 4px 0 #6b21a8, 0 0 35px #a855f7, 0 0 60px rgba(168, 85, 247, 0.7);
+            border-color: #e9d5ff;
+            transform: scale(1.03);
+            z-index: 10;
+        }
+        .pad-5.lit {
+            background-color: #fb923c;
+            box-shadow: 0 4px 0 #9a3412, 0 0 35px #f97316, 0 0 60px rgba(249, 115, 22, 0.7);
+            border-color: #fed7aa;
+            transform: scale(1.03);
+            z-index: 10;
+        }
 
-  /* HUD */
-  .hud {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: 8px;
-    background: rgba(30,41,59,0.85);
-    backdrop-filter: blur(8px);
-    border-radius: var(--radius);
-    padding: 10px 14px;
-    margin-bottom: 14px;
-    font-size: 0.9rem;
-    font-weight: 600;
-  }
-  .hud-item {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    min-width: 60px;
-  }
-  .hud-item span:first-child {
-    font-size: 0.7rem;
-    color: var(--text-muted);
-    text-transform: uppercase;
-  }
-  .hud-item span:last-child { color: var(--accent); font-size: 1.1rem; }
+        /* Animação de tremor quando o jogador erra */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-10px); }
+            40% { transform: translateX(10px); }
+            60% { transform: translateX(-8px); }
+            80% { transform: translateX(8px); }
+        }
+        .shake-board {
+            animation: shake 0.45s ease-in-out;
+        }
 
-  /* Tabuleiro */
-  .board-container {
-    position: relative;
-    width: 100%;
-    max-width: 480px;
-    margin: 0 auto;
-  }
-  .board {
-    display: grid;
-    gap: 8px;
-    perspective: 1000px;
-  }
-  .card {
-    aspect-ratio: 1;
-    position: relative;
-    cursor: pointer;
-    transform-style: preserve-3d;
-    transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-  }
-  .card.flipped, .card.matched { transform: rotateY(180deg); }
-  .card.matched { cursor: default; }
-  .card-face {
-    position: absolute;
-    inset: 0;
-    border-radius: 10px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    backface-visibility: hidden;
-    font-size: clamp(1.4rem, 5vw, 2rem);
-    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
-  }
-  .card-back {
-    background: linear-gradient(135deg, #334155, #1e293b);
-    border: 2px solid #475569;
-  }
-  .card-back::after {
-    content: '?';
-    font-size: 1.6em;
-    color: var(--accent);
-    font-weight: 800;
-    opacity: 0.7;
-  }
-  .card-front {
-    background: linear-gradient(145deg, #1e293b, #0f172a);
-    border: 2px solid var(--accent);
-    transform: rotateY(180deg);
-  }
-  .card.matched .card-front {
-    border-color: var(--success);
-    box-shadow: 0 0 20px rgba(34,197,94,0.4);
-  }
-  .card.wrong {
-    animation: shake 0.4s ease;
-  }
-  @keyframes shake {
-    0%,100% { transform: rotateY(180deg) translateX(0); }
-    25% { transform: rotateY(180deg) translateX(-6px); }
-    75% { transform: rotateY(180deg) translateX(6px); }
-  }
-
-  /* Power-ups */
-  .powerups {
-    display: flex;
-    justify-content: center;
-    gap: 10px;
-    margin: 12px 0;
-    flex-wrap: wrap;
-  }
-  .power-btn {
-    background: var(--card-bg);
-    border: 2px solid var(--accent2);
-    color: var(--text);
-    border-radius: 50px;
-    padding: 8px 14px;
-    font-size: 0.85rem;
-    font-weight: 600;
-    cursor: pointer;
-    transition: all 0.2s;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-  }
-  .power-btn:hover:not(:disabled) {
-    background: #2e1065;
-    transform: scale(1.05);
-  }
-  .power-btn:disabled {
-    opacity: 0.4;
-    cursor: not-allowed;
-  }
-  .power-btn .count {
-    background: var(--accent2);
-    color: #0f172a;
-    border-radius: 50%;
-    width: 20px;
-    height: 20px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 0.75rem;
-  }
-
-  /* Controles de jogo */
-  .game-controls {
-    display: flex;
-    justify-content: center;
-    gap: 10px;
-    margin-top: 14px;
-    flex-wrap: wrap;
-  }
-
-  /* Mensagens flutuantes */
-  .toast {
-    position: fixed;
-    top: 20px;
-    left: 50%;
-    transform: translateX(-50%) translateY(-100px);
-    background: var(--card-bg);
-    color: var(--text);
-    padding: 12px 24px;
-    border-radius: 50px;
-    font-weight: 600;
-    box-shadow: var(--shadow);
-    z-index: 1000;
-    transition: transform 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-    border: 2px solid var(--accent);
-  }
-  .toast.show { transform: translateX(-50%) translateY(0); }
-  .toast.success { border-color: var(--success); }
-  .toast.danger { border-color: var(--danger); }
-  .toast.warning { border-color: var(--warning); }
-
-  /* Overlay de pausa / fim */
-  .overlay-content {
-    background: var(--card-bg);
-    border-radius: 20px;
-    padding: 32px 24px;
-    box-shadow: var(--shadow);
-    max-width: 360px;
-    margin: 0 auto;
-  }
-  .overlay-content h2 { margin-bottom: 8px; }
-  .score-big {
-    font-size: 2.8rem;
-    font-weight: 800;
-    color: var(--accent);
-    margin: 12px 0;
-  }
-  .achievement {
-    background: rgba(167,139,250,0.15);
-    border: 1px solid var(--accent2);
-    border-radius: 8px;
-    padding: 8px 12px;
-    margin: 8px 0;
-    font-size: 0.9rem;
-  }
-
-  /* Instruções */
-  .instructions {
-    text-align: left;
-    background: rgba(30,41,59,0.6);
-    border-radius: var(--radius);
-    padding: 16px;
-    margin: 16px 0;
-    font-size: 0.9rem;
-  }
-  .instructions li { margin: 6px 0; }
-
-  /* Configurações */
-  .setting-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 12px 0;
-    border-bottom: 1px solid #334155;
-  }
-  .toggle {
-    width: 50px;
-    height: 28px;
-    background: #475569;
-    border-radius: 14px;
-    position: relative;
-    cursor: pointer;
-    transition: background 0.2s;
-  }
-  .toggle.on { background: var(--success); }
-  .toggle::after {
-    content: '';
-    position: absolute;
-    width: 22px;
-    height: 22px;
-    background: white;
-    border-radius: 50%;
-    top: 3px;
-    left: 3px;
-    transition: transform 0.2s;
-  }
-  .toggle.on::after { transform: translateX(22px); }
-
-  /* Responsivo */
-  @media (max-width: 400px) {
-    .diff-grid { grid-template-columns: 1fr; }
-    .hud { font-size: 0.8rem; }
-    .btn { padding: 12px 20px; min-width: 140px; }
-  }
-</style>
+        /* Animação de pulso suave para status */
+        @keyframes pulseSlow {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+        .status-pulse {
+            animation: pulseSlow 1.5s infinite;
+        }
+    </style>
 </head>
-<body>
-
-<!-- ========== TELA INICIAL ========== -->
-<div id="screen-start" class="screen active">
-  <h1>🧠 Memory Match</h1>
-  <p>Encontra todos os pares de cartas iguais antes que o tempo acabe!</p>
-  <div class="instructions">
-    <ul>
-      <li>Clica em duas cartas para virá-las.</li>
-      <li>Se forem iguais, ficam abertas e ganhas pontos.</li>
-      <li>Usa power-ups para ajudar quando precisares.</li>
-      <li>Completa o tabuleiro antes do tempo zerar.</li>
-    </ul>
-  </div>
-  <button class="btn" id="btn-play">Jogar</button>
-  <button class="btn secondary" id="btn-settings-start">Configurações</button>
-</div>
-
-<!-- ========== SELEÇÃO DE DIFICULDADE ========== -->
-<div id="screen-difficulty" class="screen">
-  <h2>Escolhe a Dificuldade</h2>
-  <div class="diff-grid">
-    <div class="diff-card" data-diff="easy">
-      <h3>🟢 Fácil</h3>
-      <p>6 pares • 90s<br>3 power-ups</p>
-    </div>
-    <div class="diff-card" data-diff="normal">
-      <h3>🟡 Normal</h3>
-      <p>8 pares • 75s<br>2 power-ups</p>
-    </div>
-    <div class="diff-card" data-diff="hard">
-      <h3>🟠 Difícil</h3>
-      <p>10 pares • 60s<br>1 power-up</p>
-    </div>
-    <div class="diff-card" data-diff="extreme">
-      <h3>🔴 Extremo</h3>
-      <p>12 pares • 50s<br>0 power-ups iniciais</p>
-    </div>
-  </div>
-  <button class="btn" id="btn-start-game" disabled>Começar</button>
-  <button class="btn secondary" id="btn-back-start">Voltar</button>
-</div>
-
-<!-- ========== TELA DE JOGO ========== -->
-<div id="screen-game" class="screen">
-  <div class="hud">
-    <div class="hud-item"><span>Pontos</span><span id="hud-score">0</span></div>
-    <div class="hud-item"><span>Tempo</span><span id="hud-time">90</span></div>
-    <div class="hud-item"><span>Pares</span><span id="hud-pairs">0/6</span></div>
-    <div class="hud-item"><span>Nível</span><span id="hud-level">1</span></div>
-    <div class="hud-item"><span>Recorde</span><span id="hud-best">0</span></div>
-  </div>
-
-  <div class="board-container">
-    <div class="board" id="board"></div>
-  </div>
-
-  <div class="powerups" id="powerups">
-    <button class="power-btn" id="pwr-peek" disabled title="Revela todas as cartas por 1.5s">
-      👁 Peek <span class="count" id="cnt-peek">0</span>
-    </button>
-    <button class="power-btn" id="pwr-time" disabled title="+12 segundos">
-      ⏱ Tempo <span class="count" id="cnt-time">0</span>
-    </button>
-    <button class="power-btn" id="pwr-auto" disabled title="Combina um par automaticamente">
-      ✨ Auto <span class="count" id="cnt-auto">0</span>
-    </button>
-  </div>
-
-  <div class="game-controls">
-    <button class="btn secondary" id="btn-pause">Pausar</button>
-  </div>
-</div>
-
-<!-- ========== TELA DE PAUSA ========== -->
-<div id="screen-pause" class="screen">
-  <div class="overlay-content">
-    <h2>⏸ Pausado</h2>
-    <p>O tempo está parado.</p>
-    <button class="btn" id="btn-resume">Continuar</button>
-    <button class="btn secondary" id="btn-restart-pause">Reiniciar</button>
-    <button class="btn secondary" id="btn-menu-pause">Menu</button>
-  </div>
-</div>
-
-<!-- ========== TELA DE VITÓRIA ========== -->
-<div id="screen-victory" class="screen">
-  <div class="overlay-content">
-    <h2>🎉 Vitória!</h2>
-    <div class="score-big" id="victory-score">0</div>
-    <p id="victory-msg">Completaste o tabuleiro!</p>
-    <div id="victory-achievements"></div>
-    <p>Recorde: <strong id="victory-best">0</strong></p>
-    <button class="btn success" id="btn-next-level">Próximo Nível</button>
-    <button class="btn secondary" id="btn-menu-victory">Menu</button>
-  </div>
-</div>
-
-<!-- ========== TELA DE DERROTA ========== -->
-<div id="screen-defeat" class="screen">
-  <div class="overlay-content">
-    <h2>💥 Tempo Esgotado</h2>
-    <div class="score-big" id="defeat-score">0</div>
-    <p>Não desistas! Tenta de novo.</p>
-    <button class="btn danger" id="btn-retry">Tentar Novamente</button>
-    <button class="btn secondary" id="btn-menu-defeat">Menu</button>
-  </div>
-</div>
-
-<!-- ========== CONFIGURAÇÕES ========== -->
-<div id="screen-settings" class="screen">
-  <h2>⚙️ Configurações</h2>
-  <div class="setting-row">
-    <span>Som</span>
-    <div class="toggle on" id="toggle-sound"></div>
-  </div>
-  <div class="setting-row">
-    <span>Reiniciar Recorde</span>
-    <button class="btn secondary" style="min-width:auto;padding:8px 16px;font-size:0.9rem" id="btn-reset-record">Zerar</button>
-  </div>
-  <br>
-  <button class="btn" id="btn-back-settings">Voltar</button>
-</div>
-
-<!-- Toast -->
-<div class="toast" id="toast"></div>
-
-<script>
-/* ============================================================
-   CONFIGURAÇÃO GLOBAL – Lista expandida com centenas de tipos
-   ============================================================ */
-const CONFIG = {
-  emojis: [
-    // Animais
-    '🐶','🐱','🐭','🐹','🐰','🦊','🐻','🐼','🐨','🐯','🦁','🐮','🐷','🐸','🐵','🐔','🐧','🐦','🦄','🐝','🦋','🐞','🐢','🐍',
-    '🐙','🐠','🐟','🐬','whale','🐳','🦈','🐊','🐅','🐆','🦓','gorilla','🦧','🐘','🦛','rhinoceros','🐪','🐫','🦒','kangaroo','🦘',
-    '🦬','🐃','🐂','🐄','🐎','🐖','🐏','🐑','🦙','🐐','🦌','🐕','🐩','🐈','🐈‍⬛','🐓','🦃','🦚','🦜','🦢','🦩','🕊️','🐇','🦝',
-    'skunk','🦨','🦡','🦫','🦦','🦥','🐁','🐀','🐿️','hedgehog','🦔','🦇','🐉','🦕','🦖',
-    // Comida & Bebida
-    '🍏','🍎','🍐','🍊','🍋','🍌','🍉','🍇','🍓','🫐','🍈','🍒','🍑','🥭','🍍','🥥','🥝','🍅','🍆','🥑','🥦','🥬','🥒','🌶️',
-    '🫑','🌽','🥕','🫒','蒜','🧄','🧅','🥔','🍠','🫘','🥐','🥯','🍞','🥖','🥨','🧀','🥚','🍳','🧈','🥞','🧇','🥓','🥩','🍗',
-    '🍖','🦴','🌭','🍔','🍟','🍕','🫓','🥪','🥙','🧆','🌮','🌯','tamale','🥗','🥘','🫕','🥫','🍝','🍜','🍲','🍛','🍣','🍱',
-    'dumpling','oyster','🍤','🍙','🍚','🍘','🍥','🥠','🥮','🍢','🍡','🍧','🍨','🍦','🥧','🧁','🍰','🎂','🍮','🍭','🍬','🍫',
-    // Atividades & Objetos
-    '⚽','🏀','🏈','⚾','🥎','🎾','🏐','🏉','🥏','🎱','🪀','🏓','🏸','🏒','🏑','🥍','🏏','🪃','🥅','⛳','🪁','🏹','🎣','🤿',
-    'boxing','🥋','🎽','🛹','🛼','🛷','⛸️','🥌',' skis','⛷️','🏂','🪂','🏋️','🤼','🤸','⛹️','🤺','🤾','🏌️','🏇','🧘','🏄','🏊',
-    '🚗','🚕','🚙','🚌','ad','🏎️','🚓','🚑','🚒','🚐','🛻','🚚','🚛','🚜','🏍️','🛵','🚲','🦽','🦼','🛺','🚡','🚠','🚟','🚃',
-    // Símbolos & Emoções
-    '😀','😃','😄','😁','😆','😅','🤣','😂','🙂','🙃','😉','😊','😇','🥰','😍','🤩','😘','😗','☺️','😚','😙','🥲','😋','😛',
-    '😜','🤪','😝','🤑','🤗','🤭','🤫','🤔','🤐','🤨','😐','😑','😶','😏','😒','🙄','😬','😌','😔','😪','🤤','😴','😷','🤒',
-    '❤️','🧡','💛','💚','💙','💜','🖤','🤍','🤎','💔','❤️‍🔥','❤️‍🩹','💕','💞','💓','💗','💖','💘','💝','✨','🌟','⭐','💫','💥'
-  ],
-
-  // Configuração por dificuldade
-  difficulties: {
-    easy: {
-      pairs: 6,
-      time: 90,
-      columns: 4,
-      powerups: { peek: 2, time: 1, auto: 1 },
-      matchPoints: 100,
-      timeBonus: 5,
-      flipDelay: 700,
-      levelTimePenalty: 8
-    },
-    normal: {
-      pairs: 8,
-      time: 75,
-      columns: 4,
-      powerups: { peek: 1, time: 1, auto: 1 },
-      matchPoints: 120,
-      timeBonus: 6,
-      flipDelay: 650,
-      levelTimePenalty: 7
-    },
-    hard: {
-      pairs: 10,
-      time: 60,
-      columns: 5,
-      powerups: { peek: 1, time: 0, auto: 0 },
-      matchPoints: 150,
-      timeBonus: 8,
-      flipDelay: 600,
-      levelTimePenalty: 6
-    },
-    extreme: {
-      pairs: 12,
-      time: 50,
-      columns: 4,
-      powerups: { peek: 0, time: 0, auto: 0 },
-      matchPoints: 200,
-      timeBonus: 10,
-      flipDelay: 550,
-      levelTimePenalty: 5
-    }
-  },
-
-  maxLevel: 5
-};
-
-/* ============================================================
-   ESTADO DO JOGO
-   ============================================================ */
-const state = {
-  screen: 'start',
-  difficulty: null,
-  level: 1,
-  score: 0,
-  bestScore: 0,
-  timeLeft: 0,
-  pairsFound: 0,
-  totalPairs: 0,
-  cards: [],
-  flipped: [],
-  lockBoard: false,
-  powerups: { peek: 0, time: 0, auto: 0 },
-  soundEnabled: true,
-  timerId: null,
-  isPaused: false,
-  mistakes: 0,
-  firstMove: true,
-  achievements: []
-};
-
-/* ============================================================
-   ÁUDIO (Web Audio API)
-   ============================================================ */
-const AudioCtx = window.AudioContext || window.webkitAudioContext;
-let audioCtx = null;
-
-function initAudio() {
-  if (!audioCtx) audioCtx = new AudioCtx();
-}
-
-function playTone(freq, duration, type = 'sine', volume = 0.15) {
-  if (!state.soundEnabled || !audioCtx) return;
-  const osc = audioCtx.createOscillator();
-  const gain = audioCtx.createGain();
-  osc.type = type;
-  osc.frequency.value = freq;
-  gain.gain.setValueAtTime(volume, audioCtx.currentTime);
-  gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
-  osc.connect(gain);
-  gain.connect(audioCtx.destination);
-  osc.start();
-  osc.stop(audioCtx.currentTime + duration);
-}
-
-function soundFlip()   { playTone(420, 0.08, 'triangle', 0.1); }
-function soundMatch()  { playTone(600, 0.12, 'sine'); setTimeout(() => playTone(800, 0.15, 'sine'), 80); }
-function soundWrong()  { playTone(220, 0.2, 'sawtooth', 0.08); }
-function soundWin()    { [523,659,784,1046].forEach((f,i) => setTimeout(() => playTone(f, 0.2), i*120)); }
-function soundLose()   { playTone(180, 0.4, 'sawtooth', 0.12); }
-function soundPower()  { playTone(880, 0.1); setTimeout(() => playTone(1100, 0.15), 80); }
-function soundClick()  { playTone(350, 0.05, 'square', 0.06); }
-
-/* ============================================================
-   UTILITÁRIOS
-   ============================================================ */
-function $(id) { return document.getElementById(id); }
-
-function showScreen(name) {
-  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-  $(`screen-${name}`).classList.add('active');
-  state.screen = name;
-}
-
-function showToast(msg, type = '') {
-  const t = $('toast');
-  t.textContent = msg;
-  t.className = 'toast show ' + type;
-  setTimeout(() => t.classList.remove('show'), 2200);
-}
-
-function shuffle(arr) {
-  for (let i = arr.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [arr[i], arr[j]] = [arr[j], arr[i]];
-  }
-  return arr;
-}
-
-function loadBest() {
-  const saved = localStorage.getItem('memoryMatchBest');
-  state.bestScore = saved ? parseInt(saved, 10) : 0;
-  $('hud-best').textContent = state.bestScore;
-}
-
-function saveBest() {
-  if (state.score > state.bestScore) {
-    state.bestScore = state.score;
-    localStorage.setItem('memoryMatchBest', state.bestScore);
-    $('hud-best').textContent = state.bestScore;
-    return true;
-  }
-  return false;
-}
-
-/* ============================================================
-   CRIAÇÃO DO TABULEIRO
-   ============================================================ */
-function createBoard() {
-  const cfg = CONFIG.difficulties[state.difficulty];
-  const pairs = cfg.pairs + Math.floor((state.level - 1) * 0.8);
-  const maxPairs = Math.min(pairs, CONFIG.emojis.length);
-  state.totalPairs = maxPairs;
-  state.pairsFound = 0;
-  state.flipped = [];
-  state.lockBoard = false;
-  state.mistakes = 0;
-  state.firstMove = true;
-
-  state.timeLeft = Math.max(25, cfg.time - (state.level - 1) * cfg.levelTimePenalty);
-
-  if (state.level === 1) {
-    state.powerups = { ...cfg.powerups };
-  } else if (state.level % 2 === 0) {
-    state.powerups.peek = (state.powerups.peek || 0) + 1;
-  }
-
-  const selected = shuffle([...CONFIG.emojis]).slice(0, maxPairs);
-  const deck = shuffle([...selected, ...selected]);
-
-  const board = $('board');
-  board.innerHTML = '';
-  board.style.gridTemplateColumns = `repeat(${cfg.columns}, 1fr)`;
-
-  state.cards = deck.map((emoji, index) => {
-    const card = document.createElement('div');
-    card.className = 'card';
-    card.dataset.index = index;
-    card.dataset.emoji = emoji;
-    card.innerHTML = `
-      <div class="card-face card-back"></div>
-      <div class="card-face card-front">${emoji}</div>
-    `;
-    card.addEventListener('click', () => flipCard(card));
-    board.appendChild(card);
-    return card;
-  });
-
-  updateHUD();
-  updatePowerButtons();
-}
-
-/* ============================================================
-   LÓGICA DE JOGO
-   ============================================================ */
-function flipCard(card) {
-  if (state.lockBoard || state.isPaused) return;
-  if (card.classList.contains('flipped') || card.classList.contains('matched')) return;
-  if (state.flipped.length === 2) return;
-
-  initAudio();
-  soundFlip();
-  card.classList.add('flipped');
-  state.flipped.push(card);
-
-  if (state.firstMove) {
-    state.firstMove = false;
-    startTimer();
-  }
-
-  if (state.flipped.length === 2) {
-    checkMatch();
-  }
-}
-
-function checkMatch() {
-  const [c1, c2] = state.flipped;
-  const match = c1.dataset.emoji === c2.dataset.emoji;
-
-  if (match) {
-    state.lockBoard = true;
-    setTimeout(() => {
-      c1.classList.add('matched');
-      c2.classList.add('matched');
-      soundMatch();
-      state.pairsFound++;
-      const cfg = CONFIG.difficulties[state.difficulty];
-      state.score += cfg.matchPoints * state.level;
-      state.flipped = [];
-      state.lockBoard = false;
-      updateHUD();
-
-      if (Math.random() < 0.15) {
-        grantRandomPowerup();
-      }
-
-      if (state.pairsFound === state.totalPairs) {
-        endGame(true);
-      }
-    }, 350);
-  } else {
-    state.lockBoard = true;
-    state.mistakes++;
-    setTimeout(() => {
-      c1.classList.add('wrong');
-      c2.classList.add('wrong');
-      soundWrong();
-      setTimeout(() => {
-        c1.classList.remove('flipped', 'wrong');
-        c2.classList.remove('flipped', 'wrong');
-        state.flipped = [];
-        state.lockBoard = false;
-      }, 400);
-    }, CONFIG.difficulties[state.difficulty].flipDelay);
-  }
-}
-
-function startTimer() {
-  clearInterval(state.timerId);
-  state.timerId = setInterval(() => {
-    if (state.isPaused) return;
-    state.timeLeft--;
-    updateHUD();
-    if (state.timeLeft <= 0) {
-      endGame(false);
-    }
-  }, 1000);
-}
-
-function stopTimer() {
-  clearInterval(state.timerId);
-  state.timerId = null;
-}
-
-function updateHUD() {
-  $('hud-score').textContent = state.score;
-  $('hud-time').textContent = state.timeLeft;
-  $('hud-pairs').textContent = `${state.pairsFound}/${state.totalPairs}`;
-  $('hud-level').textContent = state.level;
-  $('hud-best').textContent = state.bestScore;
-
-  const timeEl = $('hud-time');
-  timeEl.style.color = state.timeLeft <= 10 ? 'var(--danger)' : 'var(--accent)';
-}
-
-function updatePowerButtons() {
-  $('cnt-peek').textContent = state.powerups.peek;
-  $('cnt-time').textContent = state.powerups.time;
-  $('cnt-auto').textContent = state.powerups.auto;
-  $('pwr-peek').disabled = state.powerups.peek <= 0 || state.isPaused;
-  $('pwr-time').disabled = state.powerups.time <= 0 || state.isPaused;
-  $('pwr-auto').disabled = state.powerups.auto <= 0 || state.isPaused;
-}
-
-/* ============================================================
-   POWER-UPS
-   ============================================================ */
-function grantRandomPowerup() {
-  const types = ['peek', 'time', 'auto'];
-  const type = types[Math.floor(Math.random() * types.length)];
-  state.powerups[type]++;
-  updatePowerButtons();
-  showToast(`Power-up: ${type === 'peek' ? '👁 Peek' : type === 'time' ? '⏱ Tempo Extra' : '✨ Auto-Match'}!`, 'success');
-  soundPower();
-}
-
-function usePeek() {
-  if (state.powerups.peek <= 0 || state.lockBoard || state.isPaused) return;
-  state.powerups.peek--;
-  updatePowerButtons();
-  soundPower();
-  showToast('Todas as cartas reveladas por 1.5s!', 'warning');
-
-  const hidden = state.cards.filter(c => !c.classList.contains('matched') && !c.classList.contains('flipped'));
-  hidden.forEach(c => c.classList.add('flipped'));
-  state.lockBoard = true;
-
-  setTimeout(() => {
-    hidden.forEach(c => {
-      if (!c.classList.contains('matched')) c.classList.remove('flipped');
-    });
-    state.lockBoard = false;
-  }, 1500);
-}
-
-function useTime() {
-  if (state.powerups.time <= 0 || state.isPaused) return;
-  state.powerups.time--;
-  state.timeLeft += 12;
-  updatePowerButtons();
-  updateHUD();
-  soundPower();
-  showToast('+12 segundos!', 'success');
-}
-
-function useAuto() {
-  if (state.powerups.auto <= 0 || state.lockBoard || state.isPaused) return;
-
-  const unmatched = state.cards.filter(c => !c.classList.contains('matched'));
-  const emojiCount = {};
-  unmatched.forEach(c => {
-    emojiCount[c.dataset.emoji] = emojiCount[c.dataset.emoji] || [];
-    emojiCount[c.dataset.emoji].push(c);
-  });
-
-  let pair = null;
-  for (const emoji in emojiCount) {
-    if (emojiCount[emoji].length >= 2) {
-      pair = emojiCount[emoji].slice(0, 2);
-      break;
-    }
-  }
-  if (!pair) return;
-
-  state.powerups.auto--;
-  updatePowerButtons();
-  soundPower();
-  showToast('Par combinado automaticamente!', 'success');
-
-  state.flipped.forEach(c => c.classList.remove('flipped'));
-  state.flipped = [];
-
-  pair.forEach(c => {
-    c.classList.add('flipped', 'matched');
-  });
-  state.pairsFound++;
-  const cfg = CONFIG.difficulties[state.difficulty];
-  state.score += cfg.matchPoints * state.level;
-  updateHUD();
-
-  if (state.pairsFound === state.totalPairs) {
-    endGame(true);
-  }
-}
-
-/* ============================================================
-   FIM DE JOGO / VITÓRIA / DERROTA
-   ============================================================ */
-function endGame(won) {
-  stopTimer();
-  state.lockBoard = true;
-
-  if (won) {
-    const cfg = CONFIG.difficulties[state.difficulty];
-    const timeBonus = state.timeLeft * cfg.timeBonus * state.level;
-    state.score += timeBonus;
-    const isNewRecord = saveBest();
-
-    state.achievements = [];
-    if (state.level === 1 && state.difficulty === 'easy') {
-      state.achievements.push('🏆 Primeira Vitória');
-    }
-    if (state.mistakes === 0) {
-      state.achievements.push('🎯 Sem Erros');
-    }
-    if (state.difficulty === 'extreme') {
-      state.achievements.push('🔥 Venceu no Extremo');
-    }
-    if (isNewRecord) {
-      state.achievements.push('⭐ Novo Recorde');
-    }
-    if (state.level >= 3) {
-      state.achievements.push('📈 Nível 3+');
-    }
-
-    $('victory-score').textContent = state.score;
-    $('victory-best').textContent = state.bestScore;
-    $('victory-msg').textContent = `Nível ${state.level} completo! Bônus de tempo: +${timeBonus}`;
-    const achEl = $('victory-achievements');
-    achEl.innerHTML = state.achievements.map(a => `<div class="achievement">${a}</div>`).join('');
-
-    $('btn-next-level').style.display = state.level < CONFIG.maxLevel ? 'inline-flex' : 'none';
-
-    soundWin();
-    showScreen('victory');
-  } else {
-    saveBest();
-    $('defeat-score').textContent = state.score;
-    soundLose();
-    showScreen('defeat');
-  }
-}
-
-/* ============================================================
-   CONTROLE DE TELAS E EVENTOS
-   ============================================================ */
-function startNewGame() {
-  state.score = 0;
-  state.level = 1;
-  state.achievements = [];
-  createBoard();
-  showScreen('game');
-}
-
-function nextLevel() {
-  state.level++;
-  createBoard();
-  showScreen('game');
-  showToast(`Nível ${state.level}! Mais difícil...`, 'warning');
-}
-
-function pauseGame() {
-  if (state.screen !== 'game') return;
-  state.isPaused = true;
-  showScreen('pause');
-}
-
-function resumeGame() {
-  state.isPaused = false;
-  showScreen('game');
-  updatePowerButtons();
-}
-
-$('btn-play').addEventListener('click', () => {
-  soundClick();
-  showScreen('difficulty');
-});
-
-$('btn-back-start').addEventListener('click', () => {
-  soundClick();
-  showScreen('start');
-});
-
-$('btn-settings-start').addEventListener('click', () => {
-  soundClick();
-  showScreen('settings');
-});
-
-$('btn-back-settings').addEventListener('click', () => {
-  soundClick();
-  showScreen('start');
-});
-
-document.querySelectorAll('.diff-card').forEach(card => {
-  card.addEventListener('click', () => {
-    soundClick();
-    document.querySelectorAll('.diff-card').forEach(c => c.classList.remove('selected'));
-    card.classList.add('selected');
-    state.difficulty = card.dataset.diff;
-    $('btn-start-game').disabled = false;
-  });
-});
-
-$('btn-start-game').addEventListener('click', () => {
-  if (!state.difficulty) return;
-  soundClick();
-  initAudio();
-  startNewGame();
-});
-
-$('btn-pause').addEventListener('click', () => {
-  soundClick();
-  pauseGame();
-});
-
-$('btn-resume').addEventListener('click', () => {
-  soundClick();
-  resumeGame();
-});
-
-$('btn-restart-pause').addEventListener('click', () => {
-  soundClick();
-  state.isPaused = false;
-  startNewGame();
-});
-
-$('btn-menu-pause').addEventListener('click', () => {
-  soundClick();
-  stopTimer();
-  state.isPaused = false;
-  showScreen('start');
-});
-
-$('btn-next-level').addEventListener('click', () => {
-  soundClick();
-  nextLevel();
-});
-
-$('btn-menu-victory').addEventListener('click', () => {
-  soundClick();
-  showScreen('start');
-});
-
-$('btn-retry').addEventListener('click', () => {
-  soundClick();
-  startNewGame();
-});
-
-$('btn-menu-defeat').addEventListener('click', () => {
-  soundClick();
-  showScreen('start');
-});
-
-$('pwr-peek').addEventListener('click', usePeek);
-$('pwr-time').addEventListener('click', useTime);
-$('pwr-auto').addEventListener('click', useAuto);
-
-$('toggle-sound').addEventListener('click', function() {
-  state.soundEnabled = !state.soundEnabled;
-  this.classList.toggle('on', state.soundEnabled);
-  soundClick();
-});
-
-$('btn-reset-record').addEventListener('click', () => {
-  if (confirm('Tens a certeza de que desejas zerar o recorde?')) {
-    localStorage.removeItem('memoryMatchBest');
-    state.bestScore = 0;
-    $('hud-best').textContent = 0;
-    showToast('Recorde zerado!', 'warning');
-  }
-});
-
-document.addEventListener('keydown', e => {
-  if (e.key === 'Escape' || e.key === 'p' || e.key === 'P') {
-    if (state.screen === 'game') pauseGame();
-    else if (state.screen === 'pause') resumeGame();
-  }
-  if (e.key === '1' && state.screen === 'game') usePeek();
-  if (e.key === '2' && state.screen === 'game') useTime();
-  if (e.key === '3' && state.screen === 'game') useAuto();
-});
-
-loadBest();
-</script>
+<body class="min-h-screen text-slate-100 flex flex-col items-center justify-center p-4">
+
+    <!-- Container Principal -->
+    <main class="w-full max-w-lg bg-slate-800/80 backdrop-blur-md border border-slate-700/80 rounded-3xl p-5 sm:p-8 shadow-2xl flex flex-col items-center gap-6">
+        
+        <!-- Cabeçalho e Placar -->
+        <header class="w-full flex flex-col items-center gap-4">
+            <div class="flex items-center justify-between w-full">
+                <div>
+                    <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight bg-gradient-to-r from-sky-400 via-purple-400 to-amber-400 bg-clip-text text-transparent">
+                        GENIUS 6
+                    </h1>
+                    <p class="text-xs sm:text-sm text-slate-400 font-medium">Memória & Reflexos</p>
+                </div>
+
+                <!-- Botão de Som (Mudo/Ativo) -->
+                <button id="soundToggleBtn" title="Alternar Som" class="p-2.5 rounded-2xl bg-slate-700/70 hover:bg-slate-700 text-slate-200 border border-slate-600/50 transition active:scale-95">
+                    <!-- Ícone Som Ativo -->
+                    <svg id="iconSoundOn" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+                    </svg>
+                    <!-- Ícone Mudo (Oculto inicialmente) -->
+                    <svg id="iconSoundOff" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-rose-400 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2" />
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Cards de Pontuação e Recorde -->
+            <div class="grid grid-cols-2 gap-3 w-full">
+                <div class="bg-slate-900/70 border border-slate-700/60 rounded-2xl p-3 flex flex-col items-center justify-center">
+                    <span class="text-xs uppercase tracking-wider text-slate-400 font-semibold">Nível / Pontos</span>
+                    <span id="scoreDisplay" class="text-2xl sm:text-3xl font-bold font-mono-num text-white mt-0.5">0</span>
+                </div>
+                <div class="bg-slate-900/70 border border-slate-700/60 rounded-2xl p-3 flex flex-col items-center justify-center">
+                    <span class="text-xs uppercase tracking-wider text-amber-400/90 font-semibold flex items-center gap-1">
+                        🏆 Recorde
+                    </span>
+                    <span id="highScoreDisplay" class="text-2xl sm:text-3xl font-bold font-mono-num text-amber-400 mt-0.5">0</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Barra de Status Dinâmica -->
+        <div id="statusBanner" class="w-full py-2.5 px-4 rounded-2xl bg-slate-900/90 border border-slate-700 text-center transition-colors duration-300">
+            <p id="statusText" class="text-sm sm:text-base font-semibold text-slate-300">
+                Pressione <span class="text-sky-400 font-bold">Iniciar Jogo</span> para começar!
+            </p>
+        </div>
+
+        <!-- Tabuleiro com os 6 Quadrados Coloridos -->
+        <!-- Responsivo: 2 colunas x 3 linhas no mobile, 3 colunas x 2 linhas em telas maiores -->
+        <div id="gameBoard" class="board-locked grid grid-cols-2 sm:grid-cols-3 gap-4 sm:gap-5 w-full p-2">
+            <!-- Quadrado 0: Vermelho -->
+            <button type="button" data-index="0" aria-label="Quadrado Vermelho"
+                class="game-pad pad-0 aspect-square rounded-2xl flex items-end justify-center pb-3 focus:outline-none">
+                <span class="text-xs font-bold uppercase tracking-widest text-white/60 pointer-events-none">1</span>
+            </button>
+
+            <!-- Quadrado 1: Azul -->
+            <button type="button" data-index="1" aria-label="Quadrado Azul"
+                class="game-pad pad-1 aspect-square rounded-2xl flex items-end justify-center pb-3 focus:outline-none">
+                <span class="text-xs font-bold uppercase tracking-widest text-white/60 pointer-events-none">2</span>
+            </button>
+
+            <!-- Quadrado 2: Verde -->
+            <button type="button" data-index="2" aria-label="Quadrado Verde"
+                class="game-pad pad-2 aspect-square rounded-2xl flex items-end justify-center pb-3 focus:outline-none">
+                <span class="text-xs font-bold uppercase tracking-widest text-white/60 pointer-events-none">3</span>
+            </button>
+
+            <!-- Quadrado 3: Amarelo -->
+            <button type="button" data-index="3" aria-label="Quadrado Amarelo"
+                class="game-pad pad-3 aspect-square rounded-2xl flex items-end justify-center pb-3 focus:outline-none">
+                <span class="text-xs font-bold uppercase tracking-widest text-white/60 pointer-events-none">4</span>
+            </button>
+
+            <!-- Quadrado 4: Roxo -->
+            <button type="button" data-index="4" aria-label="Quadrado Roxo"
+                class="game-pad pad-4 aspect-square rounded-2xl flex items-end justify-center pb-3 focus:outline-none">
+                <span class="text-xs font-bold uppercase tracking-widest text-white/60 pointer-events-none">5</span>
+            </button>
+
+            <!-- Quadrado 5: Laranja -->
+            <button type="button" data-index="5" aria-label="Quadrado Laranja"
+                class="game-pad pad-5 aspect-square rounded-2xl flex items-end justify-center pb-3 focus:outline-none">
+                <span class="text-xs font-bold uppercase tracking-widest text-white/60 pointer-events-none">6</span>
+            </button>
+        </div>
+
+        <!-- Barra de Progresso da Rodada Atual -->
+        <div class="w-full flex flex-col gap-1.5">
+            <div class="flex justify-between text-xs text-slate-400 font-medium px-1">
+                <span>Progresso da sequência</span>
+                <span id="stepCounter" class="font-mono-num">0 / 0</span>
+            </div>
+            <div class="w-full h-2 bg-slate-900 rounded-full overflow-hidden border border-slate-700/50">
+                <div id="progressBar" class="h-full bg-gradient-to-r from-sky-400 to-emerald-400 transition-all duration-200 w-0"></div>
+            </div>
+        </div>
+
+        <!-- Botão Principal de Ação (Iniciar / Reiniciar) -->
+        <div class="w-full pt-1">
+            <button id="startBtn" type="button"
+                class="w-full py-3.5 px-6 rounded-2xl font-bold text-base sm:text-lg tracking-wide text-white bg-gradient-to-r from-sky-500 to-indigo-600 hover:from-sky-400 hover:to-indigo-500 shadow-lg shadow-indigo-500/25 border border-sky-400/30 transition transform active:scale-[0.98] cursor-pointer">
+                Iniciar Jogo
+            </button>
+        </div>
+
+        <!-- Dica de teclado para desktop -->
+        <p class="text-[11px] text-slate-500 text-center hidden sm:block">
+            Dica: Você também pode usar as teclas <kbd class="px-1.5 py-0.5 bg-slate-900 border border-slate-700 rounded text-slate-400">1</kbd> a <kbd class="px-1.5 py-0.5 bg-slate-900 border border-slate-700 rounded text-slate-400">6</kbd> no teclado.
+        </p>
+    </main>
+
+    <script>
+        /**
+         * LÓGICA DO JOGO GENIUS 6 CORES
+         * Inclui sintetizador Web Audio API, gerenciamento de estado,
+         * controle de tempo assíncrono seguro e persistência de recorde.
+         */
+
+        // --- Elementos do DOM ---
+        const gameBoard = document.getElementById('gameBoard');
+        const pads = Array.from(document.querySelectorAll('.game-pad'));
+        const startBtn = document.getElementById('startBtn');
+        const statusBanner = document.getElementById('statusBanner');
+        const statusText = document.getElementById('statusText');
+        const scoreDisplay = document.getElementById('scoreDisplay');
+        const highScoreDisplay = document.getElementById('highScoreDisplay');
+        const stepCounter = document.getElementById('stepCounter');
+        const progressBar = document.getElementById('progressBar');
+        const soundToggleBtn = document.getElementById('soundToggleBtn');
+        const iconSoundOn = document.getElementById('iconSoundOn');
+        const iconSoundOff = document.getElementById('iconSoundOff');
+
+        // --- Configurações Musicais (Frequências em Hz - Acorde Maior Pentatônico + Oitava) ---
+        const PAD_FREQUENCIES = [
+            261.63, // 0: Vermelho - Dó (C4)
+            293.66, // 1: Azul     - Ré (D4)
+            329.63, // 2: Verde    - Mi (E4)
+            392.00, // 3: Amarelo  - Sol (G4)
+            440.00, // 4: Roxo     - Lá (A4)
+            523.25  // 5: Laranja  - Dó agudo (C5)
+        ];
+
+        // --- Variáveis de Estado do Jogo ---
+        let sequence = [];           // Sequência gerada pelo jogo
+        let playerStep = 0;          // Índice atual que o jogador está tentando acertar
+        let score = 0;               // Nível / Pontuação atual
+        let highScore = 0;           // Melhor pontuação salva
+        let isPlayingSequence = false; // Bloqueia cliques enquanto o jogo exibe a sequência
+        let isGameActive = false;    // Indica se uma partida está em andamento
+        let isMuted = false;         // Controle de áudio
+        let gameSessionId = 0;       // ID de sessão para cancelar loops antigos ao reiniciar
+
+        // Contexto de Áudio (inicializado na primeira interação do usuário)
+        let audioCtx = null;
+
+        /**
+         * Inicializa ou retoma o AudioContext (necessário pelas políticas dos navegadores)
+         */
+        function initAudio() {
+            if (!audioCtx) {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                audioCtx = new AudioContextClass();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        /**
+         * Toca uma nota musical suave para um quadrado específico
+         * @param {number} index - Índice do quadrado (0 a 5)
+         * @param {number} duration - Duração do som em segundos
+         */
+        function playPadTone(index, duration = 0.35) {
+            if (isMuted) return;
+            try {
+                initAudio();
+                const osc = audioCtx.createOscillator();
+                const gainNode = audioCtx.createGain();
+
+                // Onda triangular combinada com envelope suave cria som agradável tipo arcade/marimba
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(PAD_FREQUENCIES[index], audioCtx.currentTime);
+
+                // Envelope ADSR simples para evitar cliques/estalos no áudio
+                const now = audioCtx.currentTime;
+                gainNode.gain.setValueAtTime(0.001, now);
+                gainNode.gain.exponentialRampToValueAtTime(0.35, now + 0.03);
+                gainNode.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+                osc.connect(gainNode);
+                gainNode.connect(audioCtx.destination);
+
+                osc.start(now);
+                osc.stop(now + duration + 0.02);
+            } catch (e) {
+                console.warn('Erro ao reproduzir áudio:', e);
+            }
+        }
+
+        /**
+         * Toca um som grave de erro quando o jogador erra a sequência
+         */
+        function playErrorSound() {
+            if (isMuted) return;
+            try {
+                initAudio();
+                const osc = audioCtx.createOscillator();
+                const gainNode = audioCtx.createGain();
+
+                osc.type = 'sawtooth';
+                const now = audioCtx.currentTime;
+                // Descida de frequência dramática
+                osc.frequency.setValueAtTime(160, now);
+                osc.frequency.linearRampToValueAtTime(75, now + 0.45);
+
+                gainNode.gain.setValueAtTime(0.3, now);
+                gainNode.gain.exponentialRampToValueAtTime(0.001, now + 0.5);
+
+                osc.connect(gainNode);
+                gainNode.connect(audioCtx.destination);
+
+                osc.start(now);
+                osc.stop(now + 0.52);
+            } catch (e) {
+                console.warn('Erro ao reproduzir som de falha:', e);
+            }
+        }
+
+        /**
+         * Toca uma pequena fanfarra de vitória ao completar uma rodada
+         */
+        function playSuccessChime() {
+            if (isMuted) return;
+            try {
+                initAudio();
+                const notes = [523.25, 659.25]; // Dó5 -> Mi5
+                notes.forEach((freq, idx) => {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    const startTime = audioCtx.currentTime + idx * 0.09;
+
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(freq, startTime);
+
+                    gain.gain.setValueAtTime(0.001, startTime);
+                    gain.gain.exponentialRampToValueAtTime(0.2, startTime + 0.02);
+                    gain.gain.exponentialRampToValueAtTime(0.001, startTime + 0.2);
+
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(startTime);
+                    osc.stop(startTime + 0.22);
+                });
+            } catch (e) {
+                console.warn('Erro no som de sucesso:', e);
+            }
+        }
+
+        /**
+         * Função utilitária de pausa assíncrona
+         */
+        function sleep(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
+        }
+
+        /**
+         * Carrega o recorde salvo no localStorage
+         */
+        function loadHighScore() {
+            try {
+                const saved = localStorage.getItem('genius6_highscore');
+                highScore = saved ? parseInt(saved, 10) || 0 : 0;
+            } catch (e) {
+                highScore = 0;
+            }
+            highScoreDisplay.textContent = highScore;
+        }
+
+        /**
+         * Atualiza e salva o recorde se a pontuação atual for maior
+         */
+        function updateScore(newScore) {
+            score = newScore;
+            scoreDisplay.textContent = score;
+
+            if (score > highScore) {
+                highScore = score;
+                highScoreDisplay.textContent = highScore;
+                try {
+                    localStorage.setItem('genius6_highscore', highScore.toString());
+                } catch (e) {
+                    // Ignora caso localStorage esteja bloqueado
+                }
+            }
+        }
+
+        /**
+         * Atualiza a barra de progresso visual da sequência atual
+         */
+        function updateProgress(current, total) {
+            stepCounter.textContent = `${current} / ${total}`;
+            const percent = total > 0 ? (current / total) * 100 : 0;
+            progressBar.style.width = `${percent}%`;
+        }
+
+        /**
+         * Atualiza a mensagem e o estilo visual do banner de status
+         * @param {string} message - Texto HTML ou simples
+         * @param {'neutral'|'watch'|'turn'|'success'|'gameover'} type - Tipo de estado
+         */
+        function setStatus(message, type = 'neutral') {
+            statusText.innerHTML = message;
+            statusBanner.className = 'w-full py-2.5 px-4 rounded-2xl border text-center transition-all duration-300 ';
+            statusText.classList.remove('status-pulse');
+
+            switch (type) {
+                case 'watch':
+                    statusBanner.classList.add('bg-amber-950/50', 'border-amber-500/50', 'text-amber-300');
+                    statusText.classList.add('status-pulse');
+                    break;
+                case 'turn':
+                    statusBanner.classList.add('bg-emerald-950/50', 'border-emerald-500/50', 'text-emerald-300');
+                    break;
+                case 'success':
+                    statusBanner.classList.add('bg-sky-950/50', 'border-sky-500/50', 'text-sky-300');
+                    break;
+                case 'gameover':
+                    statusBanner.classList.add('bg-rose-950/60', 'border-rose-500/60', 'text-rose-300');
+                    break;
+                default:
+                    statusBanner.classList.add('bg-slate-900/90', 'border-slate-700', 'text-slate-300');
+            }
+        }
+
+        /**
+         * Bloqueia ou desbloqueia a interação do jogador com os 6 quadrados
+         */
+        function setBoardLocked(locked) {
+            isPlayingSequence = locked;
+            if (locked) {
+                gameBoard.classList.add('board-locked');
+            } else {
+                gameBoard.classList.remove('board-locked');
+            }
+        }
+
+        /**
+         * Acende visualmente e toca o som de um quadrado específico
+         * @param {number} index - Índice do quadrado (0 a 5)
+         * @param {number} durationMs - Tempo que ficará aceso em milissegundos
+         */
+        async function activatePad(index, durationMs = 400) {
+            const pad = pads[index];
+            if (!pad) return;
+
+            pad.classList.add('lit');
+            playPadTone(index, durationMs / 1000);
+
+            await sleep(durationMs);
+            pad.classList.remove('lit');
+        }
+
+        /**
+         * Inicia uma nova partida do zero
+         */
+        function startGame() {
+            initAudio();
+            gameSessionId++; // Invalida qualquer reprodução anterior em andamento
+            sequence = [];
+            playerStep = 0;
+            isGameActive = true;
+
+            updateScore(0);
+            updateProgress(0, 0);
+            gameBoard.classList.remove('shake-board');
+
+            startBtn.textContent = 'Reiniciar Jogo';
+            startBtn.classList.remove('from-sky-500', 'to-indigo-600');
+            startBtn.classList.add('from-slate-700', 'to-slate-600', 'hover:from-slate-600', 'hover:to-slate-500');
+
+            nextRound(gameSessionId);
+        }
+
+        /**
+         * Adiciona um novo passo aleatório (0 a 5) e reproduz toda a sequência
+         */
+        async function nextRound(sessionId) {
+            if (sessionId !== gameSessionId || !isGameActive) return;
+
+            setBoardLocked(true);
+            playerStep = 0;
+
+            // Sorteia um dos 6 quadrados (0 a 5)
+            const randomPad = Math.floor(Math.random() * 6);
+            sequence.push(randomPad);
+
+            updateProgress(0, sequence.length);
+            setStatus('👀 Observe a sequência...', 'watch');
+
+            // Pequena pausa antes de começar a piscar para o jogador se preparar
+            await sleep(650);
+            if (sessionId !== gameSessionId || !isGameActive) return;
+
+            // Velocidade aumenta sutilmente conforme o nível sobe (mínimo 240ms)
+            const litDuration = Math.max(240, 460 - sequence.length * 14);
+            const pauseBetween = Math.max(120, 240 - sequence.length * 8);
+
+            // Reproduz cada item da sequência
+            for (let i = 0; i < sequence.length; i++) {
+                if (sessionId !== gameSessionId || !isGameActive) return;
+                await activatePad(sequence[i], litDuration);
+                await sleep(pauseBetween);
+            }
+
+            if (sessionId !== gameSessionId || !isGameActive) return;
+
+            // Libera o tabuleiro para o jogador repetir
+            setBoardLocked(false);
+            setStatus('👆 Sua vez! Repita a sequência.', 'turn');
+        }
+
+        /**
+         * Processa o clique/toque do jogador em um dos quadrados
+         */
+        async function handlePadInput(index) {
+            // Ignora cliques se o jogo não começou ou se o computador está exibindo a sequência
+            if (!isGameActive || isPlayingSequence) return;
+
+            const currentSession = gameSessionId;
+
+            // Feedback visual e sonoro imediato ao clicar
+            activatePad(index, 260);
+
+            // Verifica se o quadrado clicado corresponde ao passo esperado
+            if (index === sequence[playerStep]) {
+                playerStep++;
+                updateProgress(playerStep, sequence.length);
+
+                // Verifica se o jogador completou toda a sequência desta rodada
+                if (playerStep === sequence.length) {
+                    setBoardLocked(true);
+                    updateScore(sequence.length);
+                    setStatus('✨ Muito bem! Próximo nível...', 'success');
+
+                    await sleep(350);
+                    if (currentSession !== gameSessionId) return;
+                    playSuccessChime();
+
+                    await sleep(650);
+                    if (currentSession !== gameSessionId) return;
+                    nextRound(currentSession);
+                }
+            } else {
+                // O jogador errou!
+                triggerGameOver();
+            }
+        }
+
+        /**
+         * Encerra a partida quando o jogador erra
+         */
+        function triggerGameOver() {
+            isGameActive = false;
+            setBoardLocked(true);
+            playErrorSound();
+
+            // Efeito visual de tremor no tabuleiro
+            gameBoard.classList.remove('shake-board');
+            void gameBoard.offsetWidth; // Força reflow para reiniciar animação
+            gameBoard.classList.add('shake-board');
+
+            // Destaca brevemente qual era o quadrado correto
+            const correctIndex = sequence[playerStep];
+            if (pads[correctIndex]) {
+                pads[correctIndex].classList.add('lit');
+                setTimeout(() => pads[correctIndex].classList.remove('lit'), 700);
+            }
+
+            setStatus(`💥 Fim de jogo! Você alcançou o nível <strong>${score}</strong>.`, 'gameover');
+            startBtn.textContent = 'Jogar Novamente';
+            startBtn.classList.remove('from-slate-700', 'to-slate-600');
+            startBtn.classList.add('from-sky-500', 'to-indigo-600');
+        }
+
+        // --- Event Listeners ---
+
+        // Botão Iniciar / Reiniciar
+        startBtn.addEventListener('click', startGame);
+
+        // Cliques nos 6 quadrados coloridos
+        pads.forEach(pad => {
+            pad.addEventListener('click', () => {
+                const index = parseInt(pad.getAttribute('data-index'), 10);
+                handlePadInput(index);
+            });
+        });
+
+        // Suporte a teclado (teclas 1 a 6) para maior acessibilidade no desktop
+        window.addEventListener('keydown', (e) => {
+            if (e.repeat) return;
+            const keyNum = parseInt(e.key, 10);
+            if (keyNum >= 1 && keyNum <= 6) {
+                handlePadInput(keyNum - 1);
+            }
+        });
+
+        // Alternar áudio (Mudo / Ativo)
+        soundToggleBtn.addEventListener('click', () => {
+            isMuted = !isMuted;
+            if (isMuted) {
+                iconSoundOn.classList.add('hidden');
+                iconSoundOff.classList.remove('hidden');
+            } else {
+                iconSoundOff.classList.add('hidden');
+                iconSoundOn.classList.remove('hidden');
+                initAudio();
+            }
+        });
+
+        // Inicializa recorde ao carregar a página
+        loadHighScore();
+    </script>
 </body>
 </html>

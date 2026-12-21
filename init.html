@@ -596,7 +596,7 @@
 
   <script>
     /*************************************************************************
-     * 1. CATEGORIAS, FASES (5 A 6 LETRAS) E DICAS CONTEXTUAIS
+     * 1. CATEGORIAS, FASES (EXATAMENTE 8 LETRAS, SEM DUPLICATAS) E DICAS
      *************************************************************************/
     const CATEGORY_META = {
       geral: { label: "Geral", icon: "🌐" },
@@ -609,182 +609,182 @@
     const LEVELS_BY_CATEGORY = {
       geral: {
         facil: [
-          { keyword: "LIVRO", letters: ["L", "I", "V", "R", "O", "A"], clue: "Objeto cheio de páginas e histórias." },
-          { keyword: "PORTA", letters: ["P", "O", "R", "T", "A", "S"], clue: "Abre e fecha a entrada de um cômodo." },
-          { keyword: "SONHO", letters: ["S", "O", "N", "H", "O", "A"], clue: "Acontece enquanto dormimos." },
-          { keyword: "CARTA", letters: ["C", "A", "R", "T", "A", "S"], clue: "Mensagem enviada em um envelope." }
+          { keyword: "FANTASIA", clue: "História imaginativa e mágica." },
+          { keyword: "ENCONTRO", clue: "Momento de reunir pessoas." },
+          { keyword: "CORAGENS", clue: "Forças para enfrentar medos." },
+          { keyword: "ALEGRIAS", clue: "Momentos de muita felicidade." }
         ],
         medio: [
-          { keyword: "MUSICA", letters: ["M", "U", "S", "I", "C", "A", "R"], clue: "Arte de combinar sons e ritmos." },
-          { keyword: "CIDADE", letters: ["C", "I", "D", "A", "D", "E", "S"], clue: "Conjunto grande de bairros e ruas." },
-          { keyword: "AMIGO", letters: ["A", "M", "I", "G", "O", "S", "R"], clue: "Alguém querido e de confiança." },
-          { keyword: "ESCOLA", letters: ["E", "S", "C", "O", "L", "A", "R"], clue: "Lugar onde aprendemos e estudamos." }
+          { keyword: "MISTERIO", clue: "Algo secreto ou difícil de explicar." },
+          { keyword: "PERCURSO", clue: "Caminho ou trajeto seguido." },
+          { keyword: "PROJETOS", clue: "Planos organizados para realizar." },
+          { keyword: "HISTORIA", clue: "Relato de fatos do passado." }
         ],
         dificil: [
-          { keyword: "ESTUDO", letters: ["E", "S", "T", "U", "D", "O", "R"], clue: "Dedicação para aprender um assunto." },
-          { keyword: "CAMPO", letters: ["C", "A", "M", "P", "O", "S", "R"], clue: "Área aberta ou espaço de futebol." },
-          { keyword: "CHAVE", letters: ["C", "H", "A", "V", "E", "S", "R"], clue: "Usada para abrir fechaduras." },
-          { keyword: "IDEIA", letters: ["I", "D", "E", "I", "A", "S", "R"], clue: "Pensamento criativo ou solução." }
+          { keyword: "UNIVERSO", clue: "Tudo o que existe no cosmos." },
+          { keyword: "SINFONIA", clue: "Grande composição musical." },
+          { keyword: "CARIDADE", clue: "Ato de ajudar o próximo." },
+          { keyword: "AMIZADES", clue: "Laços de afeto entre amigos." },
+          { keyword: "VERDADES", clue: "Fatos reais e comprovados." },
+          { keyword: "SUCESSOS", clue: "Grandes vitórias alcançadas." }
         ]
       },
       natureza: {
         facil: [
-          { keyword: "SOLAR", letters: ["S", "O", "L", "A", "R", "E"], clue: "Energia ou luz que vem do Sol." },
-          { keyword: "VENTO", letters: ["V", "E", "N", "T", "O", "S"], clue: "Ar em movimento." },
-          { keyword: "FLORA", letters: ["F", "L", "O", "R", "A", "S"], clue: "Conjunto de plantas de uma região." },
-          { keyword: "PRAIA", letters: ["P", "R", "A", "I", "A", "S"], clue: "Faixa de areia à beira do mar." }
+          { keyword: "FLORESTA", clue: "Grande área cheia de árvores." },
+          { keyword: "CASCATAS", clue: "Quedas d'água na natureza." },
+          { keyword: "MONTANHA", clue: "Grande elevação natural do solo." },
+          { keyword: "ESTRELAS", clue: "Pontos brilhantes no céu noturno." }
         ],
         medio: [
-          { keyword: "TERRA", letters: ["T", "E", "R", "R", "A", "M", "O"], clue: "Nosso planeta ou solo fértil." },
-          { keyword: "CHUVA", letters: ["C", "H", "U", "V", "A", "S", "R"], clue: "Água que cai das nuvens." },
-          { keyword: "FOLHA", letters: ["F", "O", "L", "H", "A", "S", "R"], clue: "Parte verde da árvore." },
-          { keyword: "NUVEM", letters: ["N", "U", "V", "E", "M", "S", "A"], clue: "Flutua no céu carregando água." }
+          { keyword: "NASCENTE", clue: "Onde começa um rio." },
+          { keyword: "SELVAGEM", clue: "Que vive livre na natureza." },
+          { keyword: "GIRASSOL", clue: "Flor amarela que segue o Sol." },
+          { keyword: "GOLFINHO", clue: "Mamífero marinho muito inteligente." }
         ],
         dificil: [
-          { keyword: "SELVA", letters: ["S", "E", "L", "V", "A", "R", "O"], clue: "Floresta densa e tropical." },
-          { keyword: "SERRA", letters: ["S", "E", "R", "R", "A", "S", "O"], clue: "Cadeia de montanhas." },
-          { keyword: "MONTE", letters: ["M", "O", "N", "T", "E", "S", "A"], clue: "Grande elevação natural do terreno." },
-          { keyword: "CORAL", letters: ["C", "O", "R", "A", "L", "S", "E"], clue: "Estrutura marinha cheia de vida." }
+          { keyword: "CEGONHAS", clue: "Aves migratórias de pernas longas." },
+          { keyword: "ORQUIDEA", clue: "Flor delicada e exótica." },
+          { keyword: "PAISAGEM", clue: "Vista ampla de um lugar natural." },
+          { keyword: "NEBULOSA", clue: "Nuvem de gás e poeira no espaço." },
+          { keyword: "CHUVISCO", clue: "Chuva bem fina e leve." },
+          { keyword: "PLANETAS", clue: "Corpos celestes em órbita." },
+          { keyword: "ALVORADA", clue: "O nascer do dia." },
+          { keyword: "PANTANAL", clue: "Bioma brasileiro famoso pela fauna." }
         ]
       },
       comida: {
         facil: [
-          { keyword: "ARROZ", letters: ["A", "R", "R", "O", "Z", "S"], clue: "Grão branco clássico no prato." },
-          { keyword: "MASSA", letters: ["M", "A", "S", "S", "A", "R"], clue: "Base de pizzas e macarrão." },
-          { keyword: "CARNE", letters: ["C", "A", "R", "N", "E", "S"], clue: "Fonte comum de proteína animal." },
-          { keyword: "LEITE", letters: ["L", "E", "I", "T", "E", "S"], clue: "Bebida branca rica em cálcio." }
+          { keyword: "LASANHAS", clue: "Prato em camadas com massa e molho." },
+          { keyword: "MOQUECAS", clue: "Ensopado típico de peixe." },
+          { keyword: "ABACAXIS", clue: "Frutas tropicais de coroa." },
+          { keyword: "MORANGOS", clue: "Frutas vermelhas e doces." }
         ],
         medio: [
-          { keyword: "FRUTA", letters: ["F", "R", "U", "T", "A", "S", "O"], clue: "Alimento doce vindo de plantas." },
-          { keyword: "TORTA", letters: ["T", "O", "R", "T", "A", "S", "R"], clue: "Assado doce ou salgado em fatias." },
-          { keyword: "PIZZA", letters: ["P", "I", "Z", "Z", "A", "S", "O"], clue: "Disco assado com queijo e molho." },
-          { keyword: "PRATO", letters: ["P", "R", "A", "T", "O", "S", "E"], clue: "Onde servimos a refeição." }
+          { keyword: "MELANCIA", clue: "Fruta grande, verde fora e vermelha dentro." },
+          { keyword: "CASTANHA", clue: "Semente nutritiva e crocante." },
+          { keyword: "COXINHAS", clue: "Salgados brasileiros em forma de gota." },
+          { keyword: "TAPIOCAS", clue: "Feitas com goma de mandioca." }
         ],
         dificil: [
-          { keyword: "CALDO", letters: ["C", "A", "L", "D", "O", "S", "R"], clue: "Preparo líquido quente e saboroso." },
-          { keyword: "MELAO", letters: ["M", "E", "L", "A", "O", "S", "R"], clue: "Fruta redonda, doce e refrescante." },
-          { keyword: "LIMAO", letters: ["L", "I", "M", "A", "O", "S", "R"], clue: "Fruta cítrica azeda e verde." },
-          { keyword: "MANTE", letters: ["M", "A", "N", "T", "E", "S", "A"], clue: "Raiz de tempero? Não: início de manteiga!" }
+          { keyword: "PAMONHAS", clue: "Quitute tradicional de milho verde." },
+          { keyword: "CAMAROES", clue: "Frutos do mar muito apreciados." },
+          { keyword: "PISTACHE", clue: "Castanha esverdeada usada em sorvetes." },
+          { keyword: "CENOURAS", clue: "Legumes laranjas e crocantes." },
+          { keyword: "BISCOITO", clue: "Massa assada e crocante para o lanche." },
+          { keyword: "SORVETES", clue: "Sobremesas geladas e cremosas." },
+          { keyword: "MANDIOCA", clue: "Raiz brasileira também chamada aipim." }
         ]
       },
       tecnologia: {
         facil: [
-          { keyword: "AUDIO", letters: ["A", "U", "D", "I", "O", "S"], clue: "Som reproduzido por dispositivos." },
-          { keyword: "CABOS", letters: ["C", "A", "B", "O", "S", "R"], clue: "Fios que conectam aparelhos." },
-          { keyword: "REDES", letters: ["R", "E", "D", "E", "S", "A"], clue: "Sistemas que ligam computadores." },
-          { keyword: "DADOS", letters: ["D", "A", "D", "O", "S", "R"], clue: "Informações processadas em sistemas." }
+          { keyword: "SOFTWARE", clue: "Programas e aplicativos do computador." },
+          { keyword: "HARDWARE", clue: "Parte física de um computador." },
+          { keyword: "INTERNET", clue: "Rede mundial de computadores." },
+          { keyword: "SERVIDOR", clue: "Computador que fornece dados à rede." }
         ],
         medio: [
-          { keyword: "SENHA", letters: ["S", "E", "N", "H", "A", "S", "R"], clue: "Código secreto para entrar na conta." },
-          { keyword: "TECLA", letters: ["T", "E", "C", "L", "A", "S", "O"], clue: "Botão individual do teclado." },
-          { keyword: "VIDEO", letters: ["V", "I", "D", "E", "O", "S", "R"], clue: "Imagem em movimento gravada." },
-          { keyword: "MOTOR", letters: ["M", "O", "T", "O", "R", "S", "A"], clue: "Sistema que faz busca ou move máquinas." }
+          { keyword: "ROTEADOR", clue: "Aparelho que distribui o Wi-Fi." },
+          { keyword: "BATERIAS", clue: "Guardam energia para os aparelhos." },
+          { keyword: "MEMORIAS", clue: "Armazenam dados e informações." },
+          { keyword: "TECLADOS", clue: "Periféricos usados para digitar." }
         ],
         dificil: [
-          { keyword: "FONTE", letters: ["F", "O", "N", "T", "E", "S", "R"], clue: "Fornece energia elétrica ao PC." },
-          { keyword: "PASTA", letters: ["P", "A", "S", "T", "A", "S", "O"], clue: "Organiza arquivos no computador." },
-          { keyword: "MODEM", letters: ["M", "O", "D", "E", "M", "S", "A"], clue: "Equipamento que traz a internet." },
-          { keyword: "ROBOT", letters: ["R", "O", "B", "O", "T", "S", "A"], clue: "Máquina programada para tarefas." }
+          { keyword: "NOTEBOOK", clue: "Computador portátil dobrável." },
+          { keyword: "SISTEMAS", clue: "Conjuntos de programas integrados." },
+          { keyword: "ARQUIVOS", clue: "Documentos salvos no computador." },
+          { keyword: "TELEFONE", clue: "Aparelho usado para ligações." },
+          { keyword: "CONEXOES", clue: "Ligações entre dispositivos." },
+          { keyword: "DIGITAIS", clue: "Relacionado à era eletrônica." },
+          { keyword: "PROGRAMA", clue: "Conjunto de instruções de código." },
+          { keyword: "DATABASE", clue: "Banco estruturado de dados." },
+          { keyword: "ROBOTICA", clue: "Área que estuda e cria robôs." }
         ]
       },
       viagem: {
         facil: [
-          { keyword: "AVIAO", letters: ["A", "V", "I", "A", "O", "S"], clue: "Transporte rápido pelos ares." },
-          { keyword: "HOTEL", letters: ["H", "O", "T", "E", "L", "S"], clue: "Local para se hospedar." },
-          { keyword: "MAPAS", letters: ["M", "A", "P", "A", "S", "R"], clue: "Guiam rotas e destinos." },
-          { keyword: "PORTO", letters: ["P", "O", "R", "T", "O", "S"], clue: "Onde navios atracam." }
+          { keyword: "PASSAGEM", clue: "Bilhete para embarcar." },
+          { keyword: "BAGAGENS", clue: "Malas e itens levados na viagem." },
+          { keyword: "ESTRADAS", clue: "Vias que ligam cidades." },
+          { keyword: "RODOVIAS", clue: "Grandes estradas pavimentadas." }
         ],
         medio: [
-          { keyword: "VIAGEM", letters: ["V", "I", "A", "G", "E", "M", "S"], clue: "Deslocamento para outro destino." },
-          { keyword: "ROTA", letters: ["R", "O", "T", "A", "S", "M", "A"], clue: "Caminho escolhido até o destino." },
-          { keyword: "MALAS", letters: ["M", "A", "L", "A", "S", "R", "O"], clue: "Guardam roupas na viagem." },
-          { keyword: "BARCO", letters: ["B", "A", "R", "C", "O", "S", "R"], clue: "Embarcação para rios ou mares." }
+          { keyword: "CRUZEIRO", clue: "Viagem turística de navio." },
+          { keyword: "MOCHILAS", clue: "Bolsas práticas para levar nas costas." },
+          { keyword: "AVENTURA", clue: "Viagem cheia de descobertas." },
+          { keyword: "DESTINOS", clue: "Lugares para onde viajamos." }
         ],
         dificil: [
-          { keyword: "PASSE", letters: ["P", "A", "S", "S", "E", "R", "O"], clue: "Bilhete para entrar ou embarcar." },
-          { keyword: "TRENO", letters: ["T", "R", "E", "N", "O", "S", "A"], clue: "Veículo que desliza na neve." },
-          { keyword: "TRILH", letters: ["T", "R", "I", "L", "H", "A", "S"], clue: "Caminho de aventura na mata." },
-          { keyword: "PONTE", letters: ["P", "O", "N", "T", "E", "S", "R"], clue: "Liga dois lados sobre a água." }
+          { keyword: "EXCURSAO", clue: "Passeio organizado em grupo." },
+          { keyword: "TRAJETOS", clue: "Caminhos percorridos." },
+          { keyword: "PASSEIOS", clue: "Saídas para lazer e turismo." },
+          { keyword: "TURISTAS", clue: "Pessoas que visitam novos lugares." },
+          { keyword: "VIADUTOS", clue: "Pontes elevadas sobre ruas ou vales." },
+          { keyword: "CAMINHOS", clue: "Rotas para chegar a algum lugar." },
+          { keyword: "CAMPINGS", clue: "Locais próprios para acampar." },
+          { keyword: "ESTACOES", clue: "Locais de embarque de trens ou ônibus." }
         ]
       }
     };
 
-    // Correção de palavras-chave exatas para garantir 100% português real
-    LEVELS_BY_CATEGORY.comida.dificil[3] = { keyword: "MANTO", letters: ["M", "A", "N", "T", "O", "S", "E"], clue: "Cobertura ou camada protetora (bônus geral)." };
-    LEVELS_BY_CATEGORY.viagem.medio[1] = { keyword: "ROTAS", letters: ["R", "O", "T", "A", "S", "M", "A"], clue: "Caminhos escolhidos até o destino." };
-    LEVELS_BY_CATEGORY.viagem.dificil[2] = { keyword: "TRILHA", letters: ["T", "R", "I", "L", "H", "A", "S"], clue: "Caminho de aventura na mata." };
+    // Junta todas as palavras de 8 letras de uma categoria (sem depender de dificuldade)
+    function getCategoryWordPool(category) {
+      const cat = LEVELS_BY_CATEGORY[category] || LEVELS_BY_CATEGORY.geral;
+      return [...cat.facil, ...cat.medio, ...cat.dificil];
+    }
 
     /*************************************************************************
-     * 2. DICIONÁRIO EXPANDIDO EM PORTUGUÊS (NORMALIZADO SEM ACENTOS)
+     * 2. CONTROLE DE PALAVRAS JÁ JOGADAS (localStorage - SEM REPETIÇÃO)
      *************************************************************************/
-    const RAW_DICTIONARY = [
-      // Todas as palavras-chave das categorias
-      "LIVRO","PORTA","SONHO","CARTA","MUSICA","CIDADE","AMIGO","ESCOLA","ESTUDO","CAMPO","CHAVE","IDEIA",
-      "SOLAR","VENTO","FLORA","PRAIA","TERRA","CHUVA","FOLHA","NUVEM","SELVA","SERRA","MONTE","CORAL",
-      "ARROZ","MASSA","CARNE","LEITE","FRUTA","TORTA","PIZZA","PRATO","CALDO","MELAO","LIMAO","MANTO",
-      "AUDIO","CABOS","REDES","DADOS","SENHA","TECLA","VIDEO","MOTOR","FONTE","PASTA","MODEM","ROBOT",
-      "AVIAO","HOTEL","MAPAS","PORTO","VIAGEM","ROTAS","MALAS","BARCO","PASSE","TRENO","TRILHA","PONTE",
+    const USED_WORDS_STORAGE_KEY = "eloquente_used_words_v2";
 
-      // Centenas de palavras bônus de 3 a 6 letras
-      "SOL","SAL","SER","SORA","SOLA","SELA","SELO","SALA","SOAR","LER","LAR","ORA","ERA","ELAS","ELES","ARES",
-      "ARCO","ARCOS","ALAS","ALVO","ALTO","ALMA","ALEM","ALFA","RIO","RIR","ROL","ROSA","ROTA","RODO","ROCA",
-      "ROXO","RATO","RAMA","RARO","RAIA","RAIO","REAL","REDE","REMO","RETO","RISO","RICA","RICO","LIAR","LISA",
-      "LISO","LIRA","LIXO","LODO","LOTE","LOJA","LONA","LUA","LUAR","LUTA","LUVA","OLIVA","VIOLA","VILA","VIRA",
-      "VIRO","VIVO","VIVA","VOAR","VOA","VOS","VOZ","VER","VEM","VEIO","VEIA","VELA","POR","PRO","PAR","PAO",
-      "PAZ","PATO","PATA","PENA","PESO","PELO","PERA","PISO","PICO","POCO","PODE","PODA","POIS","POLO","PONTO",
-      "POSTA","POSTO","PRATA","PROA","PARTA","PARTO","PARES","PAS","TOM","TER","TELA","TEMA","TEOR","TETO","TEIA",
-      "TIRA","TIRO","TINA","TOCA","TODA","TODO","TOLO","TONA","TORA","TOPO","TRATO","TREM","TRIO","TUBA","TUDO",
-      "VAO","VAS","VEZ","VIA","VIM","VIR","VOE","VOO","NETO","NOTA","NOVA","NOVO","NOVE","NOZ","NUA","NUM",
-      "NAVE","NADA","NATO","NEVE","CAR","COR","CAO","CAI","CAL","CAPA","CARA","CARO","CASA","CASO","CAVA","CENA",
-      "CERA","CEU","CHAO","CIMA","COLA","COMA","CONTA","COPA","COPO","CORTA","COSTA","COTA","COVA","COXO","CRUA",
-      "CRU","CURA","CURTO","CARRO","ORCA","SACRO","SACO","SOCO","SOCAR","CORSA","MAR","MAL","MAS","MAU","MEIA",
-      "MEIO","MELA","MESA","META","MICO","MIL","MINA","MIRA","MODA","MODO","MOLA","MOLE","MORA","MORO","MOTA",
-      "MOTO","MUDA","MUDO","MULA","MURO","MUSA","MUSEU","SUMIR","SUMO","RIMA","RUMO","AMOR","AMORA","ARMAS","AROMA",
-      "TERMO","TEMOR","METRO","MATO","MATA","MARTE","MORTE","MARCO","TORNA","FLOR","FORA","FARO","FALA","FATO","FACA",
-      "FASE","FEIO","FEIRA","FESTA","FICA","FICO","FILA","FINO","FIO","FITA","FIXA","FOCA","FOGO","FOLE","FOME",
-      "FORTE","FOTO","FRIO","FUGA","FUMO","FUNDO","FURO","FUSO","LORA","ORLA","ROLA","ROLO","SOLO","FOLIA","FAROL",
-      "ROLAR","FALIR","DIA","DIAS","DICA","DITO","DOIS","DONA","DONO","DOSE","DUNA","DURO","DUAS","DADO","DAMA",
-      "DANO","DATA","DEDO","DEUS","DEVE","CEDA","CEDO","IDADE","IDEIAS","SEDA","SEDE","SEIS","SINA","SINO","SOPA",
-      "SOMA","SONO","SONHA","SENHOR","ONDA","ONDE","HORA","HORAS","COLAR","CALOR","CLARO","CLARA","SECO","SECA",
-      "SELAR","LACO","LACOS","LAGO","LAMA","LATA","LAVA","LAZER","LEAL","LEAO","LEIS","LEME","LENTO","LEVE","LIGA",
-      "LIMA","LIMPO","LINDA","LINDO","LISTA","LOBO","LOGO","LONGE","LORDE","LUZ","VIGA","GEMA","GIRA","GIRO","GOMA",
-      "GOTA","GUIA","GULA","MAGIA","MAGO","MAIS","MALA","MAMA","MANA","MANO","MAPA","MARE","MEGA","MES","MIA",
-      "MIMO","SEIVA","SIGA","SIM","VAGA","VAGAS","PLANA","PLANO","PLANTA","PENTE","PALA","PALCO","PALMA","PANO","PAPA",
-      "PARA","PARE","TALA","TAPA","TENDA","TENTA","ANTA","ANTE","ETAPA","LAPA","NATA","NETA","PAVAO","RALA","VALA",
-      "VARA","ALVA","ARPA","PAU","ALA","CRIAR","CRIA","CANA","RACA","RARA","ANCA","ANIS","ARCA","ARIA","DUTO","DUTOS",
-      "DUROS","OURO","OUROS","SORO","SUAR","SUOR","TESO","TOSE","TOURO","TRES","URSO","USAR","RODA","RODE","ROTO",
-      "RUAS","RUDE","RUDO","RUGA","TORO","DORES","DOTE","DUETO","DURA","ERRO","ODRE","ORDE","CABO","ABRE","ABRIR",
-      "ACAB","ACAR","ACOS","ADAR","ADIA","ADO","AGIR","AGORA","AGUA","AGRO","AIDE","AJO","ALIS","ALMO","AMAR","AMAS",
-      "AMEN","AMOR","ANEL","ANOS","AREA","ARME","ARMA","ASAS","ATAS","ATO","ATOS","AULA","AUTO","AVE","AVES","AVOS",
-      "AZUL","BABA","BALA","BALE","BAMA","BANA","BANDA","BANO","BARA","BASE","BATE","BEBE","BECO","BELA","BELO","BICO",
-      "BIFE","BOCA","BOLA","BOLO","BOM","BORA","BOTE","BOIA","BRASA","BRIO","BUCA","BULE","CACA","CADE","CAFE","CAIA",
-      "CAIO","CAMA","CANO","CAPA","CARGA","CASAL","CEGA","CEGO","CEIA","CENTO","CERTA","CERTO","CHAO","CHIA","CICO",
-      "CIMA","CINE","CINTA","CITO","CLAN","CLUBE","COBRE","COCO","COFRE","COISA","COLO","COME","CONDE","CORES","CORO",
-      "COTO","CRUZ","CUCA","CUIDA","CULPA","CURVA","CUSTA","DADE","DADO","DAMA","DEVE","DICA","DIRE","DOBRO","DOCE",
-      "DOER","DOIS","DOM","DORM","DOTA","DRAMA","DUAL","DUNA","EIXO","ELAS","ELE","EMIT","ENCHE","ENTE","ERAM","ERAS",
-      "ERRO","ESSE","ESSA","ESTE","ESTA","ETAR","FADO","FAIA","FAIXA","FAMA","FARO","FAVO","FEBE","FENO","FERA","FERO",
-      "FILHO","FILMA","FINS","FITA","FLUI","FOCO","FOGO","FOIS","FONE","FORO","FRIA","FUGA","GADO","GALA","GALO","GAMA",
-      "GANA","GARO","GATO","GELO","GENE","GERA","GESSO","GIRO","GLIA","GOIS","GOLA","GOLF","GOLO","GOMA","GOSO","GOST",
-      "GRADE","GRAMA","GRAO","GRAU","GREVE","GRIL","GRITO","GRUA","GUIA","HINO","HOMEM","HONRA","ILHA","IMPAR","INDO",
-      "IRAO","IRMA","IRMO","ISCA","ISSO","ITEM","JACA","JANTA","JARD","JATO","JEITO","JOGO","JOIA","JURA","JURO","LADO",
-      "LAGO","LAME","LANCE","LANO","LAPA","LARA","LARES","LARGA","LARGO","LASCA","LATAS","LAVAR","LEÃO","LEDO","LEGA",
-      "LEGO","LEME","LERA","LESTE","LEVA","LEVE","LIAM","LIDA","LIDO","LIGA","LIMA","LINO","LIRA","LISO","LITO","LIXA",
-      "LOGO","LOJA","LONA","LORO","LOTE","LOUCA","LOUCO","LUCRO","LUME","LUNA","LUPA","LUSA","LUSO","LUTA","MACE","MACA",
-      "MACO","MADRE","MAIO","MALA","MALO","MAMA","MANDA","MANE","MANHA","MANO","MARA","MARCO","MARE","MARIO","MARS","MASA",
-      "MATA","MATO","MECA","MEDO","MEIA","MEIO","MEIS","MELA","MELO","MENO","MERA","MERO","MESA","META","METE","MEUS",
-      "MICO","MIGA","MILHO","MIMO","MINA","MINHA","MIRA","MIRO","MISA","MISTO","MITO","MOA","MOCA","MOCO","MODA","MODO",
-      "MOFO","MOLA","MOLE","MOMO","MONO","MONS","MORA","MORO","MOSA","MOTA","MOTO","MOVA","MOVE","MUCA","MUDA","MUDO",
-      "MULA","MULO","MUNDO","MURAL","MUSA","NADA","NADO","NANA","NARA","NARIZ","NASA","NATA","NATO","NAU","NAVA","NAVE",
-      "NEGA","NEGO","NENA","NENE","NERO","NETA","NETO","NEVA","NEVE","NEVO","NICO","NINA","NINO","NITA","NIVE","NORA",
-      "NORTE","NOTA","NOTE","NOTO","NOVA","NOVE","NOVO","NUCA","NULA","NULO","OBRA","OCAR","ODIO","OESTE","OLEO","OLHA",
-      "OLHO","OMAR","ONCA","ONDA","ONDE","ONZE","OPAL","OPERA","ORAR","ORBE","ORCA","ORFE","ORLA","ORTO","OSSO","OUCA",
-      "OURO","OUSA","OUTRA","OUTRO","OVOS","PACA","PACE","PACO","PAGA","PAGO","PAIS","PAJA","PALA","PALO","PANA","PANO",
-      "PAPA","PAPO","PARA","PARE","PARO","PASA","PASE","PASO","PATA","PATO","PAUSA","PAZ","PECA","PECO","PEDA","PEDE",
-      "PEDO","PEDRA","PEGA","PEGO","PEIA","PEIO","PELE","PELO","PENA","PENO","PERA","PERO","PESA","PESO","PIANO","PIAO",
-      "PICA","PICO","PIDA","PIDO","PIFA","PIGA","PILA","PILO","PINA","PINO","PINTA","PINTO","PIOR","PIPA","PIPO","PIRA",
-      "PIRO","PISA","PISO","PITA","PITO","POCA","POCO","PODA","PODE","PODO","POIS","POLA","POLO","POMA","POMO","PONA",
-      "PONO","POPA","PORA","PORO","PORT","POSA","POSE","POSO","POTA","POTE","POVA","POVO","PRADO","PRECO","PRESA","PRESO",
-      "PRIMO","PROLE","PROSA","PROVA","PUMA","PURA","PURO","PUTA","PUXA","PUXO","QUASE","QUEDA","QUEM","QUERO","QUILO",
+    function loadUsedWordsMap() {
+      try {
+        const raw = localStorage.getItem(USED_WORDS_STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : {};
+        return typeof parsed === "object" && parsed !== null ? parsed : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveUsedWordsMap(map) {
+      try {
+        localStorage.setItem(USED_WORDS_STORAGE_KEY, JSON.stringify(map));
+      } catch (e) {}
+    }
+
+    function getUsedWordsForCategory(category) {
+      const map = loadUsedWordsMap();
+      return Array.isArray(map[category]) ? map[category] : [];
+    }
+
+    function markWordAsUsed(category, word) {
+      const map = loadUsedWordsMap();
+      const list = Array.isArray(map[category]) ? map[category] : [];
+      const normalized = normalizeText(word);
+      if (!list.includes(normalized)) {
+        list.push(normalized);
+        map[category] = list;
+        saveUsedWordsMap(map);
+      }
+    }
+
+    function resetUsedWordsForCategory(category) {
+      const map = loadUsedWordsMap();
+      map[category] = [];
+      saveUsedWordsMap(map);
+    }
+
+    /*************************************************************************
+     * 3. DICIONÁRIO EXPANDIDO EM PORTUGUÊS (NORMALIZADO SEM ACENTOS)
+     *************************************************************************/
+    const ALL_KEYWORDS = Object.keys(LEVELS_BY_CATEGORY).flatMap((cat) =>
+      getCategoryWordPool(cat).map((item) => item.keyword)
+    );
+
+    const RAW_DICTIONARY = [
+      ...ALL_KEYWORDS,
       "QUINA","RABA","RABO","RACA","RACO","RADA","RADO","RAIA","RAIO","RALA","RALO","RAMA","RAMO","RANA","RANO","RAPA",
       "RAPO","RARA","RARO","RASA","RASO","RATA","RATO","RAVA","RAZO","REAL","RECA","RECO","REDE","REDO","REGA","REGO",
       "REIS","RELA","REMO","RENA","RENO","REPA","RETO","REVA","REZA","REZO","RIBE","RICA","RICO","RIDA","RIDO","RIFA",
@@ -1124,19 +1124,36 @@
     }
 
     function loadLevel() {
-      const catPool = LEVELS_BY_CATEGORY[state.category] || LEVELS_BY_CATEGORY.geral;
-      const diffPool = catPool[state.difficulty] || catPool.facil;
-      const levelData = diffPool[state.levelIndex % diffPool.length];
+      const pool = getCategoryWordPool(state.category);
+      let usedList = getUsedWordsForCategory(state.category);
 
+      // Filtra apenas palavras ainda não jogadas nesta categoria
+      let available = pool.filter((item) => !usedList.includes(normalizeText(item.keyword)));
+
+      // Se todas as palavras da categoria já foram concluídas, avisa e reinicia o ciclo
+      if (available.length === 0) {
+        resetUsedWordsForCategory(state.category);
+        usedList = [];
+        available = [...pool];
+        showFeedback("🎉 Ciclo completo! Todas as palavras da categoria foram liberadas novamente.", "text-emerald-300");
+      }
+
+      // Sorteia uma palavra inédita da categoria
+      const levelData = available[Math.floor(Math.random() * available.length)];
       state.currentKeyword = normalizeText(levelData.keyword);
       state.currentClue = levelData.clue;
+
+      // Marca imediatamente como utilizada para nunca repetir
+      markWordAsUsed(state.category, state.currentKeyword);
+
       state.selectedIndices = [];
       state.foundWords = new Set();
       state.revealedPositions = new Set();
       state.hintsUsed = 0;
-      state.timer = state.difficulty === "facil" ? 120 : state.difficulty === "medio" ? 105 : 90;
+      state.timer = state.difficulty === "facil" ? 150 : state.difficulty === "medio" ? 120 : 100;
 
-      const shuffled = shuffleArray(levelData.letters);
+      // Embaralha exatamente as 8 letras da palavra-chave
+      const shuffled = shuffleArray(state.currentKeyword.split(""));
       state.cubeLetters = shuffled.map((ch, idx) => ({
         id: idx,
         char: normalizeText(ch),
@@ -1194,10 +1211,11 @@
 
     function renderKeywordSlots() {
       elKeywordSlots.innerHTML = "";
+      elKeywordSlots.className = "flex flex-nowrap items-center justify-center gap-1 sm:gap-1.5 mt-1 w-full max-w-full px-0.5";
       for (let i = 0; i < state.currentKeyword.length; i++) {
         const slot = document.createElement("div");
         const isRevealed = state.revealedPositions.has(i);
-        slot.className = `cube-3d-white w-10 h-11 sm:w-11 sm:h-12 text-xl sm:text-2xl ${
+        slot.className = `cube-3d-white w-9 h-10 sm:w-10 sm:h-11 text-base sm:text-xl shrink ${
           isRevealed ? "revealed-hint animate-pop" : "empty-slot"
         }`;
         slot.textContent = isRevealed ? state.currentKeyword[i] : "";
@@ -1207,6 +1225,7 @@
 
     function renderAssemblyArea() {
       elAssemblyArea.innerHTML = "";
+      elAssemblyArea.className = "w-full min-h-[54px] flex flex-nowrap items-center justify-center gap-1 sm:gap-1.5 px-1.5 py-1.5 rounded-2xl bg-slate-900/30 border border-white/15 backdrop-blur-sm overflow-x-auto";
       if (state.selectedIndices.length === 0) {
         const hint = document.createElement("span");
         hint.className = "text-xs text-white/55 font-medium";
@@ -1218,7 +1237,7 @@
       state.selectedIndices.forEach((cubeIdx, pos) => {
         const item = state.cubeLetters[cubeIdx];
         const cube = document.createElement("button");
-        cube.className = "cube-3d-white w-10 h-11 sm:w-11 sm:h-12 text-xl font-black animate-pop";
+        cube.className = "cube-3d-white w-9 h-10 sm:w-10 sm:h-11 text-base sm:text-lg font-black shrink animate-pop";
         cube.textContent = item.char;
         cube.addEventListener("click", () => {
           AudioEngine.tap();
@@ -1233,9 +1252,10 @@
 
     function renderLetterCubes() {
       elLetterCubes.innerHTML = "";
+      elLetterCubes.className = "w-full flex flex-nowrap items-center justify-center gap-1 sm:gap-1.5 py-0.5 px-0.5";
       state.cubeLetters.forEach((item, idx) => {
         const btn = document.createElement("button");
-        btn.className = `cube-3d-orange w-12 h-13 py-3 text-2xl ${item.used ? "used" : ""}`;
+        btn.className = `cube-3d-orange w-10 h-11 sm:w-11 sm:h-12 text-lg sm:text-xl shrink ${item.used ? "used" : ""}`;
         btn.textContent = item.char;
         btn.addEventListener("click", () => {
           if (item.used) return;

@@ -1,4 +1,5 @@
-<!-- ... existing code ... -->
+<!DOCTYPE html>
+<html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
@@ -7,10 +8,21 @@
     <meta name="apple-mobile-web-app-title" content="GLO">
     <meta name="format-detection" content="telephone=no">
     <meta name="theme-color" content="#020608">
-    <title>GLO - Arcade Neon</title>
-<!-- ... existing code ... -->
+    <title>GLO - Jogo Arcade Neon</title>
+    <style>
+        :root {
+            --bg-dark: #020608;
+            --neon-cyan: #00f5ff;
+            --neon-cyan-dim: rgba(0, 245, 255, 0.25);
+            --neon-white: #ffffff;
+            --danger-red: #ff2a5f;
+            --app-height: 100dvh;
+        }
+
         * {
             box-sizing: border-box;
+            margin: 0;
+            padding: 0;
             user-select: none;
             -webkit-user-select: none;
             -webkit-touch-callout: none;
@@ -20,8 +32,6 @@
         html, body {
             position: fixed;
             inset: 0;
-            margin: 0;
-            padding: 0;
             width: 100%;
             height: 100vh;
             height: -webkit-fill-available;
@@ -29,247 +39,1263 @@
             height: var(--app-height, 100dvh);
             background-color: var(--bg-dark);
             color: var(--neon-white);
-            font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, sans-serif;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
             overflow: hidden;
             overscroll-behavior: none;
             touch-action: none;
-            display: flex;
-            flex-direction: column;
-            padding-top: env(safe-area-inset-top, 0px);
-            padding-left: env(safe-area-inset-left, 0px);
-            padding-right: env(safe-area-inset-right, 0px);
-            padding-bottom: env(safe-area-inset-bottom, 0px);
         }
-        /* Controles Touch semi-transparentes (iOS Safari) */
-        .touch-btn {
-            background: rgba(0, 245, 255, 0.14);
-            border: 2px solid rgba(0, 245, 255, 0.65);
-            color: #ffffff;
-            border-radius: 16px;
-            box-shadow: 0 0 14px rgba(0, 245, 255, 0.25), inset 0 0 8px rgba(0, 245, 255, 0.15);
-            backdrop-filter: blur(6px);
-            -webkit-backdrop-filter: blur(6px);
-            transition: transform 0.08s ease, background 0.12s ease, box-shadow 0.12s ease;
+
+        /* Canvas em tela cheia */
+        #gameCanvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            display: block;
+            touch-action: none;
+            z-index: 1;
+        }
+
+        /* HUD Superior */
+        #hud {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 20;
             display: flex;
             align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: max(8px, env(safe-area-inset-top, 8px)) max(12px, env(safe-area-inset-right, 12px)) 6px max(12px, env(safe-area-inset-left, 12px));
+            pointer-events: none;
+        }
+
+        #hud.hidden {
+            display: none;
+        }
+
+        .hud-group {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            pointer-events: auto;
+        }
+
+        .hud-pill {
+            background: rgba(2, 14, 20, 0.72);
+            border: 1.5px solid rgba(0, 245, 255, 0.48);
+            border-radius: 12px;
+            padding: 6px 10px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            box-shadow: 0 0 12px rgba(0, 245, 255, 0.16);
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            color: #d6fbff;
+            white-space: nowrap;
+        }
+
+        .hud-pill strong {
+            color: #ffffff;
+            text-shadow: 0 0 8px rgba(0, 245, 255, 0.7);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .hud-btn {
+            background: rgba(2, 14, 20, 0.78);
+            border: 1.5px solid rgba(0, 245, 255, 0.58);
+            border-radius: 12px;
+            color: #d6fbff;
+            min-width: 40px;
+            min-height: 40px;
+            padding: 6px 10px;
+            display: inline-flex;
+            align-items: center;
             justify-content: center;
+            font-size: 11px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
             cursor: pointer;
-            min-width: 58px;
-            min-height: 58px;
-            touch-action: none;
+            touch-action: manipulation;
+            transition: transform 0.08s ease, background 0.12s ease;
         }
 
-        .touch-btn:active,
-        .touch-btn.is-pressed {
-            background: rgba(0, 245, 255, 0.42);
-            box-shadow: 0 0 22px rgba(0, 245, 255, 0.9), inset 0 0 12px rgba(255, 255, 255, 0.4);
-            transform: scale(0.92);
+        .hud-btn:active {
+            transform: scale(0.93);
+            background: rgba(0, 245, 255, 0.28);
         }
 
-        /* Layout fixo e compacto do D-Pad em Retrato (iPhone 7 Plus 414x736) */
+        .lives-container {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .life-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 2px;
+            background: #ffffff;
+            box-shadow: 0 0 8px var(--neon-cyan), 0 0 14px var(--neon-cyan);
+            transition: opacity 0.2s ease, transform 0.2s ease;
+        }
+
+        .life-dot.lost {
+            background: rgba(255, 255, 255, 0.18);
+            box-shadow: none;
+            transform: scale(0.75);
+        }
+
+        /* Overlays (Início, Vitória, Fim de Jogo) */
+        .overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 30;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: max(20px, env(safe-area-inset-top, 20px)) 20px max(24px, env(safe-area-inset-bottom, 24px)) 20px;
+            background: radial-gradient(circle at center, rgba(0, 34, 44, 0.58) 0%, rgba(2, 6, 8, 0.9) 75%);
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
+        }
+
+        .overlay.hidden {
+            display: none;
+        }
+
+        .logo-wrapper {
+            width: min(320px, 82vw);
+            margin-bottom: 18px;
+            filter: drop-shadow(0 0 16px rgba(0, 245, 255, 0.65));
+        }
+
+        .overlay-title {
+            font-size: clamp(28px, 6vw, 44px);
+            font-weight: 900;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: #ffffff;
+            text-shadow: 0 0 12px var(--neon-cyan), 0 0 28px rgba(0, 245, 255, 0.65);
+            margin-bottom: 10px;
+        }
+
+        .overlay-title.danger {
+            color: #ffe3ea;
+            text-shadow: 0 0 12px var(--danger-red), 0 0 28px rgba(255, 42, 95, 0.7);
+        }
+
+        .overlay-sub {
+            font-size: 14px;
+            line-height: 1.5;
+            color: rgba(214, 251, 255, 0.88);
+            max-width: 340px;
+            margin-bottom: 22px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(110px, 1fr));
+            gap: 10px;
+            margin-bottom: 24px;
+            width: min(300px, 88vw);
+        }
+
+        .stat-box {
+            background: rgba(2, 16, 22, 0.8);
+            border: 1.5px solid rgba(0, 245, 255, 0.42);
+            border-radius: 14px;
+            padding: 10px 12px;
+        }
+
+        .stat-label {
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: rgba(0, 245, 255, 0.82);
+            margin-bottom: 4px;
+        }
+
+        .stat-value {
+            font-size: 20px;
+            font-weight: 800;
+            color: #ffffff;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .btn-neon {
+            background: linear-gradient(180deg, rgba(0, 245, 255, 0.28) 0%, rgba(0, 145, 175, 0.35) 100%);
+            border: 2px solid var(--neon-cyan);
+            color: #ffffff;
+            border-radius: 16px;
+            padding: 14px 44px;
+            min-height: 52px;
+            font-size: 17px;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 0.14em;
+            cursor: pointer;
+            box-shadow: 0 0 20px rgba(0, 245, 255, 0.42), inset 0 0 12px rgba(255, 255, 255, 0.22);
+            transition: transform 0.08s ease, box-shadow 0.12s ease, background 0.12s ease;
+            touch-action: manipulation;
+        }
+
+        .btn-neon:active {
+            transform: scale(0.95);
+            background: rgba(0, 245, 255, 0.5);
+            box-shadow: 0 0 28px rgba(0, 245, 255, 0.9);
+        }
+
+        .controls-hint {
+            margin-top: 18px;
+            font-size: 12px;
+            line-height: 1.5;
+            color: rgba(214, 251, 255, 0.72);
+            max-width: 320px;
+        }
+
+        .controls-hint strong {
+            color: #ffffff;
+        }
+
+        /* D-Pad Touch Controls */
         #touchControls {
             position: fixed;
             left: 50%;
             bottom: max(12px, env(safe-area-inset-bottom, 12px));
             transform: translateX(-50%);
-            padding: 0;
+            z-index: 25;
             pointer-events: auto;
         }
 
-        /* Adaptação para telas horizontais (iPhone 7 Plus landscape 736x414) */
+        #touchControls.hidden {
+            display: none;
+        }
+
+        .touch-pad {
+            display: grid;
+            grid-template-columns: repeat(3, 58px);
+            grid-template-rows: repeat(2, 54px);
+            gap: 8px;
+        }
+
+        .touch-btn {
+            background: rgba(0, 245, 255, 0.12);
+            border: 2px solid rgba(0, 245, 255, 0.62);
+            border-radius: 15px;
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            box-shadow: 0 0 12px rgba(0, 245, 255, 0.22), inset 0 0 8px rgba(0, 245, 255, 0.14);
+            touch-action: none;
+            transition: transform 0.06s ease, background 0.08s ease;
+        }
+
+        .touch-btn:active,
+        .touch-btn.is-pressed {
+            background: rgba(0, 245, 255, 0.44);
+            box-shadow: 0 0 22px rgba(0, 245, 255, 0.9), inset 0 0 10px rgba(255, 255, 255, 0.4);
+            transform: scale(0.92);
+        }
+
+        /* Ajuste fino para paisagem (ex: iPhone 7 Plus 736x414) */
         @media (orientation: landscape) and (max-height: 520px) {
-            #hud {
-                padding-top: 0.35rem;
-                padding-bottom: 0.15rem;
-            }
             #touchControls {
                 left: auto;
                 transform: none;
                 right: max(14px, env(safe-area-inset-right, 14px));
                 bottom: max(12px, env(safe-area-inset-bottom, 12px));
-                padding: 0;
             }
             .touch-pad {
-                width: 156px;
+                grid-template-columns: repeat(3, 48px);
+                grid-template-rows: repeat(2, 46px);
                 gap: 6px;
             }
-            .touch-btn {
-                min-width: 48px;
-                min-height: 48px;
-                height: 48px;
+            .hud-pill {
+                padding: 4px 8px;
+                font-size: 11px;
+            }
+            .hud-btn {
+                min-width: 36px;
+                min-height: 36px;
+                padding: 4px 8px;
             }
         }
-<!-- ... existing code ... -->
-            <!-- Botão Som -->
-            <button id="btnSound" class="hud-pill rounded-xl min-w-[44px] min-h-[44px] p-2.5 flex items-center justify-center text-cyan-200 hover:text-white hover:border-cyan-300 transition cursor-pointer" title="Ligar/Desligar Som" aria-label="Som">
-                <svg id="iconSoundOn" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-<!-- ... existing code ... -->
-            <!-- Botão Reiniciar -->
-            <button id="btnRestartHud" class="hud-pill rounded-xl min-h-[44px] px-3.5 py-2 text-xs font-bold uppercase tracking-wider text-cyan-200 hover:text-white hover:border-cyan-300 transition cursor-pointer" title="Reiniciar Fase">
-                Reiniciar
-            </button>
-        </div>
-    </header>
-<!-- ... existing code ... -->
-            <button id="btnStart" class="btn-neon min-h-[52px] px-12 py-3.5 text-lg sm:text-xl">
-                Jogar
-            </button>
+    </style>
+</head>
+<body>
 
-            <div class="mt-5 text-[11px] sm:text-xs text-cyan-200/80 max-w-sm leading-relaxed">
-                Deslize o dedo na tela ou use os botões de seta.<br>
-                No PC, use as <strong class="text-white">Setas</strong> ou <strong class="text-white">WASD</strong>.
+    <!-- Canvas Principal -->
+    <canvas id="gameCanvas" aria-label="Área do jogo GLO"></canvas>
+
+    <!-- HUD Superior -->
+    <header id="hud" class="hidden">
+        <div class="hud-group">
+            <div class="hud-pill" title="Fase atual">
+                <span>FASE</span>
+                <strong id="hudLevel">1</strong>
+            </div>
+            <div class="hud-pill" title="Blocos acesos">
+                <strong id="hudBlocks">0/0</strong>
+            </div>
+            <div class="hud-pill" title="Tempo decorrido">
+                <strong id="hudTime">00:00</strong>
             </div>
         </div>
-<!-- ... existing code ... -->
-    <!-- Controles Touch na Parte Inferior (Mobile/Tablet ou clique) -->
-    <footer id="touchControls" class="relative z-20 pb-3 pt-1 flex items-center justify-center hidden">
-        <div class="touch-pad grid grid-cols-3 gap-2.5 w-52 sm:w-56">
+
+        <div class="hud-group">
+            <div class="hud-pill" title="Vidas restantes">
+                <div id="hudLives" class="lives-container">
+                    <span class="life-dot"></span>
+                    <span class="life-dot"></span>
+                    <span class="life-dot"></span>
+                </div>
+            </div>
+            <button id="btnSound" class="hud-btn" type="button" aria-label="Ligar ou desligar som" title="Som">
+                <svg id="iconSoundOn" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                    <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                    <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+                </svg>
+                <svg id="iconSoundOff" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
+                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                    <line x1="23" y1="9" x2="17" y2="15"></line>
+                    <line x1="17" y1="9" x2="23" y2="15"></line>
+                </svg>
+            </button>
+            <button id="btnRestartHud" class="hud-btn" type="button" aria-label="Reiniciar fase">Reiniciar</button>
+        </div>
+    </header>
+
+    <!-- Tela Inicial -->
+    <section id="startScreen" class="overlay">
+        <div class="logo-wrapper" aria-label="Logo GLO">
+            <svg viewBox="0 0 360 165" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+                        <feGaussianBlur stdDeviation="5" result="blur" />
+                        <feMerge>
+                            <feMergeNode in="blur"/>
+                            <feMergeNode in="SourceGraphic"/>
+                        </feMerge>
+                    </filter>
+                    <clipPath id="oInnerClip">
+                        <circle cx="282" cy="82" r="46" />
+                    </clipPath>
+                </defs>
+                <!-- Fundo branco dentro do O -->
+                <circle cx="282" cy="82" r="46" fill="#ffffff" />
+                <!-- Mini-pirâmide neon e quadrado preto dentro do O -->
+                <g clip-path="url(#oInnerClip)">
+                    <!-- Fileira inferior de blocos escuros com borda ciano -->
+                    <rect x="234" y="102" width="24" height="24" fill="#041016" stroke="#00f5ff" stroke-width="2.5"/>
+                    <rect x="258" y="102" width="24" height="24" fill="#041016" stroke="#00f5ff" stroke-width="2.5"/>
+                    <rect x="282" y="102" width="24" height="24" fill="#041016" stroke="#00f5ff" stroke-width="2.5"/>
+                    <rect x="306" y="102" width="24" height="24" fill="#041016" stroke="#00f5ff" stroke-width="2.5"/>
+                    <!-- Segunda fileira -->
+                    <rect x="246" y="88" width="24" height="24" fill="#041016" stroke="#00f5ff" stroke-width="2.2"/>
+                    <rect x="270" y="88" width="24" height="24" fill="#041016" stroke="#00f5ff" stroke-width="2.2"/>
+                    <rect x="294" y="88" width="24" height="24" fill="#041016" stroke="#00f5ff" stroke-width="2.2"/>
+                    <!-- Quadrado preto (jogador) em destaque -->
+                    <rect x="267" y="64" width="30" height="30" fill="#000000" />
+                </g>
+                <!-- Letras G, L e anel do O em neon branco/ciano -->
+                <g filter="url(#glow)" fill="none" stroke="#ffffff" stroke-width="16" stroke-linecap="round" stroke-linejoin="round">
+                    <!-- G -->
+                    <path d="M 118 48 A 48 48 0 1 0 124 88 L 86 88" />
+                    <!-- L -->
+                    <path d="M 164 34 L 164 130 L 210 130" />
+                    <!-- O -->
+                    <circle cx="282" cy="82" r="48" />
+                </g>
+            </svg>
+        </div>
+        <p class="overlay-sub">
+            Acenda todos os blocos neon da pirâmide e desvie dos pulsos vermelhos que percorrem a grade.
+        </p>
+        <button id="btnStart" class="btn-neon" type="button">Jogar</button>
+        <div class="controls-hint">
+            No celular: deslize o dedo na tela ou use os botões.<br>
+            No PC: use as <strong>Setas</strong> ou <strong>WASD</strong>.
+        </div>
+    </section>
+
+    <!-- Tela de Vitória de Fase -->
+    <section id="victoryScreen" class="overlay hidden">
+        <h2 class="overlay-title">Fase Concluída!</h2>
+        <p class="overlay-sub" id="victorySub">A pirâmide inteira brilhou em neon.</p>
+        <div class="stats-grid">
+            <div class="stat-box">
+                <div class="stat-label">Fase</div>
+                <div class="stat-value" id="vicLevel">1</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-label">Tempo</div>
+                <div class="stat-value" id="vicTime">00:00</div>
+            </div>
+        </div>
+        <button id="btnNextLevel" class="btn-neon" type="button">Próxima Fase</button>
+    </section>
+
+    <!-- Tela de Fim de Jogo -->
+    <section id="gameOverScreen" class="overlay hidden">
+        <h2 class="overlay-title danger">Fim de Jogo</h2>
+        <p class="overlay-sub">Os pulsos vermelhos interromperam a energia da pirâmide.</p>
+        <div class="stats-grid">
+            <div class="stat-box">
+                <div class="stat-label">Fase Alcançada</div>
+                <div class="stat-value" id="goLevel">1</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-label">Blocos Acesos</div>
+                <div class="stat-value" id="goBlocks">0</div>
+            </div>
+        </div>
+        <button id="btnRetry" class="btn-neon" type="button">Reiniciar</button>
+    </section>
+
+    <!-- Controles Touch (D-Pad) -->
+    <footer id="touchControls" class="hidden" aria-label="Controles direcionais">
+        <div class="touch-pad">
             <div></div>
-            <button class="touch-btn h-14" data-dir="up" aria-label="Mover para cima">
-                <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"></polyline></svg>
+            <button class="touch-btn" type="button" data-dir="up" aria-label="Cima">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"></polyline></svg>
             </button>
             <div></div>
-            <button class="touch-btn h-14" data-dir="left" aria-label="Mover para esquerda">
-                <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+            <button class="touch-btn" type="button" data-dir="left" aria-label="Esquerda">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
             </button>
-            <button class="touch-btn h-14" data-dir="down" aria-label="Mover para baixo">
-                <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            <button class="touch-btn" type="button" data-dir="down" aria-label="Baixo">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
             </button>
-            <button class="touch-btn h-14" data-dir="right" aria-label="Mover para direita">
-                <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+            <button class="touch-btn" type="button" data-dir="right" aria-label="Direita">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
             </button>
         </div>
     </footer>
-<!-- ... existing code ... -->
+
+    <script>
+    (function () {
+        'use strict';
+
+        // ============================================================
+        // 1. MOTOR DE ÁUDIO SEGURO (Web Audio API)
+        // ============================================================
+        const SoundEngine = {
+            ctx: null,
+            enabled: true,
+            unlocked: false,
+
+            init() {
+                if (this.ctx) return true;
+                try {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    if (!AudioCtx) return false;
+                    this.ctx = new AudioCtx();
+                    return true;
+                } catch (_) {
+                    return false;
+                }
+            },
+
+            unlock() {
+                try {
+                    if (!this.init()) return;
+                    if (this.ctx.state === 'suspended') {
+                        this.ctx.resume().catch(() => {});
+                    }
+                    if (!this.unlocked) {
+                        const buf = this.ctx.createBuffer(1, 1, 22050);
+                        const src = this.ctx.createBufferSource();
+                        src.buffer = buf;
+                        src.connect(this.ctx.destination);
+                        src.start(0);
+                        this.unlocked = true;
+                    }
+                } catch (_) {
+                    // Ignora falhas silenciosamente em navegadores restritivos
+                }
+            },
+
+            playTone(freq, type, duration, gainVal, endFreq) {
+                if (!this.enabled) return;
+                try {
+                    if (!this.init()) return;
+                    if (this.ctx.state === 'suspended') {
+                        this.ctx.resume().catch(() => {});
+                    }
+                    const now = this.ctx.currentTime;
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = type;
+                    osc.frequency.setValueAtTime(freq, now);
+                    if (typeof endFreq === 'number') {
+                        osc.frequency.exponentialRampToValueAtTime(Math.max(40, endFreq), now + duration);
+                    }
+                    gain.gain.setValueAtTime(gainVal, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + duration + 0.02);
+                } catch (_) {
+                    // Nunca quebra o jogo se o áudio falhar
+                }
+            },
+
+            step() { this.playTone(320, 'sine', 0.06, 0.07, 420); },
+            light() { this.playTone(540, 'triangle', 0.11, 0.1, 880); },
+            hit() { this.playTone(170, 'sawtooth', 0.28, 0.14, 55); },
+            win() {
+                this.playTone(523.25, 'triangle', 0.16, 0.12);
+                setTimeout(() => this.playTone(659.25, 'triangle', 0.16, 0.12), 90);
+                setTimeout(() => this.playTone(783.99, 'triangle', 0.26, 0.14), 180);
+                setTimeout(() => this.playTone(1046.5, 'sine', 0.38, 0.14), 280);
+            },
+            gameOver() {
+                this.playTone(260, 'sawtooth', 0.22, 0.11, 180);
+                setTimeout(() => this.playTone(165, 'sawtooth', 0.35, 0.12, 90), 180);
+            }
+        };
+
+        // ============================================================
+        // 2. CONFIGURAÇÃO DAS FASES (Pirâmides Progressivas)
+        // ============================================================
+        const LEVELS = [
+            { rows: 4, enemyCount: 1, enemySpeed: 1.45, spawnInterval: 2.2 },
+            { rows: 5, enemyCount: 2, enemySpeed: 1.75, spawnInterval: 1.85 },
+            { rows: 6, enemyCount: 3, enemySpeed: 2.05, spawnInterval: 1.55 },
+            { rows: 7, enemyCount: 4, enemySpeed: 2.35, spawnInterval: 1.3 },
+            { rows: 7, enemyCount: 5, enemySpeed: 2.75, spawnInterval: 1.1 }
+        ];
+
+        // ============================================================
+        // 3. REFERÊNCIAS DO DOM E ESTADO DO JOGO
+        // ============================================================
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d', { alpha: false });
+
+        const hud = document.getElementById('hud');
+        const hudLevel = document.getElementById('hudLevel');
+        const hudBlocks = document.getElementById('hudBlocks');
+        const hudTime = document.getElementById('hudTime');
+        const hudLives = document.getElementById('hudLives');
+
+        const startScreen = document.getElementById('startScreen');
+        const victoryScreen = document.getElementById('victoryScreen');
+        const gameOverScreen = document.getElementById('gameOverScreen');
+        const touchControls = document.getElementById('touchControls');
+
+        const btnStart = document.getElementById('btnStart');
+        const btnNextLevel = document.getElementById('btnNextLevel');
+        const btnRetry = document.getElementById('btnRetry');
+        const btnRestartHud = document.getElementById('btnRestartHud');
+        const btnSound = document.getElementById('btnSound');
+        const iconSoundOn = document.getElementById('iconSoundOn');
+        const iconSoundOff = document.getElementById('iconSoundOff');
+
+        const vicLevel = document.getElementById('vicLevel');
+        const vicTime = document.getElementById('vicTime');
+        const victorySub = document.getElementById('victorySub');
+        const goLevel = document.getElementById('goLevel');
+        const goBlocks = document.getElementById('goBlocks');
+
+        let gameState = 'menu'; // 'menu' | 'playing' | 'victory' | 'gameover'
+        let viewW = window.innerWidth || 414;
+        let viewH = window.innerHeight || 736;
+        let dpr = 1;
+
+        let currentLevelIndex = 0;
+        let lives = 3;
+        let elapsedTime = 0;
+        let totalBlocksLitAllTime = 0;
+
+        // Geometria da pirâmide
+        let blockSize = 44;
+        let blockGap = 4;
+        let centerX = viewW / 2;
+        let originY = 120;
+        let grid = [];        // grid[row] = array de blocos daquela linha
+        let totalBlocks = 0;
+        let litBlocks = 0;
+
+        // Jogador
+        const player = {
+            row: 0,
+            col: 0,
+            x: 0,
+            y: 0,
+            targetX: 0,
+            targetY: 0,
+            invulnerable: 0,
+            pulse: 0
+        };
+
+        // Inimigos / Pulsos vermelhos
+        let enemies = [];
+        let spawnTimer = 0;
+
+        // Partículas e tremor de câmera
+        let particles = [];
+        let shakeTime = 0;
+        let shakeIntensity = 0;
+        let bgTime = 0;
+
+        // ============================================================
+        // 4. VIEWPORT E REDIMENSIONAMENTO NÍTIDO (devicePixelRatio)
+        // ============================================================
+        function getViewportSize() {
+            const vv = window.visualViewport;
+            const w = Math.max(240, Math.round(window.innerWidth || (vv ? vv.width : 414)));
+            const h = Math.max(240, Math.round((vv && vv.height) ? vv.height : (window.innerHeight || 736)));
+            return { w, h };
+        }
+
         function computePyramidLayout(w, h) {
             const cfg = LEVELS[currentLevelIndex] || LEVELS[0];
             const rows = cfg.rows;
             const maxCols = rows * 2 - 1;
             const isCompactLandscape = w > h && h < 520;
 
-            // Reservar espaço real para HUD superior e D-Pad sem cobrir os blocos
-            const topReserved = isCompactLandscape ? 54 : 74;
-            const bottomReserved = isCompactLandscape ? 20 : 148;
-            const usableH = Math.max(180, h - topReserved - bottomReserved);
+            const topReserved = isCompactLandscape ? 52 : 70;
+            const bottomReserved = isCompactLandscape ? 16 : 150;
+            const usableH = Math.max(160, h - topReserved - bottomReserved);
 
-            const availableW = isCompactLandscape ? w * 0.66 : w * 0.94;
-            const availableH = usableH * 0.96;
+            const availableW = isCompactLandscape ? w * 0.64 : w * 0.94;
+            const availableH = usableH * 0.94;
 
             const sizeByW = (availableW - (maxCols - 1) * 4) / maxCols;
             const sizeByH = (availableH - (rows - 1) * 4) / rows;
-            blockSize = Math.max(24, Math.min(72, Math.floor(Math.min(sizeByW, sizeByH))));
+            blockSize = Math.max(22, Math.min(72, Math.floor(Math.min(sizeByW, sizeByH))));
             blockGap = Math.max(3, Math.floor(blockSize * 0.1));
 
             const totalH = rows * blockSize + (rows - 1) * blockGap;
-            centerX = isCompactLandscape ? w * 0.42 : w / 2;
+            centerX = isCompactLandscape ? w * 0.40 : w / 2;
             originY = Math.max(topReserved, topReserved + (usableH - totalH) / 2);
+
+            updateBlockCoordinates();
         }
-<!-- ... existing code ... -->
+
+        function getBlockCenter(row, col) {
+            const rowCount = row * 2 + 1;
+            const rowWidth = rowCount * blockSize + (rowCount - 1) * blockGap;
+            const startX = centerX - rowWidth / 2;
+            return {
+                x: startX + col * (blockSize + blockGap) + blockSize / 2,
+                y: originY + row * (blockSize + blockGap) + blockSize / 2
+            };
+        }
+
+        function updateBlockCoordinates() {
+            for (let r = 0; r < grid.length; r++) {
+                for (let c = 0; c < grid[r].length; c++) {
+                    const pos = getBlockCenter(r, c);
+                    grid[r][c].x = pos.x;
+                    grid[r][c].y = pos.y;
+                }
+            }
+            if (grid[player.row] && grid[player.row][player.col]) {
+                const pPos = getBlockCenter(player.row, player.col);
+                player.targetX = pPos.x;
+                player.targetY = pPos.y;
+                player.x = pPos.x;
+                player.y = pPos.y;
+            }
+            for (let i = 0; i < enemies.length; i++) {
+                const e = enemies[i];
+                if (grid[e.row] && grid[e.row][e.col]) {
+                    const ePos = getBlockCenter(e.row, e.col);
+                    e.x = ePos.x;
+                    e.y = ePos.y;
+                }
+            }
+        }
+
+        function resizeCanvas() {
+            const size = getViewportSize();
+            viewW = size.w;
+            viewH = size.h;
+            document.documentElement.style.setProperty('--app-height', `${viewH}px`);
+
+            dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+            canvas.width = Math.floor(viewW * dpr);
+            canvas.height = Math.floor(viewH * dpr);
+            canvas.style.width = `${viewW}px`;
+            canvas.style.height = `${viewH}px`;
+
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            computePyramidLayout(viewW, viewH);
+        }
+
+        // ============================================================
+        // 5. CONSTRUÇÃO DE FASE, JOGADOR, INIMIGOS E PARTÍCULAS
+        // ============================================================
+        function buildLevel(levelIndex) {
+            currentLevelIndex = Math.max(0, Math.min(LEVELS.length - 1, levelIndex));
+            const cfg = LEVELS[currentLevelIndex];
+
+            grid = [];
+            totalBlocks = 0;
+            litBlocks = 0;
+            enemies = [];
+            particles = [];
+            spawnTimer = 0.8;
+
+            for (let r = 0; r < cfg.rows; r++) {
+                const rowArr = [];
+                const count = r * 2 + 1;
+                for (let c = 0; c < count; c++) {
+                    rowArr.push({ row: r, col: c, lit: false, glow: 0, x: 0, y: 0 });
+                    totalBlocks++;
+                }
+                grid.push(rowArr);
+            }
+
+            // Posiciona jogador no topo da pirâmide
+            player.row = 0;
+            player.col = 0;
+            player.invulnerable = 1.0;
+
+            computePyramidLayout(viewW, viewH);
+
+            // Acende automaticamente o bloco inicial
+            lightBlock(0, 0, false);
+            updateHUD();
+        }
+
+        function lightBlock(row, col, playSound = true) {
+            const block = grid[row] && grid[row][col];
+            if (!block || block.lit) return;
+            block.lit = true;
+            block.glow = 1;
+            litBlocks++;
+            totalBlocksLitAllTime++;
+            if (playSound) SoundEngine.light();
+            spawnParticles(block.x, block.y, '#00f5ff', 10);
+            updateHUD();
+
+            if (litBlocks >= totalBlocks && gameState === 'playing') {
+                handleLevelVictory();
+            }
+        }
+
+        function spawnParticles(x, y, color, count) {
+            for (let i = 0; i < count; i++) {
+                const angle = Math.random() * Math.PI * 2;
+                const speed = 40 + Math.random() * 140;
+                particles.push({
+                    x,
+                    y,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed,
+                    life: 0.35 + Math.random() * 0.35,
+                    maxLife: 0.7,
+                    size: 2 + Math.random() * 3.5,
+                    color
+                });
+            }
+        }
+
+        function spawnEnemy() {
+            const cfg = LEVELS[currentLevelIndex];
+            if (enemies.length >= cfg.enemyCount || grid.length < 2) return;
+
+            // Nasce na base ou nas laterais inferiores longe do jogador
+            const row = Math.max(1, grid.length - 1);
+            const fromLeft = Math.random() < 0.5;
+            const col = fromLeft ? 0 : grid[row].length - 1;
+            const pos = getBlockCenter(row, col);
+
+            enemies.push({
+                row,
+                col,
+                x: pos.x,
+                y: pos.y,
+                moveTimer: 0,
+                speed: cfg.enemySpeed * (0.9 + Math.random() * 0.25),
+                radius: Math.max(8, blockSize * 0.28),
+                pulse: Math.random() * Math.PI * 2
+            });
+        }
+
+        function triggerHaptic(pattern) {
+            try {
+                if (navigator && typeof navigator.vibrate === 'function') {
+                    navigator.vibrate(pattern);
+                }
+            } catch (_) {
+                // Ignora caso não suportado
+            }
+        }
+
+        function tryMove(dir) {
+            if (gameState !== 'playing') return;
+
+            let nextRow = player.row;
+            let nextCol = player.col;
+
+            if (dir === 'up') {
+                nextRow = player.row - 1;
+                nextCol = player.col - 1;
+            } else if (dir === 'down') {
+                nextRow = player.row + 1;
+                nextCol = player.col + 1;
+            } else if (dir === 'left') {
+                nextCol = player.col - 1;
+            } else if (dir === 'right') {
+                nextCol = player.col + 1;
+            } else {
+                return;
+            }
+
+            if (nextRow < 0 || nextRow >= grid.length) return;
+            const maxCol = grid[nextRow].length - 1;
+            // Garante alinhamento suave ao subir/descer nas bordas da pirâmide
+            nextCol = Math.max(0, Math.min(maxCol, nextCol));
+
+            if (nextRow === player.row && nextCol === player.col) return;
+
+            player.row = nextRow;
+            player.col = nextCol;
+            const target = getBlockCenter(nextRow, nextCol);
+            player.targetX = target.x;
+            player.targetY = target.y;
+
+            const wasLit = grid[nextRow][nextCol].lit;
+            if (!wasLit) {
+                lightBlock(nextRow, nextCol, true);
+            } else {
+                SoundEngine.step();
+            }
+        }
+
         function handlePlayerHit() {
             if (player.invulnerable > 0 || gameState !== 'playing') return;
             lives--;
             SoundEngine.hit();
-            triggerHaptic([45, 35, 65]);
+            triggerHaptic([40, 30, 60]);
             shakeTime = 0.25;
             shakeIntensity = 8;
-            spawnParticles(player.x, player.y, '#ff2a5f', 24);
+            spawnParticles(player.x, player.y, '#ff2a5f', 22);
             updateHUD();
-<!-- ... existing code ... -->
-        /**
-         * Feedback tátil seguro para dispositivos móveis
-         */
-        function triggerHaptic(pattern = 14) {
-            try {
-                if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
-                    navigator.vibrate(pattern);
+
+            if (lives <= 0) {
+                gameState = 'gameover';
+                SoundEngine.gameOver();
+                goLevel.textContent = String(currentLevelIndex + 1);
+                goBlocks.textContent = String(totalBlocksLitAllTime);
+                touchControls.classList.add('hidden');
+                gameOverScreen.classList.remove('hidden');
+            } else {
+                player.invulnerable = 1.6;
+                // Empurra inimigos muito próximos para evitar perda dupla
+                enemies = enemies.filter(e => Math.hypot(e.x - player.x, e.y - player.y) > blockSize * 1.1);
+            }
+        }
+
+        function handleLevelVictory() {
+            gameState = 'victory';
+            SoundEngine.win();
+            triggerHaptic([20, 40, 20]);
+            vicLevel.textContent = String(currentLevelIndex + 1);
+            vicTime.textContent = formatTime(elapsedTime);
+            const isLast = currentLevelIndex >= LEVELS.length - 1;
+            victorySub.textContent = isLast
+                ? 'Você completou todas as pirâmides neon!'
+                : 'A pirâmide inteira brilhou em neon.';
+            btnNextLevel.textContent = isLast ? 'Jogar Novamente' : 'Próxima Fase';
+            touchControls.classList.add('hidden');
+            victoryScreen.classList.remove('hidden');
+        }
+
+        function startNewGame() {
+            SoundEngine.unlock();
+            lives = 3;
+            elapsedTime = 0;
+            totalBlocksLitAllTime = 0;
+            currentLevelIndex = 0;
+            startScreen.classList.add('hidden');
+            victoryScreen.classList.add('hidden');
+            gameOverScreen.classList.add('hidden');
+            hud.classList.remove('hidden');
+            touchControls.classList.remove('hidden');
+            gameState = 'playing';
+            buildLevel(0);
+        }
+
+        function restartCurrentLevel() {
+            SoundEngine.unlock();
+            if (gameState === 'gameover') {
+                startNewGame();
+                return;
+            }
+            lives = 3;
+            victoryScreen.classList.add('hidden');
+            gameOverScreen.classList.add('hidden');
+            hud.classList.remove('hidden');
+            touchControls.classList.remove('hidden');
+            gameState = 'playing';
+            buildLevel(currentLevelIndex);
+        }
+
+        function nextLevel() {
+            SoundEngine.unlock();
+            if (currentLevelIndex >= LEVELS.length - 1) {
+                startNewGame();
+                return;
+            }
+            victoryScreen.classList.add('hidden');
+            hud.classList.remove('hidden');
+            touchControls.classList.remove('hidden');
+            gameState = 'playing';
+            buildLevel(currentLevelIndex + 1);
+        }
+
+        function formatTime(sec) {
+            const total = Math.max(0, Math.floor(sec));
+            const m = Math.floor(total / 60);
+            const s = total % 60;
+            return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+        }
+
+        function updateHUD() {
+            hudLevel.textContent = String(currentLevelIndex + 1);
+            hudBlocks.textContent = `${litBlocks}/${totalBlocks}`;
+            hudTime.textContent = formatTime(elapsedTime);
+            const dots = hudLives.querySelectorAll('.life-dot');
+            dots.forEach((dot, idx) => {
+                dot.classList.toggle('lost', idx >= lives);
+            });
+        }
+
+        // ============================================================
+        // 6. ATUALIZAÇÃO E RENDERIZAÇÃO (deltaTime limitado)
+        // ============================================================
+        function update(dt) {
+            bgTime += dt;
+            if (shakeTime > 0) {
+                shakeTime = Math.max(0, shakeTime - dt);
+            }
+
+            // Partículas sempre animam
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.life -= dt;
+                if (p.life <= 0) {
+                    particles.splice(i, 1);
+                    continue;
                 }
-            } catch (_) {
-                // Ignora silenciosamente em navegadores sem suporte
+                p.x += p.vx * dt;
+                p.y += p.vy * dt;
+                p.vx *= 0.94;
+                p.vy *= 0.94;
             }
-        }
 
-        /**
-         * Sincroniza a altura real da viewport no iOS Safari (window.visualViewport)
-         * evitando barras vazias ou rolagem indesejada.
-         */
-        function syncViewportHeight() {
-            const vh = window.visualViewport ? window.visualViewport.height : window.innerHeight;
-            document.documentElement.style.setProperty('--app-height', `${Math.round(vh)}px`);
-            if (typeof resizeCanvas === 'function') {
-                resizeCanvas();
+            if (gameState !== 'playing') return;
+
+            elapsedTime += dt;
+            hudTime.textContent = formatTime(elapsedTime);
+
+            // Movimento suave do jogador
+            const lerp = Math.min(1, dt * 18);
+            player.x += (player.targetX - player.x) * lerp;
+            player.y += (player.targetY - player.y) * lerp;
+            player.pulse += dt * 5;
+            if (player.invulnerable > 0) {
+                player.invulnerable = Math.max(0, player.invulnerable - dt);
             }
-        }
 
-        if (window.visualViewport) {
-            window.visualViewport.addEventListener('resize', syncViewportHeight);
-            window.visualViewport.addEventListener('scroll', syncViewportHeight);
-        }
-        window.addEventListener('resize', syncViewportHeight);
-        window.addEventListener('orientationchange', () => {
-            setTimeout(syncViewportHeight, 120);
-        });
-        syncViewportHeight();
-
-        // Desbloqueio seguro de AudioContext no primeiro toque (iOS Safari)
-        function unlockIOSAudio() {
-            try {
-                SoundEngine.init();
-                if (SoundEngine.ctx && SoundEngine.ctx.state === 'suspended') {
-                    SoundEngine.ctx.resume();
+            // Brilho residual dos blocos
+            for (let r = 0; r < grid.length; r++) {
+                for (let c = 0; c < grid[r].length; c++) {
+                    const b = grid[r][c];
+                    if (b.glow > 0) {
+                        b.glow = Math.max(0, b.glow - dt * 2.2);
+                    }
                 }
-            } catch (_) {
-                // Ignora caso o navegador bloqueie áudio inicialmente
+            }
+
+            // Spawn de pulsos vermelhos
+            const cfg = LEVELS[currentLevelIndex];
+            spawnTimer -= dt;
+            if (spawnTimer <= 0) {
+                spawnEnemy();
+                spawnTimer = cfg.spawnInterval;
+            }
+
+            // Atualização dos pulsos vermelhos
+            for (let i = 0; i < enemies.length; i++) {
+                const e = enemies[i];
+                e.pulse += dt * 8;
+                e.moveTimer += dt * e.speed;
+
+                if (e.moveTimer >= 1) {
+                    e.moveTimer = 0;
+                    const candidates = [];
+                    const r = e.row;
+                    const c = e.col;
+
+                    if (c - 1 >= 0) candidates.push({ r, c: c - 1 });
+                    if (c + 1 < grid[r].length) candidates.push({ r, c: c + 1 });
+                    if (r - 1 >= 0) {
+                        candidates.push({ r: r - 1, c: Math.max(0, Math.min(grid[r - 1].length - 1, c - 1)) });
+                    }
+                    if (r + 1 < grid.length) {
+                        candidates.push({ r: r + 1, c: Math.max(0, Math.min(grid[r + 1].length - 1, c + 1)) });
+                    }
+
+                    if (candidates.length > 0) {
+                        // Escolhe com leve tendência a perseguir o jogador
+                        candidates.sort((a, b) => {
+                            const da = Math.abs(a.r - player.row) + Math.abs(a.c - player.col);
+                            const db = Math.abs(b.r - player.row) + Math.abs(b.c - player.col);
+                            return da - db;
+                        });
+                        const pick = Math.random() < 0.58
+                            ? candidates[0]
+                            : candidates[Math.floor(Math.random() * candidates.length)];
+                        e.row = pick.r;
+                        e.col = pick.c;
+                    }
+                }
+
+                const eTarget = getBlockCenter(e.row, e.col);
+                e.x += (eTarget.x - e.x) * Math.min(1, dt * 10);
+                e.y += (eTarget.y - e.y) * Math.min(1, dt * 10);
+
+                // Colisão precisa
+                const dist = Math.hypot(e.x - player.x, e.y - player.y);
+                if (dist < blockSize * 0.42) {
+                    handlePlayerHit();
+                    break;
+                }
             }
         }
-        window.addEventListener('touchstart', unlockIOSAudio, { once: true, passive: true });
-        window.addEventListener('mousedown', unlockIOSAudio, { once: true, passive: true });
 
-        // Evita zoom por toque duplo (double-tap) no iOS Safari
-        let lastTouchEndTime = 0;
-        document.addEventListener('touchend', (e) => {
-            const now = Date.now();
-            if (now - lastTouchEndTime <= 300) {
-                e.preventDefault();
+        function drawPerspectiveGrid() {
+            // Fundo gradiente escuro
+            const grad = ctx.createRadialGradient(viewW / 2, viewH * 0.42, 20, viewW / 2, viewH * 0.5, Math.max(viewW, viewH) * 0.78);
+            grad.addColorStop(0, '#07222b');
+            grad.addColorStop(0.55, '#030d12');
+            grad.addColorStop(1, '#010305');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, viewW, viewH);
+
+            // Grade em perspectiva neon sutil
+            ctx.save();
+            ctx.strokeStyle = 'rgba(0, 245, 255, 0.12)';
+            ctx.lineWidth = 1;
+
+            const horizonY = viewH * 0.24;
+            const vanishX = viewW / 2;
+            const verticalLines = 14;
+            for (let i = -verticalLines; i <= verticalLines; i++) {
+                const bottomX = vanishX + i * (viewW * 0.085);
+                ctx.beginPath();
+                ctx.moveTo(vanishX + i * (viewW * 0.025), horizonY);
+                ctx.lineTo(bottomX, viewH);
+                ctx.stroke();
             }
-            lastTouchEndTime = now;
+
+            const offset = (bgTime * 22) % 40;
+            for (let y = horizonY; y < viewH; y += 26) {
+                const py = y + offset * ((y - horizonY) / (viewH - horizonY + 1));
+                ctx.beginPath();
+                ctx.moveTo(0, py);
+                ctx.lineTo(viewW, py);
+                ctx.stroke();
+            }
+            ctx.restore();
+        }
+
+        function draw() {
+            ctx.save();
+            if (shakeTime > 0) {
+                const sx = (Math.random() - 0.5) * shakeIntensity * 2;
+                const sy = (Math.random() - 0.5) * shakeIntensity * 2;
+                ctx.translate(sx, sy);
+            }
+
+            drawPerspectiveGrid();
+
+            // Desenha a pirâmide de blocos neon
+            const half = blockSize / 2;
+            for (let r = 0; r < grid.length; r++) {
+                for (let c = 0; c < grid[r].length; c++) {
+                    const b = grid[r][c];
+                    const x = b.x - half;
+                    const y = b.y - half;
+
+                    if (b.lit) {
+                        ctx.fillStyle = `rgba(0, 245, 255, ${0.26 + b.glow * 0.45})`;
+                        ctx.strokeStyle = '#ffffff';
+                        ctx.lineWidth = 2.2;
+                        ctx.shadowColor = '#00f5ff';
+                        ctx.shadowBlur = 14 + b.glow * 14;
+                    } else {
+                        ctx.fillStyle = 'rgba(3, 18, 25, 0.85)';
+                        ctx.strokeStyle = 'rgba(0, 245, 255, 0.62)';
+                        ctx.lineWidth = 1.6;
+                        ctx.shadowColor = '#00f5ff';
+                        ctx.shadowBlur = 5;
+                    }
+
+                    ctx.beginPath();
+                    ctx.rect(x, y, blockSize, blockSize);
+                    ctx.fill();
+                    ctx.stroke();
+                }
+            }
+            ctx.shadowBlur = 0;
+
+            // Desenha o jogador (quadrado preto com borda branca/ciano brilhante como no logo GLO)
+            if (gameState !== 'menu') {
+                const blink = player.invulnerable > 0 && Math.floor(player.invulnerable * 10) % 2 === 0;
+                if (!blink) {
+                    const pSize = blockSize * (0.64 + Math.sin(player.pulse) * 0.03);
+                    ctx.save();
+                    ctx.translate(player.x, player.y);
+                    ctx.shadowColor = '#00f5ff';
+                    ctx.shadowBlur = 18;
+                    ctx.fillStyle = '#020608';
+                    ctx.strokeStyle = '#ffffff';
+                    ctx.lineWidth = 3;
+                    ctx.fillRect(-pSize / 2, -pSize / 2, pSize, pSize);
+                    ctx.strokeRect(-pSize / 2, -pSize / 2, pSize, pSize);
+                    ctx.restore();
+                }
+            }
+
+            // Desenha os pulsos vermelhos (inimigos)
+            for (let i = 0; i < enemies.length; i++) {
+                const e = enemies[i];
+                const rad = e.radius * (0.9 + Math.sin(e.pulse) * 0.14);
+                ctx.save();
+                ctx.translate(e.x, e.y);
+                ctx.shadowColor = '#ff2a5f';
+                ctx.shadowBlur = 18;
+                ctx.fillStyle = '#ff2a5f';
+                ctx.beginPath();
+                ctx.arc(0, 0, rad, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = '#ffd6e0';
+                ctx.beginPath();
+                ctx.arc(0, 0, rad * 0.42, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+
+            // Desenha partículas
+            for (let i = 0; i < particles.length; i++) {
+                const p = particles[i];
+                const alpha = Math.max(0, p.life / p.maxLife);
+                ctx.globalAlpha = alpha;
+                ctx.fillStyle = p.color;
+                ctx.fillRect(p.x - p.size / 2, p.y - p.size / 2, p.size, p.size);
+            }
+            ctx.globalAlpha = 1;
+            ctx.restore();
+        }
+
+        // Loop principal com deltaTime limitado
+        let lastTime = performance.now();
+        function loop(now) {
+            const rawDt = (now - lastTime) / 1000;
+            lastTime = now;
+            const dt = Math.min(Math.max(rawDt, 0), 0.05);
+
+            update(dt);
+            draw();
+            requestAnimationFrame(loop);
+        }
+
+        // ============================================================
+        // 7. EVENTOS DE ENTRADA (Teclado, D-Pad sem duplicação e Swipe)
+        // ============================================================
+        const lastInputAt = { up: 0, down: 0, left: 0, right: 0 };
+        function triggerMoveDebounced(dir) {
+            const now = performance.now();
+            if (now - (lastInputAt[dir] || 0) < 60) return;
+            lastInputAt[dir] = now;
+            tryMove(dir);
+        }
+
+        window.addEventListener('keydown', (e) => {
+            if (gameState !== 'playing') {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    if (gameState === 'menu') startNewGame();
+                    else if (gameState === 'victory') nextLevel();
+                    else if (gameState === 'gameover') startNewGame();
+                }
+                return;
+            }
+            const key = e.key.toLowerCase();
+            if (key === 'arrowup' || key === 'w') { e.preventDefault(); triggerMoveDebounced('up'); }
+            else if (key === 'arrowdown' || key === 's') { e.preventDefault(); triggerMoveDebounced('down'); }
+            else if (key === 'arrowleft' || key === 'a') { e.preventDefault(); triggerMoveDebounced('left'); }
+            else if (key === 'arrowright' || key === 'd') { e.preventDefault(); triggerMoveDebounced('right'); }
         }, { passive: false });
 
-        // Controles Touch (D-Pad) com touchstart/touchmove/touchend e resposta instantânea
-        document.querySelectorAll('.touch-btn').forEach(btn => {
-            const handlePress = (e) => {
+        // D-Pad com pointerdown (fallback touchstart/mousedown) sem disparo duplicado
+        document.querySelectorAll('.touch-btn').forEach((btn) => {
+            const dir = btn.dataset.dir;
+            let active = false;
+
+            const press = (e) => {
                 e.preventDefault();
-                unlockIOSAudio();
-                triggerHaptic(12);
+                e.stopPropagation();
+                if (active) return;
+                active = true;
+                SoundEngine.unlock();
+                triggerHaptic(10);
                 btn.classList.add('is-pressed');
-                tryMove(btn.dataset.dir);
+                triggerMoveDebounced(dir);
             };
-            const handleMove = (e) => {
-                e.preventDefault();
-            };
-            const handleRelease = (e) => {
-                e.preventDefault();
+
+            const release = (e) => {
+                if (e) e.preventDefault();
+                active = false;
                 btn.classList.remove('is-pressed');
             };
 
-            btn.addEventListener('touchstart', handlePress, { passive: false });
-            btn.addEventListener('touchmove', handleMove, { passive: false });
-            btn.addEventListener('touchend', handleRelease, { passive: false });
-            btn.addEventListener('touchcancel', handleRelease, { passive: false });
-            btn.addEventListener('mousedown', handlePress);
-            btn.addEventListener('mouseup', handleRelease);
-            btn.addEventListener('mouseleave', () => btn.classList.remove('is-pressed'));
+            if (window.PointerEvent) {
+                btn.addEventListener('pointerdown', press, { passive: false });
+                btn.addEventListener('pointerup', release, { passive: false });
+                btn.addEventListener('pointercancel', release, { passive: false });
+                btn.addEventListener('pointerleave', release, { passive: false });
+            } else {
+                btn.addEventListener('touchstart', press, { passive: false });
+                btn.addEventListener('touchend', release, { passive: false });
+                btn.addEventListener('touchcancel', release, { passive: false });
+                btn.addEventListener('mousedown', press);
+                btn.addEventListener('mouseup', release);
+                btn.addEventListener('mouseleave', release);
+            }
         });
 
-        // Gestos de Swipe (deslizar o dedo) diretamente no Canvas
+        // Gestos de Swipe diretamente no Canvas
         let swipeStartX = 0;
         let swipeStartY = 0;
         let swipeActive = false;
-        const SWIPE_THRESHOLD = 24;
+        const SWIPE_THRESHOLD = 22;
 
         canvas.addEventListener('touchstart', (e) => {
             e.preventDefault();
+            SoundEngine.unlock();
             if (gameState !== 'playing' || !e.touches.length) return;
-            unlockIOSAudio();
             swipeStartX = e.touches[0].clientX;
             swipeStartY = e.touches[0].clientY;
             swipeActive = true;
@@ -280,14 +1306,13 @@
             if (!swipeActive || gameState !== 'playing' || !e.touches.length) return;
             const dx = e.touches[0].clientX - swipeStartX;
             const dy = e.touches[0].clientY - swipeStartY;
-
             if (Math.hypot(dx, dy) >= SWIPE_THRESHOLD) {
                 swipeActive = false;
                 triggerHaptic(10);
                 if (Math.abs(dx) > Math.abs(dy)) {
-                    tryMove(dx > 0 ? 'right' : 'left');
+                    triggerMoveDebounced(dx > 0 ? 'right' : 'left');
                 } else {
-                    tryMove(dy > 0 ? 'down' : 'up');
+                    triggerMoveDebounced(dy > 0 ? 'down' : 'up');
                 }
             }
         }, { passive: false });
@@ -297,10 +1322,49 @@
             swipeActive = false;
         }, { passive: false });
 
-        canvas.addEventListener('touchcancel', (e) => {
-            e.preventDefault();
+        canvas.addEventListener('touchcancel', () => {
             swipeActive = false;
+        }, { passive: true });
+
+        // Evita zoom por duplo toque no iOS Safari
+        let lastTouchEnd = 0;
+        document.addEventListener('touchend', (e) => {
+            const now = Date.now();
+            if (now - lastTouchEnd <= 280) {
+                e.preventDefault();
+            }
+            lastTouchEnd = now;
         }, { passive: false });
 
-        btnStart.addEventListener('click', () => {
-<!-- ... existing code ... -->
+        // Botões da interface
+        btnStart.addEventListener('click', startNewGame);
+        btnNextLevel.addEventListener('click', nextLevel);
+        btnRetry.addEventListener('click', startNewGame);
+        btnRestartHud.addEventListener('click', restartCurrentLevel);
+        btnSound.addEventListener('click', () => {
+            SoundEngine.unlock();
+            SoundEngine.enabled = !SoundEngine.enabled;
+            iconSoundOn.style.display = SoundEngine.enabled ? 'block' : 'none';
+            iconSoundOff.style.display = SoundEngine.enabled ? 'none' : 'block';
+        });
+
+        // Desbloqueio de áudio no primeiro toque/clique
+        window.addEventListener('touchstart', () => SoundEngine.unlock(), { once: true, passive: true });
+        window.addEventListener('mousedown', () => SoundEngine.unlock(), { once: true, passive: true });
+
+        // Redimensionamento e rotação de tela
+        window.addEventListener('resize', resizeCanvas);
+        window.addEventListener('orientationchange', () => setTimeout(resizeCanvas, 120));
+        if (window.visualViewport) {
+            window.visualViewport.addEventListener('resize', resizeCanvas);
+            window.visualViewport.addEventListener('scroll', resizeCanvas);
+        }
+
+        // Inicialização
+        resizeCanvas();
+        buildLevel(0);
+        requestAnimationFrame(loop);
+    })();
+    </script>
+</body>
+</html>

@@ -651,6 +651,73 @@
             .top-bar { gap: 5px; font-size: 8px; }
         }
 
+    
+        /* Usabilidade e acabamento da revisão */
+        button.clickable-title {
+            appearance: none;
+            -webkit-appearance: none;
+            font: inherit;
+            cursor: pointer;
+        }
+        .clickable-title:focus-visible,
+        .top-bar button:focus-visible {
+            outline: 3px solid #ffe39b;
+            outline-offset: 3px;
+        }
+        #game-toast {
+            position: fixed;
+            left: 50%;
+            bottom: max(18px, env(safe-area-inset-bottom));
+            transform: translate(-50%, 14px);
+            z-index: 1001;
+            max-width: min(88vw, 390px);
+            padding: 11px 16px;
+            border: 1px solid rgba(246,212,119,.45);
+            border-radius: 14px;
+            background: rgba(5, 22, 15, .96);
+            color: #f8e8bd;
+            box-shadow: 0 12px 32px rgba(0,0,0,.42);
+            font-size: 12px;
+            font-weight: 750;
+            text-align: center;
+            line-height: 1.4;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity .2s ease, transform .2s ease;
+        }
+        #game-toast.visible {
+            opacity: 1;
+            transform: translate(-50%, 0);
+        }
+        .top-bar > div {
+            white-space: nowrap;
+        }
+        .control-panel .tabs-container {
+            min-width: 0;
+        }
+        .control-panel .clickable-title {
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .card-wrapper {
+            touch-action: manipulation;
+        }
+        @media (max-width: 360px) {
+            .top-bar { gap: 4px; padding-inline: 7px; font-size: 7px; }
+            .top-bar button { padding: 7px 8px; font-size: 9px; }
+            .control-panel { padding: 10px; }
+            .ia-row .clickable-title { font-size: 10px; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                scroll-behavior: auto !important;
+                animation-duration: .01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: .01ms !important;
+            }
+        }
+
     </style>
 </head>
 <body>
@@ -660,7 +727,7 @@
     <div class="game-content">
         <div class="top-bar">
             <button onclick="init()" aria-label="Iniciar uma nova partida">Novo Jogo</button>
-            <div>JOGOS: <span id="stat-melds" style="color:var(--ios-blue);">0</span></div>
+            <div>COMBINAÇÕES: <span id="stat-melds" style="color:var(--ios-blue);">0</span></div>
             <div>DECK: <span id="stat-deck" style="color:var(--ios-green);">0</span></div>
             <div>IGUAIS: <span id="stat-last-match" class="stat-highlight">0</span></div>
         </div>
@@ -687,9 +754,9 @@
             <div class="control-row ia-row">
                 <div class="row-label">Jogar IA:</div>
                 <div class="tabs-container">
-                    <div class="clickable-title" onclick="handleSmartAction('left')">Esquerda</div>
-                    <div class="clickable-title" onclick="handleSmartAction('centerLeft')">Centro-E</div>
-                    <div class="clickable-title" onclick="handleSmartAction('right')">Direita</div>
+                    <button type="button" class="clickable-title" onclick="handleSmartAction('left')" aria-label="Executar jogada da IA à esquerda">Esquerda</button>
+                    <button type="button" class="clickable-title" onclick="handleSmartAction('centerLeft')" aria-label="Executar jogada da IA Centro-E">Centro-E</button>
+                    <button type="button" class="clickable-title" onclick="handleSmartAction('right')" aria-label="Executar jogada da IA à direita">Direita</button>
                 </div>
             </div>
             <div class="control-row">
@@ -703,15 +770,16 @@
             <div class="control-row">
                 <div class="row-label">Ver na Tela:</div>
                 <div class="tabs-container">
-                    <div id="btn-view-left" class="clickable-title" onclick="changePresentation('left')">Esq</div>
-                    <div id="btn-view-centerLeft" class="clickable-title" onclick="changePresentation('centerLeft')">C-E</div>
-                    <div id="btn-view-centerRight" class="clickable-title active-view" onclick="changePresentation('centerRight')">Mestre</div>
-                    <div id="btn-view-right" class="clickable-title" onclick="changePresentation('right')">Dir</div>
+                    <button type="button" id="btn-view-left" class="clickable-title" onclick="changePresentation('left')">Esq</button>
+                    <button type="button" id="btn-view-centerLeft" class="clickable-title" onclick="changePresentation('centerLeft')">C-E</button>
+                    <button type="button" id="btn-view-centerRight" class="clickable-title active-view" onclick="changePresentation('centerRight')">Mestre</button>
+                    <button type="button" id="btn-view-right" class="clickable-title" onclick="changePresentation('right')">Dir</button>
                 </div>
             </div>
         </div>
     </div>
 </div>
+<div id="game-toast" role="status" aria-live="polite"></div>
 
 <div id="deck-left" style="display:none;"></div>
 <div id="deck-centerLeft" style="display:none;"></div>
@@ -721,10 +789,13 @@
     const AudioFX = {
         ctx: null,
         init() {
-            if (!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+            const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+            if (!AudioContextClass) return;
+            if (!this.ctx) this.ctx = new AudioContextClass();
         },
         playCardSound() {
             this.init();
+            if (!this.ctx) return;
             if (this.ctx.state === 'suspended') this.ctx.resume();
             const osc = this.ctx.createOscillator();
             const gain = this.ctx.createGain();
@@ -740,10 +811,12 @@
         },
         playShuffle() {
             this.init();
+            if (!this.ctx) return;
             for (let i = 0; i < 6; i++) setTimeout(() => this.playCardSound(), i * 70);
         },
         playVictorySound() {
             this.init();
+            if (!this.ctx) return;
             if (this.ctx.state === 'suspended') this.ctx.resume();
             
             const now = this.ctx.currentTime;
@@ -866,6 +939,21 @@
     let gameWinner = null;
     let lastDiscardedValue = null; // Armazena o valor da última carta descartada
     let aiDifficulty = 'normal';
+    let toastTimer = null;
+    let actionCount = 0;
+
+    function showToast(message) {
+        const toast = document.getElementById('game-toast');
+        if (!toast) return;
+        toast.textContent = message;
+        toast.classList.add('visible');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove('visible'), 2300);
+    }
+
+    function cardLabel(card) {
+        return card ? `${card.v}${card.n}` : 'carta';
+    }
 
     function setDifficulty(level) {
         aiDifficulty = level;
@@ -973,8 +1061,11 @@
     }
 
     function unseenCopies(card) {
-        // Cartas conhecidas: mãos expostas, descarte e a carta visível da compra.
-        const known = [...state.left, ...state.centerLeft, ...state.centerRight, ...state.right, ...state.removed];
+        // Há duas cópias de cada carta nos dois baralhos.
+        const known = [
+            ...state.left, ...state.centerLeft, ...state.centerRight,
+            ...state.right, ...state.removed
+        ];
         return Math.max(0, 2 - known.filter(c => c.v === card.v && c.n === card.n).length);
     }
 
@@ -984,100 +1075,133 @@
         let value = calculateEV(card, hand);
         if (value >= 10000) return value;
 
-        // Valoriza cartas que completam trincas e sequências, ponderando as cópias ainda disponíveis.
-        free.forEach(c => {
+        // Proximidade de trincas: uma carta do mesmo valor ganha valor conforme as cópias restantes.
+        for (const c of free) {
             if (c.v === card.v && c.n !== card.n) {
-                naipes.filter(n => n !== card.n && n !== c.n).forEach(n => {
-                    value += unseenCopies({v: card.v, n}) * (aiDifficulty === 'master' ? 38 : 25);
-                });
+                for (const suit of naipes) {
+                    if (suit !== card.n && suit !== c.n) {
+                        value += unseenCopies({v: card.v, n: suit}) *
+                            (aiDifficulty === 'master' ? 34 : aiDifficulty === 'hard' ? 28 : 22);
+                    }
+                }
             }
+
+            // Proximidade de sequências do mesmo naipe, incluindo lacunas de uma carta.
             if (c.n === card.n) {
-                const d = Math.abs(vNum[c.v] - vNum[card.v]);
-                if (d === 1 || d === 2) {
-                    const lo = Math.min(vNum[c.v], vNum[card.v]);
-                    const hi = Math.max(vNum[c.v], vNum[card.v]);
-                    const candidates = d === 1 ? [lo - 1, hi + 1] : [lo + 1];
-                    candidates.forEach(v => {
+                const distance = Math.abs(vNum[c.v] - vNum[card.v]);
+                if (distance === 1 || distance === 2) {
+                    const low = Math.min(vNum[c.v], vNum[card.v]);
+                    const high = Math.max(vNum[c.v], vNum[card.v]);
+                    const neededValues = distance === 1 ? [low - 1, high + 1] : [low + 1];
+                    neededValues.forEach(v => {
                         if (v >= 1 && v <= 13) {
                             const needed = valores[v - 1];
-                            value += unseenCopies({v: needed, n: card.n}) * (d === 1 ? 34 : 18);
+                            value += unseenCopies({v: needed, n: card.n}) *
+                                (distance === 1 ? 29 : 15);
                         }
                     });
                 }
             }
-        });
+        }
 
-        // Evita conservar cartas isoladas de alto valor e considera a utilidade para adversários.
+        // Penaliza cartas altas isoladas e cartas que parecem úteis às outras mãos.
+        const connected = free.some(c =>
+            c.v === card.v || (c.n === card.n && Math.abs(vNum[c.v] - vNum[card.v]) <= 2)
+        );
+        if (!connected) {
+            const rank = vNum[card.v];
+            value -= (rank >= 11 ? 24 : rank >= 8 ? 12 : 4) *
+                (aiDifficulty === 'master' ? 1.35 : aiDifficulty === 'hard' ? 1 : .55);
+        }
+
         if (aiDifficulty !== 'normal') {
-            const partnerPotential = opponents.reduce((sum, opponent) => {
-                return sum + opponent.filter(c => c.v === card.v || c.n === card.n).length;
-            }, 0);
-            value -= partnerPotential * (aiDifficulty === 'master' ? 9 : 5);
-            if (free.length > 4 && !free.some(c => c.v === card.v || c.n === card.n)) {
-                value -= (vNum[card.v] >= 10 ? 14 : 5);
-            }
+            const rivalLinks = opponents.reduce((sum, rival) =>
+                sum + rival.filter(c => c.v === card.v ||
+                    (c.n === card.n && Math.abs(vNum[c.v] - vNum[card.v]) <= 2)).length, 0);
+            value -= rivalLinks * (aiDifficulty === 'master' ? 7 : 4);
         }
         return value;
     }
 
     function handleSmartAction(sec) {
         if (isGameOver || !state[sec]?.length) return;
-        AudioFX.playCardSound();
+        if (randomIdx === null && state.removed.length === 0) {
+            showToast('Não há cartas disponíveis para esta jogada.');
+            return;
+        }
 
-        const opponents = ['left', 'centerLeft', 'centerRight', 'right']
-            .filter(name => name !== sec).map(name => state[name]);
+        AudioFX.playCardSound();
         const hand = state[sec];
+        const rivals = ['left', 'centerLeft', 'centerRight', 'right']
+            .filter(name => name !== sec).map(name => state[name]);
+        const discardCard = state.removed[0] || null;
+        const stockCard = randomIdx !== null ? state.top[randomIdx] : null;
         const candidates = [];
 
-        // Cada jogada possível é avaliada como troca por descarte ou pela carta exposta da compra.
-        hand.forEach((oldCard, idx) => {
+        hand.forEach((oldCard, index) => {
             if (oldCard.inMeld) return;
-            const remaining = hand.filter((_, i) => i !== idx);
-            const discardValue = strategicValue(oldCard, remaining, opponents);
-            const pileCard = state.removed[0];
-            const stockCard = randomIdx !== null ? state.top[randomIdx] : null;
+            const remaining = hand.filter((_, i) => i !== index);
+            const oldValue = strategicValue(oldCard, remaining, rivals);
 
-            if (pileCard) {
+            if (discardCard) {
+                const newValue = strategicValue(discardCard, remaining, rivals);
                 candidates.push({
-                    type: 'pile', idx, incoming: pileCard,
-                    gain: strategicValue(pileCard, remaining, opponents) - discardValue + 4
+                    source: 'descarte', index, incoming: discardCard,
+                    gain: newValue - oldValue + 3
                 });
             }
             if (stockCard) {
+                const newValue = strategicValue(stockCard, remaining, rivals);
                 candidates.push({
-                    type: 'stock', idx, incoming: stockCard,
-                    gain: strategicValue(stockCard, remaining, opponents) - discardValue
+                    source: 'compra', index, incoming: stockCard,
+                    gain: newValue - oldValue
                 });
             }
         });
 
-        // A dificuldade Mestre escolhe a melhor jogada com pequena variação para evitar padrões mecânicos.
+        if (!candidates.length) {
+            showToast(`${namesMap[sec]} não tem cartas livres para trocar.`);
+            return;
+        }
+
         candidates.sort((a, b) => b.gain - a.gain);
         let best = candidates[0];
 
+        // A IA Normal explora mais; Difícil oscila entre boas opções; Mestre escolhe a melhor.
         if (aiDifficulty === 'normal' && candidates.length > 1) {
-            best = candidates[Math.floor(Math.random() * Math.min(3, candidates.length))];
+            const pool = candidates.slice(0, Math.min(4, candidates.length));
+            best = pool[Math.floor(Math.random() * pool.length)];
         } else if (aiDifficulty === 'hard' && candidates.length > 1) {
-            const pool = candidates.filter(c => c.gain >= candidates[0].gain - 12).slice(0, 2);
+            const pool = candidates.filter(c => c.gain >= candidates[0].gain - 10).slice(0, 3);
             best = pool[Math.floor(Math.random() * pool.length)];
         }
 
-        if (best && best.gain > (aiDifficulty === 'master' ? 2 : -4)) {
-            const old = hand[best.idx];
-            const incoming = best.type === 'pile' ? state.removed.shift() : state.top.splice(randomIdx, 1)[0];
-            if (incoming) {
-                hand[best.idx] = incoming;
-                lastDiscardedValue = old.v;
-                state.removed.unshift(old);
-                if (best.type === 'stock') pickTop();
-            }
-        } else if (randomIdx !== null && state.top[randomIdx]) {
-            // Se nenhuma troca compensa, compra e descarta a carta revelada.
-            const discarded = state.top.splice(randomIdx, 1)[0];
-            lastDiscardedValue = discarded.v;
-            state.removed.unshift(discarded);
-            pickTop();
+        // Evita trocas sem benefício: a IA passa em vez de descartar uma carta aleatória.
+        const threshold = aiDifficulty === 'master' ? 1 : aiDifficulty === 'hard' ? -3 : -8;
+        if (best.gain <= threshold) {
+            showToast(`${namesMap[sec]} analisou as opções e preferiu manter a mão.`);
+            return;
         }
+
+        const oldCard = hand[best.index];
+        const incoming = best.source === 'descarte'
+            ? state.removed.shift()
+            : state.top.splice(randomIdx, 1)[0];
+
+        if (!incoming) {
+            showToast('A carta escolhida não está mais disponível. Tente novamente.');
+            pickTop();
+            render();
+            return;
+        }
+
+        hand[best.index] = incoming;
+        state.removed.unshift(oldCard);
+        lastDiscardedValue = oldCard.v;
+        if (best.source === 'compra') pickTop();
+
+        actionCount++;
+        showToast(`${namesMap[sec]}: ${cardLabel(incoming)} entrou; ${cardLabel(oldCard)} foi descartada.`);
         render();
     }
 
@@ -1100,6 +1224,9 @@
         isGameOver = false;
         gameWinner = null;
         lastDiscardedValue = null;
+        actionCount = 0;
+        const toast = document.getElementById('game-toast');
+        if (toast) toast.classList.remove('visible');
         currentPresentationDeck = 'centerRight';
         const deck = [];
         for (let i = 0; i < 2; i++) naipes.forEach(n => valores.forEach(v => deck.push({ v, n, isRed: '♥♦'.includes(n), inMeld: false, meldId: null })));
@@ -1150,7 +1277,9 @@
                 state[sec][targetIdx] = newCard;
                 lastDiscardedValue = old.v;
                 state.removed.unshift(old);
-                if (state.removed.length > 1) pickTop();
+                pickTop();
+                actionCount++;
+                showToast(`Troca realizada: ${cardLabel(newCard)} entrou na mão.`);
                 render();
             } else if (sec === 'top') {
                 AudioFX.playCardSound();
@@ -1159,6 +1288,8 @@
                 lastDiscardedValue = picked.v;
                 state.removed.unshift(picked);
                 pickTop();
+                actionCount++;
+                showToast(`${cardLabel(picked)} foi para o descarte.`);
                 render();
             }
         };

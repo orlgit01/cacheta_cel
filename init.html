@@ -2,25 +2,24 @@
 <html lang="pt-br">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Cacheta Realista Pro</title>
     <style>
         :root {
             --ios-blue: #007aff;
-            --ios-blue-glow: rgba(0, 122, 255, 0.5);
+            --ios-blue-glow: rgba(0, 122, 255, 0.45);
             --ios-green: #34c759;
-            --ios-bg: #0b0d11;
-            --gold: #ffcc00;
-            --gold-glow: rgba(255, 204, 0, 0.45);
-            --card-h: 132px;
-            --card-w: 92px;
-            --glass-bg: rgba(10, 18, 32, 0.82);
-            --glass-border: rgba(255, 255, 255, 0.14);
-            --panel-bg: rgba(7, 12, 22, 0.85);
-            --panel-border: rgba(255, 255, 255, 0.08);
-            --shadow-flat: 0 4px 10px rgba(0, 0, 0, 0.4), 0 2px 4px rgba(0, 0, 0, 0.3);
-            --shadow-raised: 0 20px 35px rgba(0, 0, 0, 0.55), 0 10px 15px rgba(0, 0, 0, 0.35);
-            --felt-green: radial-gradient(circle at 50% 30%, #1a5e3e 0%, #0d3622 60%, #061c11 100%);
+            --gold: #f6d477;
+            --gold-glow: rgba(246, 212, 119, 0.42);
+            --card-h: 124px;
+            --card-w: 86px;
+            --glass-bg: rgba(10, 24, 18, 0.92);
+            --glass-border: rgba(232, 203, 133, 0.24);
+            --panel-bg: rgba(3, 16, 10, 0.72);
+            --panel-border: rgba(226, 195, 123, 0.2);
+            --shadow-flat: 0 4px 10px rgba(0, 0, 0, 0.42), 0 2px 4px rgba(0, 0, 0, 0.3);
+            --shadow-raised: 0 18px 32px rgba(0, 0, 0, 0.55), 0 8px 14px rgba(0, 0, 0, 0.35);
+            --felt-green: radial-gradient(ellipse at 50% 38%, #176344 0%, #0d432e 48%, #062719 100%);
         }
 
         * {
@@ -34,16 +33,16 @@
         html, body {
             width: 100%;
             height: 100%;
-            background-color: #030508;
+            background-color: #050a08;
         }
 
         body {
-            min-height: 100vh;
+            min-height: 100dvh;
             font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Icons", "Helvetica Neue", Helvetica, Arial, sans-serif;
             background:
-                radial-gradient(circle at top left, rgba(0, 122, 255, 0.15), transparent 45%),
-                radial-gradient(circle at bottom right, rgba(52, 199, 89, 0.12), transparent 40%),
-                linear-gradient(180deg, #05070a 0%, #0c0f14 100%);
+                radial-gradient(circle at 15% 10%, rgba(36, 154, 111, 0.22), transparent 36%),
+                radial-gradient(circle at 90% 85%, rgba(214, 166, 75, 0.14), transparent 34%),
+                linear-gradient(180deg, #050a08 0%, #09120e 100%);
             color: #fff;
             overflow: hidden;
             display: flex;
@@ -55,32 +54,32 @@
         .iphone-frame {
             width: 100%;
             max-width: 430px;
-            height: 100vh;
+            height: 100dvh;
             max-height: 932px;
-            background: linear-gradient(180deg, #090c12 0%, #05070a 100%);
+            background: linear-gradient(160deg, #101b17, #070c0a 72%);
             position: relative;
             display: flex;
             flex-direction: column;
             overflow: hidden;
-            box-shadow: 0 40px 90px rgba(0, 0, 0, 0.8);
-            transition: all 0.3s cubic-bezier(0.25, 1, 0.5, 1);
+            box-shadow: 0 40px 90px rgba(0, 0, 0, 0.82);
+            transition: border-radius 0.25s ease, height 0.25s ease;
             z-index: 1;
         }
 
         @media (min-width: 440px) {
             .iphone-frame {
-                border: 12px solid #1e222b;
-                border-radius: 50px;
-                height: 95vh;
+                border: 12px solid #1b2420;
+                border-radius: 48px;
+                height: 95dvh;
             }
         }
 
         .game-content {
             flex: 1;
-            padding: 16px;
+            padding: 14px;
             display: flex;
             flex-direction: column;
-            gap: 16px;
+            gap: 13px;
             background: var(--felt-green);
             overflow-y: auto;
             justify-content: space-between;
@@ -91,52 +90,69 @@
             content: "";
             position: absolute;
             inset: 0;
-            opacity: 0.18;
+            opacity: 0.16;
             pointer-events: none;
-            background-image: 
-                radial-gradient(rgba(255,255,255,0.15) 1px, transparent 0),
-                radial-gradient(rgba(0,0,0,0.3) 1px, transparent 0);
+            background-image:
+                radial-gradient(rgba(255, 255, 255, 0.14) 1px, transparent 0),
+                radial-gradient(rgba(0, 0, 0, 0.3) 1px, transparent 0);
             background-size: 3px 3px;
             background-position: 0 0, 1.5px 1.5px;
         }
 
+        .game-content::after {
+            content: "";
+            position: absolute;
+            inset: 8px;
+            border: 1px solid rgba(225, 196, 123, 0.18);
+            border-radius: 26px;
+            pointer-events: none;
+        }
+
         .top-bar {
-            background: var(--glass-bg);
-            backdrop-filter: blur(25px);
-            -webkit-backdrop-filter: blur(25px);
+            background: linear-gradient(135deg, rgba(10, 24, 18, 0.94), rgba(17, 38, 28, 0.88));
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
             border: 1px solid var(--glass-border);
-            border-radius: 24px;
-            padding: 12px 14px;
+            border-radius: 18px;
+            padding: 11px 12px;
             display: flex;
             justify-content: space-between;
             align-items: center;
             gap: 8px;
-            font-size: 10px;
+            font-size: 9px;
             font-weight: 900;
-            letter-spacing: 0.5px;
+            letter-spacing: 0.7px;
             text-transform: uppercase;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.34), inset 0 1px rgba(255, 255, 255, 0.06);
             z-index: 2;
         }
 
+        .top-bar > div {
+            white-space: nowrap;
+        }
+
         .top-bar button {
-            background: linear-gradient(180deg, #ffffff 0%, #e2e8f0 100%);
-            color: #0f172a;
+            background: linear-gradient(145deg, #f7e6b4, #d6ad58);
+            color: #2b2110;
             border: none;
-            border-radius: 14px;
+            border-radius: 11px;
             padding: 8px 12px;
             font-weight: 800;
             font-size: 11px;
             cursor: pointer;
-            transition: all 0.2s cubic-bezier(0.25, 0.8, 0.25, 1);
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            transition: transform 0.16s ease, filter 0.16s ease;
+            box-shadow: 0 3px 0 #8c6a2e, 0 6px 14px rgba(0, 0, 0, 0.25);
             text-transform: uppercase;
             letter-spacing: 0.5px;
         }
 
+        .top-bar button:hover {
+            filter: brightness(1.04);
+        }
+
         .top-bar button:active {
-            transform: scale(0.94);
-            background: linear-gradient(180deg, #e2e8f0 0%, #cbd5e1 100%);
+            transform: translateY(2px) scale(0.97);
+            box-shadow: 0 1px 0 #8c6a2e, 0 3px 8px rgba(0, 0, 0, 0.25);
         }
 
         .stat-highlight {
@@ -145,20 +161,22 @@
         }
 
         .main-table {
-            background: var(--panel-bg);
+            background:
+                radial-gradient(ellipse at center, rgba(25, 91, 61, 0.24), transparent 70%),
+                var(--panel-bg);
             border: 1px solid var(--panel-border);
-            border-radius: 32px;
-            padding: 18px;
+            border-radius: 25px;
+            padding: 15px 11px;
             display: flex;
             flex-direction: column;
-            gap: 18px;
+            gap: 16px;
             flex: 1;
             justify-content: center;
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
-            box-shadow: 
-                inset 0 1px 2px rgba(255, 255, 255, 0.05),
-                0 16px 45px rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            box-shadow:
+                inset 0 0 0 5px rgba(230, 196, 119, 0.025),
+                0 16px 38px rgba(0, 0, 0, 0.42);
             z-index: 1;
         }
 
@@ -167,27 +185,45 @@
             justify-content: space-around;
             align-items: center;
             width: 100%;
-            background: rgba(0, 0, 0, 0.4);
-            border: 1px solid rgba(255, 255, 255, 0.03);
-            padding: 16px 12px;
-            border-radius: 24px;
-            box-shadow: inset 0 4px 14px rgba(0,0,0,0.65);
+            min-height: calc(var(--card-h) + 42px);
+            background: rgba(0, 0, 0, 0.28);
+            border: 1px solid rgba(255, 255, 255, 0.07);
+            padding: 12px 8px;
+            border-radius: 20px;
+            box-shadow: inset 0 4px 14px rgba(0, 0, 0, 0.55);
         }
 
         .side-panel {
             display: flex;
             flex-direction: column;
             align-items: center;
-            gap: 10px;
+            gap: 8px;
+            min-width: calc(var(--card-w) + 12px);
         }
 
         .is-static {
             font-size: 10px;
             font-weight: 900;
-            letter-spacing: 1.8px;
-            color: rgba(255, 255, 255, 0.4);
+            letter-spacing: 1.4px;
+            color: #d8c99f;
             text-transform: uppercase;
-            text-shadow: 0 1px 3px rgba(0,0,0,0.6);
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+        }
+
+        .empty-pile {
+            width: var(--card-w);
+            height: var(--card-h);
+            border-radius: 10px;
+            border: 1.5px dashed rgba(232, 203, 133, 0.28);
+            background: rgba(0, 0, 0, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            font-weight: 700;
+            color: rgba(245, 232, 199, 0.55);
+            text-align: center;
+            padding: 8px;
         }
 
         .viewer-section {
@@ -195,18 +231,18 @@
             display: flex;
             flex-direction: column;
             align-items: center;
-            gap: 16px;
+            gap: 14px;
         }
 
         #center-title {
             text-align: center;
             font-weight: 900;
-            color: #fff;
+            color: #f5e8c7;
             font-size: 12px;
-            letter-spacing: 1px;
-            background: rgba(255, 255, 255, 0.05);
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            padding: 8px 20px;
+            letter-spacing: 1.1px;
+            background: rgba(6, 24, 15, 0.82);
+            border: 1px solid rgba(232, 203, 133, 0.26);
+            padding: 9px 18px;
             border-radius: 999px;
             box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
             text-transform: uppercase;
@@ -235,7 +271,7 @@
             top: 5%;
             height: 90%;
             width: 2px;
-            background: linear-gradient(180deg, transparent, rgba(255, 255, 255, 0.2) 50%, transparent);
+            background: linear-gradient(180deg, transparent, rgba(246, 212, 119, 0.35) 50%, transparent);
             border-radius: 1px;
         }
 
@@ -244,12 +280,14 @@
             height: var(--card-h);
             perspective: 1200px;
             cursor: pointer;
-            transition: transform 0.35s cubic-bezier(0.19, 1, 0.22, 1);
+            touch-action: manipulation;
+            filter: drop-shadow(0 5px 5px rgba(0, 0, 0, 0.22));
+            transition: transform 0.28s cubic-bezier(0.19, 1, 0.22, 1);
             will-change: transform;
         }
 
         .card-wrapper:hover {
-            transform: translateY(-10px) scale(1.05) rotate(0.5deg);
+            transform: translateY(-8px) scale(1.04);
             z-index: 10;
         }
 
@@ -259,14 +297,14 @@
         }
 
         .card-wrapper:active {
-            transform: translateY(-2px) scale(0.96);
+            transform: translateY(-2px) scale(0.97);
         }
 
         .card-inner {
             position: relative;
             width: 100%;
             height: 100%;
-            transition: transform 0.8s cubic-bezier(0.19, 1, 0.22, 1);
+            transition: transform 0.65s cubic-bezier(0.19, 1, 0.22, 1);
             transform-style: preserve-3d;
         }
 
@@ -279,50 +317,51 @@
             inset: 0;
             backface-visibility: hidden;
             -webkit-backface-visibility: hidden;
-            border-radius: 12px;
+            border-radius: 10px;
             box-shadow: var(--shadow-flat);
             overflow: hidden;
-            transition: box-shadow 0.35s cubic-bezier(0.19, 1, 0.22, 1), border-color 0.3s ease;
+            transition: box-shadow 0.28s ease, border-color 0.25s ease;
         }
 
         .card-back {
-            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
-            border: 4px solid #ffffff;
+            background:
+                linear-gradient(135deg, rgba(255, 255, 255, 0.06), transparent 45%),
+                repeating-linear-gradient(45deg, #173d32 0 5px, #1b493b 5px 10px);
+            border: 4px solid #e7d6a9;
             display: flex;
             align-items: center;
             justify-content: center;
-            box-shadow: 
-                inset 0 0 20px rgba(0,0,0,0.85),
-                var(--shadow-flat);
         }
 
         .card-back::before {
             content: "";
             position: absolute;
             inset: 5px;
-            border-radius: 8px;
-            border: 1px dashed rgba(255, 255, 255, 0.2);
-            background: rgba(255, 255, 255, 0.02);
+            border-radius: 6px;
+            border: 1px solid rgba(238, 215, 164, 0.68);
+            background:
+                radial-gradient(circle at center, rgba(226, 194, 121, 0.2) 0 2px, transparent 3px),
+                repeating-linear-gradient(135deg, transparent 0 8px, rgba(255, 255, 255, 0.045) 8px 9px);
         }
 
         .card-back::after {
-            content: "♠ ♥ ♣ ♦";
-            font-size: 11px;
-            color: rgba(255,255,255,0.25);
-            letter-spacing: 2px;
+            content: "♠  ♦  ♥  ♣";
+            font-size: 12px;
+            color: rgba(244, 224, 174, 0.75);
+            letter-spacing: 1px;
             font-weight: 800;
         }
 
         .card-front {
-            background: linear-gradient(145deg, #ffffff 0%, #f1f5f9 100%);
+            background: linear-gradient(145deg, #fffef9, #e9e5d9);
             transform: rotateY(180deg);
             display: flex;
             flex-direction: column;
             padding: 10px;
             color: #1e293b;
-            border: 1px solid #cbd5e1;
-            box-shadow: 
-                inset 0 0 0 1px rgba(255,255,255,0.9),
+            border: 1px solid #c9c1ae;
+            box-shadow:
+                inset 0 0 0 1px rgba(255, 255, 255, 0.9),
                 var(--shadow-flat);
         }
 
@@ -331,7 +370,7 @@
         }
 
         .card-corner {
-            font-size: 16px;
+            font-size: 15px;
             font-weight: 900;
             line-height: 0.95;
             font-family: system-ui, -apple-system, sans-serif;
@@ -339,7 +378,7 @@
         }
 
         .card-corner span {
-            font-size: 13px;
+            font-size: 12px;
             font-weight: 800;
         }
 
@@ -348,33 +387,33 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 2.6rem;
-            margin-top: 4px;
-            filter: drop-shadow(0 2px 3px rgba(0,0,0,0.12));
+            font-size: 2.45rem;
+            margin-top: 3px;
+            filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.12));
         }
 
         .in-meld .card-front {
-            border: 3px solid var(--ios-blue) !important;
-            background: linear-gradient(145deg, #ffffff 0%, #e0f2fe 100%) !important;
-            box-shadow: 0 0 20px var(--ios-blue-glow), var(--shadow-flat);
+            border: 3px solid #4ebd91 !important;
+            background: linear-gradient(145deg, #fffef9, #d8f4e6) !important;
+            box-shadow: 0 0 0 2px rgba(78, 189, 145, 0.18), 0 0 18px rgba(78, 189, 145, 0.35), var(--shadow-flat);
         }
 
         .last-active .card-front {
-            border: 3px solid var(--gold) !important;
-            box-shadow: 0 0 20px var(--gold-glow), var(--shadow-flat);
+            border: 3px solid #e6b94f !important;
+            box-shadow: 0 0 0 2px rgba(230, 185, 79, 0.15), 0 0 18px rgba(230, 185, 79, 0.4), var(--shadow-flat);
         }
 
         .control-panel {
-            background: rgba(8, 14, 24, 0.88);
-            backdrop-filter: blur(25px);
-            -webkit-backdrop-filter: blur(25px);
-            border-radius: 28px;
-            padding: 16px;
-            border: 1px solid var(--glass-border);
+            background: linear-gradient(145deg, rgba(8, 23, 16, 0.96), rgba(5, 14, 10, 0.94));
+            backdrop-filter: blur(22px);
+            -webkit-backdrop-filter: blur(22px);
+            border-radius: 22px;
+            padding: 13px;
+            border: 1px solid rgba(232, 203, 133, 0.2);
             display: flex;
             flex-direction: column;
-            gap: 14px;
-            box-shadow: 0 15px 40px rgba(0,0,0,0.45);
+            gap: 11px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.45);
             z-index: 2;
         }
 
@@ -386,71 +425,86 @@
 
         .row-label {
             font-size: 10px;
-            color: rgba(255, 255, 255, 0.4);
+            color: #d8c99f;
             font-weight: 900;
             text-transform: uppercase;
-            letter-spacing: 1px;
+            letter-spacing: 1.2px;
             padding-left: 4px;
         }
 
         .tabs-container {
             display: flex;
-            background: rgba(0, 0, 0, 0.4);
+            background: rgba(0, 0, 0, 0.34);
             padding: 4px;
-            border-radius: 16px;
+            border-radius: 13px;
             gap: 4px;
-            border: 1px solid rgba(255,255,255,0.02);
+            border: 1px solid rgba(255, 255, 255, 0.07);
+            min-width: 0;
         }
 
-        .clickable-title {
+        button.clickable-title {
+            appearance: none;
+            -webkit-appearance: none;
+            font: inherit;
             flex: 1;
+            min-width: 0;
+            min-height: 38px;
             background: transparent;
-            color: rgba(255, 255, 255, 0.6);
+            color: rgba(255, 255, 255, 0.65);
             border: none;
-            border-radius: 12px;
-            padding: 11px 4px;
+            border-radius: 10px;
+            padding: 9px 4px;
             font-weight: 700;
             font-size: 12px;
             text-align: center;
             cursor: pointer;
-            transition: all 0.2s cubic-bezier(0.25, 0.8, 0.25, 1);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            transition: background-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
         }
 
-        .clickable-title:hover {
+        button.clickable-title:hover {
             color: #fff;
-            background: rgba(255, 255, 255, 0.05);
+            background: rgba(255, 255, 255, 0.06);
         }
 
-        .clickable-title.active-view {
-            background: rgba(255, 255, 255, 0.15);
-            color: #fff;
+        button.clickable-title.active-view {
+            background: linear-gradient(145deg, rgba(225, 194, 122, 0.26), rgba(225, 194, 122, 0.12));
+            color: #f8e8bd;
             font-weight: 800;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+            box-shadow: inset 0 0 0 1px rgba(225, 194, 122, 0.28), 0 3px 10px rgba(0, 0, 0, 0.2);
         }
 
-        .ia-row .clickable-title {
-            background: rgba(0, 122, 255, 0.1);
-            color: #0ea5e9;
-            border: 1px solid rgba(0, 122, 255, 0.08);
+        .ia-row button.clickable-title {
+            color: #b8e6d0;
+            background: rgba(36, 142, 101, 0.14);
+            border: 1px solid rgba(75, 189, 145, 0.16);
         }
 
-        .ia-row .clickable-title:hover {
-            background: rgba(0, 122, 255, 0.18);
-            color: #38bdf8;
-            transform: translateY(-1px);
+        .ia-row button.clickable-title:hover {
+            background: rgba(36, 142, 101, 0.24);
+            color: #dcffef;
         }
 
-        .ia-row .clickable-title:active {
-            background: rgba(0, 122, 255, 0.25);
-            transform: translateY(0);
+        .difficulty-tabs button.clickable-title {
+            color: #d6d0bd;
         }
 
-        #deck-left, #deck-centerLeft, #deck-right {
-            display: none;
+        .difficulty-tabs button.clickable-title.active-view {
+            background: linear-gradient(145deg, #e5c77f, #bd9144);
+            color: #241b0b;
+            box-shadow: 0 2px 0 #87652e;
+        }
+
+        button.clickable-title:focus-visible,
+        .top-bar button:focus-visible {
+            outline: 3px solid #ffe39b;
+            outline-offset: 2px;
         }
 
         #victory-canvas {
-            position: absolute;
+            position: fixed;
             inset: 0;
             width: 100%;
             height: 100%;
@@ -459,211 +513,6 @@
             display: none;
         }
 
-        @media (max-height: 820px) {
-            :root {
-                --card-h: 118px;
-                --card-w: 82px;
-            }
-            .game-content {
-                padding: 12px;
-                gap: 12px;
-            }
-            .top-bar {
-                padding: 10px 10px;
-                font-size: 9px;
-            }
-            .main-table {
-                padding: 14px;
-                gap: 14px;
-            }
-        }
-
-        @media (max-width: 390px) {
-            :root {
-                --card-h: 112px;
-                --card-w: 78px;
-            }
-            .top-bar {
-                font-size: 9px;
-                padding: 8px 8px;
-            }
-            .top-bar button {
-                padding: 6px 10px;
-                font-size: 10px;
-            }
-            #center-title {
-                font-size: 11px;
-                padding: 6px 16px;
-            }
-            .clickable-title {
-                font-size: 11px;
-                padding: 9px 2px;
-            }
-        }
-    
-        /* Refinamento visual: mesa premium, cartas mais legíveis e controles táteis */
-        :root {
-            --felt-green: radial-gradient(ellipse at 50% 38%, #176344 0%, #0d432e 48%, #062719 100%);
-            --card-h: 124px;
-            --card-w: 86px;
-            --gold: #f6d477;
-        }
-        body {
-            background:
-                radial-gradient(circle at 15% 10%, rgba(36, 154, 111, .22), transparent 34%),
-                radial-gradient(circle at 90% 85%, rgba(214, 166, 75, .13), transparent 32%),
-                #050a08;
-        }
-        .iphone-frame {
-            background: linear-gradient(160deg, #101b17, #070c0a 72%);
-        }
-        .game-content {
-            background: var(--felt-green);
-            padding: 14px;
-            gap: 13px;
-        }
-        .game-content::after {
-            content: "";
-            position: absolute;
-            inset: 8px;
-            border: 1px solid rgba(225, 196, 123, .18);
-            border-radius: 26px;
-            pointer-events: none;
-        }
-        .top-bar {
-            background: linear-gradient(135deg, rgba(10, 24, 18, .94), rgba(17, 38, 28, .88));
-            border: 1px solid rgba(232, 203, 133, .24);
-            border-radius: 18px;
-            padding: 11px 12px;
-            box-shadow: 0 8px 24px rgba(0,0,0,.34), inset 0 1px rgba(255,255,255,.06);
-            font-size: 9px;
-            letter-spacing: .8px;
-        }
-        .top-bar button {
-            background: linear-gradient(145deg, #f7e6b4, #d6ad58);
-            color: #2b2110;
-            border-radius: 11px;
-            box-shadow: 0 3px 0 #8c6a2e, 0 6px 14px rgba(0,0,0,.25);
-        }
-        .main-table {
-            background:
-                radial-gradient(ellipse at center, rgba(25, 91, 61, .24), transparent 70%),
-                rgba(3, 16, 10, .66);
-            border: 1px solid rgba(226, 195, 123, .2);
-            border-radius: 25px;
-            padding: 15px 11px;
-            gap: 16px;
-            box-shadow: inset 0 0 0 5px rgba(230, 196, 119, .025), 0 16px 38px rgba(0,0,0,.42);
-        }
-        .decks-row {
-            background: rgba(0,0,0,.27);
-            border: 1px solid rgba(255,255,255,.07);
-            border-radius: 20px;
-            padding: 12px 6px;
-        }
-        .is-static, .row-label {
-            color: #d8c99f;
-            letter-spacing: 1.4px;
-        }
-        #center-title {
-            background: rgba(6, 24, 15, .76);
-            border: 1px solid rgba(232, 203, 133, .24);
-            color: #f5e8c7;
-            letter-spacing: 1.2px;
-            padding: 9px 18px;
-        }
-        .card-wrapper {
-            filter: drop-shadow(0 5px 5px rgba(0,0,0,.2));
-        }
-        .card-front {
-            border-radius: 10px;
-            background: linear-gradient(145deg, #fffef9, #e9e5d9);
-            border: 1px solid #c9c1ae;
-        }
-        .card-back {
-            background:
-                linear-gradient(135deg, rgba(255,255,255,.06), transparent 45%),
-                repeating-linear-gradient(45deg, #173d32 0 5px, #1b493b 5px 10px);
-            border: 4px solid #e7d6a9;
-        }
-        .card-back::before {
-            border: 1px solid rgba(238, 215, 164, .68);
-            background:
-                radial-gradient(circle at center, rgba(226,194,121,.2) 0 2px, transparent 3px),
-                repeating-linear-gradient(135deg, transparent 0 8px, rgba(255,255,255,.045) 8px 9px);
-        }
-        .card-back::after {
-            content: "♠  ♦  ♥  ♣";
-            color: rgba(244, 224, 174, .72);
-            font-size: 13px;
-            letter-spacing: 1px;
-        }
-        .in-meld .card-front {
-            border: 3px solid #4ebd91 !important;
-            background: linear-gradient(145deg, #fffef9, #d8f4e6) !important;
-            box-shadow: 0 0 0 2px rgba(78,189,145,.18), 0 0 18px rgba(78,189,145,.35), var(--shadow-flat);
-        }
-        .last-active .card-front {
-            border: 3px solid #e6b94f !important;
-            box-shadow: 0 0 0 2px rgba(230,185,79,.15), 0 0 18px rgba(230,185,79,.4), var(--shadow-flat);
-        }
-        .control-panel {
-            background: linear-gradient(145deg, rgba(8, 23, 16, .96), rgba(5, 14, 10, .94));
-            border: 1px solid rgba(232, 203, 133, .2);
-            border-radius: 22px;
-            padding: 13px;
-            gap: 11px;
-        }
-        .tabs-container {
-            background: rgba(0,0,0,.34);
-            border: 1px solid rgba(255,255,255,.07);
-            border-radius: 13px;
-        }
-        .clickable-title {
-            border-radius: 10px;
-            min-height: 38px;
-        }
-        .clickable-title.active-view {
-            background: linear-gradient(145deg, rgba(225,194,122,.26), rgba(225,194,122,.12));
-            color: #f8e8bd;
-            box-shadow: inset 0 0 0 1px rgba(225,194,122,.28), 0 3px 10px rgba(0,0,0,.2);
-        }
-        .ia-row .clickable-title {
-            color: #b8e6d0;
-            background: rgba(36, 142, 101, .13);
-            border-color: rgba(75, 189, 145, .16);
-        }
-        .difficulty-tabs .clickable-title { color: #d6d0bd; }
-        .difficulty-tabs .clickable-title.active-view {
-            background: linear-gradient(145deg, #e5c77f, #bd9144);
-            color: #241b0b;
-            box-shadow: 0 2px 0 #87652e;
-        }
-        @media (max-height: 820px) {
-            :root { --card-h: 108px; --card-w: 76px; }
-            .control-panel { padding: 10px; gap: 8px; }
-            .clickable-title { min-height: 34px; padding: 7px 3px; }
-        }
-        @media (max-width: 390px) {
-            :root { --card-h: 104px; --card-w: 72px; }
-            .game-content { padding: 10px; gap: 9px; }
-            .main-table { padding: 12px 7px; gap: 12px; }
-            .top-bar { gap: 5px; font-size: 8px; }
-        }
-
-    
-        /* Usabilidade e acabamento da revisão */
-        button.clickable-title {
-            appearance: none;
-            -webkit-appearance: none;
-            font: inherit;
-            cursor: pointer;
-        }
-        .clickable-title:focus-visible,
-        .top-bar button:focus-visible {
-            outline: 3px solid #ffe39b;
-            outline-offset: 3px;
-        }
         #game-toast {
             position: fixed;
             left: 50%;
@@ -672,52 +521,118 @@
             z-index: 1001;
             max-width: min(88vw, 390px);
             padding: 11px 16px;
-            border: 1px solid rgba(246,212,119,.45);
+            border: 1px solid rgba(246, 212, 119, 0.45);
             border-radius: 14px;
-            background: rgba(5, 22, 15, .96);
+            background: rgba(5, 22, 15, 0.96);
             color: #f8e8bd;
-            box-shadow: 0 12px 32px rgba(0,0,0,.42);
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.42);
             font-size: 12px;
             font-weight: 750;
             text-align: center;
             line-height: 1.4;
             opacity: 0;
             pointer-events: none;
-            transition: opacity .2s ease, transform .2s ease;
+            cursor: pointer;
+            transition: opacity 0.2s ease, transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
         }
+
         #game-toast.visible {
             opacity: 1;
             transform: translate(-50%, 0);
+            pointer-events: auto;
         }
-        .top-bar > div {
-            white-space: nowrap;
+
+        #game-toast.frozen {
+            border-color: #ffe39b;
+            box-shadow: 0 0 0 2px rgba(255, 227, 155, 0.35), 0 12px 32px rgba(0, 0, 0, 0.55);
         }
-        .control-panel .tabs-container {
-            min-width: 0;
+
+        #game-toast.frozen::after {
+            content: " • ❄";
+            color: #9be7ff;
+            font-weight: 900;
         }
-        .control-panel .clickable-title {
-            min-width: 0;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
-        .card-wrapper {
-            touch-action: manipulation;
-        }
-        @media (max-width: 360px) {
-            .top-bar { gap: 4px; padding-inline: 7px; font-size: 7px; }
-            .top-bar button { padding: 7px 8px; font-size: 9px; }
-            .control-panel { padding: 10px; }
-            .ia-row .clickable-title { font-size: 10px; }
-        }
-        @media (prefers-reduced-motion: reduce) {
-            *, *::before, *::after {
-                scroll-behavior: auto !important;
-                animation-duration: .01ms !important;
-                animation-iteration-count: 1 !important;
-                transition-duration: .01ms !important;
+
+        @media (max-height: 820px) {
+            :root {
+                --card-h: 108px;
+                --card-w: 76px;
+            }
+            .game-content {
+                padding: 12px;
+                gap: 10px;
+            }
+            .main-table {
+                padding: 13px 10px;
+                gap: 12px;
+            }
+            .control-panel {
+                padding: 10px;
+                gap: 8px;
+            }
+            button.clickable-title {
+                min-height: 34px;
+                padding: 7px 3px;
             }
         }
 
+        @media (max-width: 390px) {
+            :root {
+                --card-h: 104px;
+                --card-w: 72px;
+            }
+            .game-content {
+                padding: 10px;
+                gap: 9px;
+            }
+            .main-table {
+                padding: 12px 7px;
+                gap: 12px;
+            }
+            .top-bar {
+                gap: 5px;
+                font-size: 8px;
+                padding: 8px;
+            }
+            .top-bar button {
+                padding: 6px 9px;
+                font-size: 10px;
+            }
+            #center-title {
+                font-size: 11px;
+                padding: 7px 14px;
+            }
+            button.clickable-title {
+                font-size: 11px;
+            }
+        }
+
+        @media (max-width: 360px) {
+            .top-bar {
+                gap: 4px;
+                padding-inline: 7px;
+                font-size: 7px;
+            }
+            .top-bar button {
+                padding: 7px 8px;
+                font-size: 9px;
+            }
+            .control-panel {
+                padding: 10px;
+            }
+            .ia-row button.clickable-title {
+                font-size: 10px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                scroll-behavior: auto !important;
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
     </style>
 </head>
 <body>
@@ -726,7 +641,7 @@
 <div class="iphone-frame">
     <div class="game-content">
         <div class="top-bar">
-            <button onclick="init()" aria-label="Iniciar uma nova partida">Novo Jogo</button>
+            <button type="button" onclick="init()" aria-label="Iniciar uma nova partida">Novo Jogo</button>
             <div>COMBINAÇÕES: <span id="stat-melds" style="color:var(--ios-blue);">0</span></div>
             <div>DECK: <span id="stat-deck" style="color:var(--ios-green);">0</span></div>
             <div>IGUAIS: <span id="stat-last-match" class="stat-highlight">0</span></div>
@@ -762,9 +677,9 @@
             <div class="control-row">
                 <div class="row-label">Dificuldade da IA:</div>
                 <div class="tabs-container difficulty-tabs">
-                    <button class="clickable-title active-view" data-level="normal" onclick="setDifficulty('normal')">Normal</button>
-                    <button class="clickable-title" data-level="hard" onclick="setDifficulty('hard')">Difícil</button>
-                    <button class="clickable-title" data-level="master" onclick="setDifficulty('master')">Mestre</button>
+                    <button type="button" class="clickable-title active-view" data-level="normal" onclick="setDifficulty('normal')">Normal</button>
+                    <button type="button" class="clickable-title" data-level="hard" onclick="setDifficulty('hard')">Difícil</button>
+                    <button type="button" class="clickable-title" data-level="master" onclick="setDifficulty('master')">Mestre</button>
                 </div>
             </div>
             <div class="control-row">
@@ -779,11 +694,7 @@
         </div>
     </div>
 </div>
-<div id="game-toast" role="status" aria-live="polite"></div>
-
-<div id="deck-left" style="display:none;"></div>
-<div id="deck-centerLeft" style="display:none;"></div>
-<div id="deck-right" style="display:none;"></div>
+<div id="game-toast" role="status" aria-live="polite" title="Clique para congelar ou descongelar"></div>
 
 <script>
     const AudioFX = {
@@ -793,53 +704,55 @@
             if (!AudioContextClass) return;
             if (!this.ctx) this.ctx = new AudioContextClass();
         },
-        playCardSound() {
+        ensureReady() {
             this.init();
-            if (!this.ctx) return;
-            if (this.ctx.state === 'suspended') this.ctx.resume();
+            if (!this.ctx) return false;
+            if (this.ctx.state === 'suspended') {
+                this.ctx.resume().catch(() => {});
+            }
+            return true;
+        },
+        playCardSound() {
+            if (!this.ensureReady()) return;
+            const now = this.ctx.currentTime;
             const osc = this.ctx.createOscillator();
             const gain = this.ctx.createGain();
             osc.type = 'triangle';
-            osc.frequency.setValueAtTime(600, this.ctx.currentTime);
-            osc.frequency.exponentialRampToValueAtTime(100, this.ctx.currentTime + 0.1);
-            gain.gain.setValueAtTime(0.15, this.ctx.currentTime);
-            gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + 0.1);
+            osc.frequency.setValueAtTime(600, now);
+            osc.frequency.exponentialRampToValueAtTime(110, now + 0.1);
+            gain.gain.setValueAtTime(0.15, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
             osc.connect(gain);
             gain.connect(this.ctx.destination);
-            osc.start();
-            osc.stop(this.ctx.currentTime + 0.1);
+            osc.start(now);
+            osc.stop(now + 0.11);
         },
         playShuffle() {
-            this.init();
-            if (!this.ctx) return;
-            for (let i = 0; i < 6; i++) setTimeout(() => this.playCardSound(), i * 70);
+            if (!this.ensureReady()) return;
+            for (let i = 0; i < 6; i++) {
+                setTimeout(() => this.playCardSound(), i * 70);
+            }
         },
         playVictorySound() {
-            this.init();
-            if (!this.ctx) return;
-            if (this.ctx.state === 'suspended') this.ctx.resume();
-            
-            const now = this.ctx.currentTime;
+            if (!this.ensureReady()) return;
             const notes = [523.25, 659.25, 783.99, 1046.50, 783.99, 1046.50, 1318.51];
             const durations = [0.1, 0.1, 0.1, 0.15, 0.1, 0.1, 0.4];
             let accumulatedTime = 0;
 
             notes.forEach((freq, index) => {
                 setTimeout(() => {
+                    if (!this.ctx) return;
+                    const now = this.ctx.currentTime;
                     const osc = this.ctx.createOscillator();
                     const gain = this.ctx.createGain();
-                    
                     osc.type = 'sine';
-                    osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
-                    
-                    gain.gain.setValueAtTime(0.2, this.ctx.currentTime);
-                    gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + durations[index]);
-                    
+                    osc.frequency.setValueAtTime(freq, now);
+                    gain.gain.setValueAtTime(0.18, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + durations[index]);
                     osc.connect(gain);
                     gain.connect(this.ctx.destination);
-                    
-                    osc.start();
-                    osc.stop(this.ctx.currentTime + durations[index]);
+                    osc.start(now);
+                    osc.stop(now + durations[index] + 0.02);
                 }, accumulatedTime * 1000);
                 accumulatedTime += durations[index] * 0.8;
             });
@@ -852,33 +765,47 @@
         particles: [],
         animationFrame: null,
         active: false,
+        initialized: false,
+        width: 0,
+        height: 0,
 
         init() {
+            if (this.initialized) return;
             this.canvas = document.getElementById('victory-canvas');
+            if (!this.canvas) return;
             this.ctx = this.canvas.getContext('2d');
+            this.initialized = true;
             window.addEventListener('resize', () => this.resize());
             this.resize();
         },
 
         resize() {
-            if (this.canvas) {
-                this.canvas.width = window.innerWidth;
-                this.canvas.height = window.innerHeight;
+            if (!this.canvas) return;
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            this.width = window.innerWidth;
+            this.height = window.innerHeight;
+            this.canvas.width = Math.floor(this.width * dpr);
+            this.canvas.height = Math.floor(this.height * dpr);
+            if (this.ctx) {
+                this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
             }
         },
 
         start() {
             this.init();
+            if (!this.ctx) return;
+            this.resize();
+            this.stop();
             this.active = true;
             this.canvas.style.display = 'block';
             this.particles = [];
-            
-            const colors = ['#007aff', '#34c759', '#ffcc00', '#ff2d55', '#5856d6', '#af52de'];
-            
+
+            const colors = ['#007aff', '#34c759', '#f6d477', '#ff2d55', '#5856d6', '#af52de'];
+
             for (let i = 0; i < 120; i++) {
                 this.particles.push({
-                    x: Math.random() * this.canvas.width,
-                    y: Math.random() * -this.canvas.height - 20,
+                    x: Math.random() * this.width,
+                    y: Math.random() * -this.height - 20,
                     rotation: Math.random() * 360,
                     rotationSpeed: (Math.random() - 0.5) * 10,
                     size: Math.random() * 8 + 6,
@@ -894,20 +821,23 @@
         stop() {
             this.active = false;
             if (this.canvas) this.canvas.style.display = 'none';
-            cancelAnimationFrame(this.animationFrame);
+            if (this.animationFrame) {
+                cancelAnimationFrame(this.animationFrame);
+                this.animationFrame = null;
+            }
         },
 
         loop() {
-            if (!this.active) return;
-            this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+            if (!this.active || !this.ctx) return;
+            this.ctx.clearRect(0, 0, this.width, this.height);
 
             let alive = false;
-            this.particles.forEach(p => {
+            for (const p of this.particles) {
                 p.y += p.speedY;
                 p.x += p.speedX;
                 p.rotation += p.rotationSpeed;
 
-                if (p.y < this.canvas.height) {
+                if (p.y < this.height + 20) {
                     alive = true;
                 }
 
@@ -917,7 +847,7 @@
                 this.ctx.fillStyle = p.color;
                 this.ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size);
                 this.ctx.restore();
-            });
+            }
 
             if (alive) {
                 this.animationFrame = requestAnimationFrame(() => this.loop());
@@ -931,24 +861,53 @@
     const valores = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
     const vNum = { A: 1, 2: 2, 3: 3, 4: 4, 5: 5, 6: 6, 7: 7, 8: 8, 9: 9, 10: 10, J: 11, Q: 12, K: 13 };
     const nOrder = { '♥': 1, '♦': 2, '♣': 3, '♠': 4 };
+    const namesMap = { left: 'ESQUERDA', centerLeft: 'CENTRO-E', centerRight: 'MESTRE', right: 'DIREITA' };
 
     let state = { top: [], left: [], centerLeft: [], centerRight: [], right: [], removed: [] };
     let randomIdx = null;
     let isGameOver = false;
     let currentPresentationDeck = 'centerRight';
     let gameWinner = null;
-    let lastDiscardedValue = null; // Armazena o valor da última carta descartada
+    let lastDiscardedValue = null;
     let aiDifficulty = 'normal';
     let toastTimer = null;
-    let actionCount = 0;
+    let toastFrozen = false;
+
+    function hideToast() {
+        const toast = document.getElementById('game-toast');
+        if (!toast) return;
+        clearTimeout(toastTimer);
+        toastFrozen = false;
+        toast.classList.remove('visible', 'frozen');
+    }
+
+    function scheduleToastHide(delay = 2400) {
+        clearTimeout(toastTimer);
+        if (!toastFrozen) {
+            toastTimer = setTimeout(hideToast, delay);
+        }
+    }
+
+    function toggleToastFreeze() {
+        const toast = document.getElementById('game-toast');
+        if (!toast || !toast.classList.contains('visible')) return;
+
+        toastFrozen = !toastFrozen;
+        toast.classList.toggle('frozen', toastFrozen);
+
+        if (toastFrozen) {
+            clearTimeout(toastTimer);
+        } else {
+            scheduleToastHide(1800);
+        }
+    }
 
     function showToast(message) {
         const toast = document.getElementById('game-toast');
         if (!toast) return;
         toast.textContent = message;
         toast.classList.add('visible');
-        clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => toast.classList.remove('visible'), 2300);
+        scheduleToastHide(2400);
     }
 
     function cardLabel(card) {
@@ -962,8 +921,6 @@
         });
         AudioFX.playCardSound();
     }
-
-    const namesMap = { 'left': 'ESQUERDA', 'centerLeft': 'CENTRO-E', 'centerRight': 'MESTRE', 'right': 'DIREITA' };
 
     function sortCards(cards) {
         return cards.sort((a, b) => {
@@ -983,7 +940,7 @@
         if (sameValue) return new Set([a.n, b.n, c.n]).size === 3;
         const sameSuit = a.n === b.n && b.n === c.n;
         if (!sameSuit) return false;
-        const values = [vNum[a.v], vNum[b.v], vNum[c.v]].sort((x,y)=>x-y);
+        const values = [vNum[a.v], vNum[b.v], vNum[c.v]].sort((x, y) => x - y);
         return values[0] + 1 === values[1] && values[1] + 1 === values[2];
     }
 
@@ -993,18 +950,21 @@
         for (let i = 0; i < cards.length - 2; i++) {
             for (let j = i + 1; j < cards.length - 1; j++) {
                 for (let k = j + 1; k < cards.length; k++) {
-                    if (isValidMeld(cards[i], cards[j], cards[k])) allMelds.push({ idxs: [i, j, k] });
+                    if (isValidMeld(cards[i], cards[j], cards[k])) {
+                        allMelds.push({ idxs: [i, j, k] });
+                    }
                 }
             }
         }
         let bestMask = [];
         let bestMeldsChosen = [];
         let bestCount = 0;
+
         function backtrack(start, chosen, used) {
             if (used.size > bestCount) {
                 bestCount = used.size;
                 bestMask = chosen.flatMap(m => m.idxs);
-                bestMeldsChosen = JSON.parse(JSON.stringify(chosen));
+                bestMeldsChosen = chosen.map(m => ({ idxs: [...m.idxs] }));
             }
             for (let i = start; i < allMelds.length; i++) {
                 const meld = allMelds[i];
@@ -1016,6 +976,7 @@
                 meld.idxs.forEach(idx => used.delete(idx));
             }
         }
+
         backtrack(0, [], new Set());
         bestMeldsChosen.forEach((m, mIdx) => {
             m.idxs.forEach(idx => {
@@ -1042,17 +1003,19 @@
                 const diffSuits = naipes.filter(n => n !== card.n && n !== c.n);
                 diffSuits.forEach(n => {
                     const copiesOut = seen.filter(s => s.v === card.v && s.n === n).length;
-                    ev += (2 - copiesOut) * 25;
+                    ev += Math.max(0, 2 - copiesOut) * 25;
                 });
             }
             if (c.n === card.n) {
                 const dist = Math.abs(vNum[c.v] - vNum[card.v]);
                 if (dist === 1 || dist === 2) {
-                    const targetVal = dist === 1 ? (vNum[c.v] > vNum[card.v] ? vNum[card.v] - 1 : vNum[c.v] + 1) : Math.floor((vNum[c.v] + vNum[card.v]) / 2);
+                    const targetVal = dist === 1
+                        ? (vNum[c.v] > vNum[card.v] ? vNum[card.v] - 1 : vNum[card.v] + 1)
+                        : Math.floor((vNum[c.v] + vNum[card.v]) / 2);
                     const targetCard = valores[targetVal - 1];
                     if (targetCard) {
                         const copiesOut = seen.filter(s => s.v === targetCard && s.n === card.n).length;
-                        ev += (2 - copiesOut) * (dist === 1 ? 40 : 15);
+                        ev += Math.max(0, 2 - copiesOut) * (dist === 1 ? 40 : 15);
                     }
                 }
             }
@@ -1061,7 +1024,6 @@
     }
 
     function unseenCopies(card) {
-        // Há duas cópias de cada carta nos dois baralhos.
         const known = [
             ...state.left, ...state.centerLeft, ...state.centerRight,
             ...state.right, ...state.removed
@@ -1075,18 +1037,16 @@
         let value = calculateEV(card, hand);
         if (value >= 10000) return value;
 
-        // Proximidade de trincas: uma carta do mesmo valor ganha valor conforme as cópias restantes.
         for (const c of free) {
             if (c.v === card.v && c.n !== card.n) {
                 for (const suit of naipes) {
                     if (suit !== card.n && suit !== c.n) {
-                        value += unseenCopies({v: card.v, n: suit}) *
+                        value += unseenCopies({ v: card.v, n: suit }) *
                             (aiDifficulty === 'master' ? 34 : aiDifficulty === 'hard' ? 28 : 22);
                     }
                 }
             }
 
-            // Proximidade de sequências do mesmo naipe, incluindo lacunas de uma carta.
             if (c.n === card.n) {
                 const distance = Math.abs(vNum[c.v] - vNum[card.v]);
                 if (distance === 1 || distance === 2) {
@@ -1096,7 +1056,7 @@
                     neededValues.forEach(v => {
                         if (v >= 1 && v <= 13) {
                             const needed = valores[v - 1];
-                            value += unseenCopies({v: needed, n: card.n}) *
+                            value += unseenCopies({ v: needed, n: card.n }) *
                                 (distance === 1 ? 29 : 15);
                         }
                     });
@@ -1104,14 +1064,13 @@
             }
         }
 
-        // Penaliza cartas altas isoladas e cartas que parecem úteis às outras mãos.
         const connected = free.some(c =>
             c.v === card.v || (c.n === card.n && Math.abs(vNum[c.v] - vNum[card.v]) <= 2)
         );
         if (!connected) {
             const rank = vNum[card.v];
             value -= (rank >= 11 ? 24 : rank >= 8 ? 12 : 4) *
-                (aiDifficulty === 'master' ? 1.35 : aiDifficulty === 'hard' ? 1 : .55);
+                (aiDifficulty === 'master' ? 1.35 : aiDifficulty === 'hard' ? 1 : 0.55);
         }
 
         if (aiDifficulty !== 'normal') {
@@ -1135,7 +1094,7 @@
         const rivals = ['left', 'centerLeft', 'centerRight', 'right']
             .filter(name => name !== sec).map(name => state[name]);
         const discardCard = state.removed[0] || null;
-        const stockCard = randomIdx !== null ? state.top[randomIdx] : null;
+        const stockCard = (randomIdx !== null && state.top[randomIdx]) ? state.top[randomIdx] : null;
         const candidates = [];
 
         hand.forEach((oldCard, index) => {
@@ -1167,7 +1126,6 @@
         candidates.sort((a, b) => b.gain - a.gain);
         let best = candidates[0];
 
-        // A IA Normal explora mais; Difícil oscila entre boas opções; Mestre escolhe a melhor.
         if (aiDifficulty === 'normal' && candidates.length > 1) {
             const pool = candidates.slice(0, Math.min(4, candidates.length));
             best = pool[Math.floor(Math.random() * pool.length)];
@@ -1176,10 +1134,9 @@
             best = pool[Math.floor(Math.random() * pool.length)];
         }
 
-        // Evita trocas sem benefício: a IA passa em vez de descartar uma carta aleatória.
         const threshold = aiDifficulty === 'master' ? 1 : aiDifficulty === 'hard' ? -3 : -8;
         if (best.gain <= threshold) {
-            showToast(`${namesMap[sec]} analisou as opções e preferiu manter a mão.`);
+            showToast(`${namesMap[sec]} preferiu manter a mão.`);
             return;
         }
 
@@ -1189,7 +1146,7 @@
             : state.top.splice(randomIdx, 1)[0];
 
         if (!incoming) {
-            showToast('A carta escolhida não está mais disponível. Tente novamente.');
+            showToast('A carta escolhida não está mais disponível.');
             pickTop();
             render();
             return;
@@ -1200,8 +1157,7 @@
         lastDiscardedValue = oldCard.v;
         if (best.source === 'compra') pickTop();
 
-        actionCount++;
-        showToast(`${namesMap[sec]}: ${cardLabel(incoming)} entrou; ${cardLabel(oldCard)} foi descartada.`);
+        showToast(`${namesMap[sec]}: +${cardLabel(incoming)} / descarte ${cardLabel(oldCard)}.`);
         render();
     }
 
@@ -1224,13 +1180,17 @@
         isGameOver = false;
         gameWinner = null;
         lastDiscardedValue = null;
-        actionCount = 0;
-        const toast = document.getElementById('game-toast');
-        if (toast) toast.classList.remove('visible');
+        hideToast();
         currentPresentationDeck = 'centerRight';
+
         const deck = [];
-        for (let i = 0; i < 2; i++) naipes.forEach(n => valores.forEach(v => deck.push({ v, n, isRed: '♥♦'.includes(n), inMeld: false, meldId: null })));
+        for (let i = 0; i < 2; i++) {
+            naipes.forEach(n => valores.forEach(v => deck.push({
+                v, n, isRed: '♥♦'.includes(n), inMeld: false, meldId: null
+            })));
+        }
         deck.sort(() => Math.random() - 0.5);
+
         ['left', 'centerLeft', 'centerRight', 'right'].forEach(s => {
             state[s] = deck.splice(0, 9);
             sortCards(state[s]);
@@ -1245,12 +1205,13 @@
         randomIdx = state.top.length > 0 ? Math.floor(Math.random() * state.top.length) : null;
     }
 
-    function createCard(card, sec, idx, show, addSeparator) {
+    function createCard(card, sec, idx, show, addSeparator, handIndex = null) {
         const wrap = document.createElement('div');
         const isTopDiscard = (sec === 'removed' && idx === 0);
-        let sepClass = addSeparator ? ' meld-group-separator' : '';
+        const sepClass = addSeparator ? ' meld-group-separator' : '';
         wrap.className = `card-wrapper ${show ? 'flipped' : ''} ${card.inMeld ? 'in-meld' : ''} ${isTopDiscard ? 'last-active' : ''}${sepClass}`;
         const displayVal = card.v === '10' ? '10' : card.v;
+
         wrap.innerHTML = `
             <div class="card-inner">
                 <div class="card-back"></div>
@@ -1264,45 +1225,58 @@
                     </div>
                 </div>
             </div>`;
-        
+
         wrap.onclick = () => {
             if (isGameOver) return;
-            if (sec === currentPresentationDeck) {
+            if (sec === currentPresentationDeck && handIndex !== null) {
                 AudioFX.playCardSound();
-                // Correção de Descarte crucial: captura o índice original correto mapeado pelo renderizador
-                const targetIdx = card.originalIndex;
-                const old = state[sec][targetIdx];
-                const newCard = state.removed[0] ? state.removed.shift() : state.top.splice(randomIdx, 1)[0];
-                if (!newCard) return;
-                state[sec][targetIdx] = newCard;
+                const old = state[sec][handIndex];
+                const newCard = state.removed.length > 0
+                    ? state.removed.shift()
+                    : (randomIdx !== null ? state.top.splice(randomIdx, 1)[0] : null);
+                if (!newCard) {
+                    showToast('Sem cartas disponíveis para troca.');
+                    return;
+                }
+                state[sec][handIndex] = newCard;
                 lastDiscardedValue = old.v;
                 state.removed.unshift(old);
                 pickTop();
-                actionCount++;
-                showToast(`Troca realizada: ${cardLabel(newCard)} entrou na mão.`);
+                showToast(`+${cardLabel(newCard)} na mão; ${cardLabel(old)} descartada.`);
                 render();
             } else if (sec === 'top') {
                 AudioFX.playCardSound();
-                const picked = state.top.splice(randomIdx, 1)[0];
+                const picked = (randomIdx !== null && state.top[randomIdx])
+                    ? state.top.splice(randomIdx, 1)[0]
+                    : null;
                 if (!picked) return;
                 lastDiscardedValue = picked.v;
                 state.removed.unshift(picked);
                 pickTop();
-                actionCount++;
-                showToast(`${cardLabel(picked)} foi para o descarte.`);
+                showToast(`${cardLabel(picked)} enviada para o descarte.`);
                 render();
             }
         };
         return wrap;
     }
 
+    function createEmptySlot(text) {
+        const div = document.createElement('div');
+        div.className = 'empty-pile';
+        div.textContent = text;
+        return div;
+    }
+
     function render() {
         let total = 0;
         let winnerDeck = null;
+
         ['left', 'centerLeft', 'centerRight', 'right'].forEach(s => {
             sortCards(state[s]);
             total += checkMelds(state[s]);
-            if (state[s].every(c => c.inMeld)) winnerDeck = s;
+            if (state[s].length > 0 && state[s].every(c => c.inMeld)) {
+                winnerDeck = s;
+            }
         });
 
         if (winnerDeck && !isGameOver) {
@@ -1312,56 +1286,64 @@
             VictoryFX.start();
         }
 
+        const titleEl = document.getElementById('center-title');
         if (isGameOver && gameWinner) {
-            document.getElementById('center-title').innerHTML = `GANHOU: ${namesMap[gameWinner]}! 🎉 <span style="font-size:11px; display:block; opacity:0.7; font-weight:normal; margin-top:3px;">Espiando: ${namesMap[currentPresentationDeck]}</span>`;
+            titleEl.innerHTML = `GANHOU: ${namesMap[gameWinner]}! 🎉 <span style="font-size:11px; display:block; opacity:0.75; font-weight:normal; margin-top:3px;">Vendo: ${namesMap[currentPresentationDeck]}</span>`;
         } else {
-            document.getElementById('center-title').innerText = `VISUALIZANDO: ${namesMap[currentPresentationDeck]}`;
+            titleEl.textContent = `VISUALIZANDO: ${namesMap[currentPresentationDeck]}`;
         }
 
         updateActiveButtonStyles();
-        document.getElementById('stat-melds').innerText = total;
-        document.getElementById('stat-deck').innerText = state.top.length;
-        document.getElementById('stat-last-match').innerText = calculateLastValueMatches();
+        document.getElementById('stat-melds').textContent = total;
+        document.getElementById('stat-deck').textContent = state.top.length;
+        document.getElementById('stat-last-match').textContent = calculateLastValueMatches();
 
         const topDiv = document.getElementById('deck-top');
         topDiv.innerHTML = '';
         if (randomIdx !== null && state.top[randomIdx]) {
             topDiv.appendChild(createCard(state.top[randomIdx], 'top', randomIdx, isGameOver, false));
+        } else {
+            topDiv.appendChild(createEmptySlot('Sem compra'));
         }
 
         const centerEl = document.getElementById('deck-centerRight');
         centerEl.innerHTML = '';
 
-        // Criação explícita da lista mutável contendo o índice real do estado físico da mão
-        let displayList = state[currentPresentationDeck].map((c, i) => {
-            c.originalIndex = i;
-            return c;
-        });
+        const indexedHand = state[currentPresentationDeck].map((card, originalIndex) => ({
+            card,
+            originalIndex
+        }));
 
-        displayList.sort((a, b) => {
-            if (a.inMeld && b.inMeld) return a.meldId - b.meldId;
-            if (a.inMeld) return -1;
-            if (b.inMeld) return 1;
+        indexedHand.sort((a, b) => {
+            if (a.card.inMeld && b.card.inMeld) return a.card.meldId - b.card.meldId;
+            if (a.card.inMeld) return -1;
+            if (b.card.inMeld) return 1;
             return 0;
         });
 
-        displayList.forEach((c, i) => {
-            let nextCard = displayList[i + 1];
+        indexedHand.forEach((item, i) => {
+            const { card, originalIndex } = item;
+            const nextItem = indexedHand[i + 1];
             let addSeparator = false;
-            if (c.inMeld) {
-                if (!nextCard || !nextCard.inMeld || nextCard.meldId !== c.meldId) addSeparator = true;
+            if (card.inMeld) {
+                if (!nextItem || !nextItem.card.inMeld || nextItem.card.meldId !== card.meldId) {
+                    addSeparator = true;
+                }
             }
-            centerEl.appendChild(createCard(c, currentPresentationDeck, i, true, addSeparator));
+            centerEl.appendChild(createCard(card, currentPresentationDeck, i, true, addSeparator, originalIndex));
         });
 
         const removedEl = document.getElementById('deck-removed');
         removedEl.innerHTML = '';
         if (state.removed.length > 0) {
             removedEl.appendChild(createCard(state.removed[0], 'removed', 0, true, false));
+        } else {
+            removedEl.appendChild(createEmptySlot('Vazio'));
         }
     }
 
-    window.onload = init;
+    document.getElementById('game-toast')?.addEventListener('click', toggleToastFreeze);
+    window.addEventListener('DOMContentLoaded', init);
 </script>
 </body>
 </html>

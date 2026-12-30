@@ -147,7 +147,7 @@
         }
 
         .top-bar button:hover {
-            filter: brightness(1.04);
+            filter: brightness(1.05);
         }
 
         .top-bar button:active {
@@ -173,15 +173,20 @@
             font-weight: 800;
             letter-spacing: 0.4px;
             color: rgba(245, 232, 199, 0.78);
-            transition: border-color 0.2s ease, background 0.2s ease, transform 0.2s ease;
+            transition: border-color 0.2s ease, background 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
             cursor: pointer;
+        }
+
+        .score-pill:hover {
+            border-color: rgba(246, 212, 119, 0.36);
+            color: #fff;
         }
 
         .score-pill.active-turn {
             border-color: var(--gold);
             background: rgba(246, 212, 119, 0.16);
             color: #fff;
-            box-shadow: 0 0 10px rgba(246, 212, 119, 0.22);
+            box-shadow: 0 0 12px rgba(246, 212, 119, 0.24);
             transform: translateY(-1px);
         }
 
@@ -266,17 +271,22 @@
             font-size: 9px;
             font-weight: 800;
             color: #f6d477;
-            background: rgba(10, 24, 18, 0.85);
-            border: 1px solid rgba(246, 212, 119, 0.3);
-            padding: 3px 8px;
+            background: rgba(10, 24, 18, 0.88);
+            border: 1px solid rgba(246, 212, 119, 0.32);
+            padding: 4px 9px;
             border-radius: 999px;
             cursor: pointer;
             letter-spacing: 0.4px;
-            transition: background 0.2s ease;
+            transition: background 0.2s ease, transform 0.15s ease, border-color 0.2s ease;
         }
 
         .discard-memory-badge:hover {
-            background: rgba(246, 212, 119, 0.2);
+            background: rgba(246, 212, 119, 0.22);
+            border-color: rgba(246, 212, 119, 0.55);
+        }
+
+        .discard-memory-badge:active {
+            transform: scale(0.97);
         }
 
         .viewer-section {
@@ -293,11 +303,11 @@
             color: #f5e8c7;
             font-size: 11px;
             letter-spacing: 1px;
-            background: rgba(6, 24, 15, 0.82);
-            border: 1px solid rgba(232, 203, 133, 0.26);
+            background: rgba(6, 24, 15, 0.84);
+            border: 1px solid rgba(232, 203, 133, 0.28);
             padding: 8px 16px;
             border-radius: 999px;
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.32);
             text-transform: uppercase;
             line-height: 1.35;
         }
@@ -334,7 +344,7 @@
             top: 5%;
             height: 90%;
             width: 2px;
-            background: linear-gradient(180deg, transparent, rgba(246, 212, 119, 0.35) 50%, transparent);
+            background: linear-gradient(180deg, transparent, rgba(246, 212, 119, 0.38) 50%, transparent);
             border-radius: 1px;
         }
 
@@ -522,7 +532,7 @@
             min-width: 0;
             min-height: 36px;
             background: transparent;
-            color: rgba(255, 255, 255, 0.65);
+            color: rgba(255, 255, 255, 0.68);
             border: none;
             border-radius: 10px;
             padding: 8px 4px;
@@ -538,24 +548,28 @@
 
         button.clickable-title:hover {
             color: #fff;
-            background: rgba(255, 255, 255, 0.06);
+            background: rgba(255, 255, 255, 0.07);
+        }
+
+        button.clickable-title:active {
+            transform: scale(0.97);
         }
 
         button.clickable-title.active-view {
-            background: linear-gradient(145deg, rgba(225, 194, 122, 0.26), rgba(225, 194, 122, 0.12));
+            background: linear-gradient(145deg, rgba(225, 194, 122, 0.28), rgba(225, 194, 122, 0.13));
             color: #f8e8bd;
             font-weight: 800;
-            box-shadow: inset 0 0 0 1px rgba(225, 194, 122, 0.28), 0 3px 10px rgba(0, 0, 0, 0.2);
+            box-shadow: inset 0 0 0 1px rgba(225, 194, 122, 0.3), 0 3px 10px rgba(0, 0, 0, 0.2);
         }
 
         .ia-row button.clickable-title {
             color: #b8e6d0;
-            background: rgba(36, 142, 101, 0.14);
-            border: 1px solid rgba(75, 189, 145, 0.16);
+            background: rgba(36, 142, 101, 0.15);
+            border: 1px solid rgba(75, 189, 145, 0.18);
         }
 
         .ia-row button.clickable-title:hover {
-            background: rgba(36, 142, 101, 0.24);
+            background: rgba(36, 142, 101, 0.25);
             color: #dcffef;
         }
 
@@ -584,7 +598,10 @@
         }
 
         button.clickable-title:focus-visible,
-        .top-bar button:focus-visible {
+        .top-bar button:focus-visible,
+        .discard-memory-badge:focus-visible,
+        .memory-close:focus-visible,
+        .score-pill:focus-visible {
             outline: 3px solid #ffe39b;
             outline-offset: 2px;
         }
@@ -592,9 +609,9 @@
         #memory-modal {
             position: absolute;
             inset: 0;
-            background: rgba(4, 12, 8, 0.92);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
+            background: rgba(4, 12, 8, 0.94);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
             z-index: 50;
             display: none;
             flex-direction: column;
@@ -622,6 +639,13 @@
             color: var(--gold);
         }
 
+        .memory-subnote {
+            font-size: 10px;
+            color: rgba(245, 232, 199, 0.68);
+            letter-spacing: 0.4px;
+            margin-top: -4px;
+        }
+
         .memory-actions {
             display: flex;
             gap: 6px;
@@ -636,6 +660,15 @@
             font-size: 10px;
             font-weight: 800;
             cursor: pointer;
+            transition: background 0.18s ease, transform 0.15s ease;
+        }
+
+        .memory-close:hover {
+            background: rgba(246, 212, 119, 0.28);
+        }
+
+        .memory-close:active {
+            transform: scale(0.97);
         }
 
         .memory-summary-bar {
@@ -664,17 +697,26 @@
             display: flex;
             flex-direction: column;
             gap: 6px;
+            padding-right: 2px;
         }
 
         .memory-item {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            background: rgba(255, 255, 255, 0.04);
-            border: 1px solid rgba(255, 255, 255, 0.07);
+            background: rgba(255, 255, 255, 0.045);
+            border: 1px solid rgba(255, 255, 255, 0.08);
             border-radius: 10px;
             padding: 8px 10px;
             font-size: 11px;
+            gap: 8px;
+        }
+
+        .memory-item-left {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-width: 0;
         }
 
         .memory-card-badge {
@@ -683,10 +725,19 @@
             border-radius: 6px;
             background: #fffef9;
             color: #1e293b;
+            flex-shrink: 0;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
         }
 
         .memory-card-badge.red {
             color: #dc2626;
+        }
+
+        .memory-meta {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            color: rgba(255, 255, 255, 0.88);
         }
 
         #victory-canvas {
@@ -796,7 +847,7 @@
 <canvas id="victory-canvas"></canvas>
 
 <div class="iphone-frame">
-    <div id="memory-modal" role="dialog" aria-label="Memória das cartas descartadas">
+    <div id="memory-modal" role="dialog" aria-modal="true" aria-label="Memória das cartas descartadas">
         <div class="memory-header">
             <h3>Memória (<span id="memory-count">0</span>)</h3>
             <div class="memory-actions">
@@ -804,6 +855,7 @@
                 <button type="button" class="memory-close" onclick="toggleMemoryModal(false)">Fechar</button>
             </div>
         </div>
+        <div class="memory-subnote">Ordenado por naipe (♥ ♦ ♣ ♠) e valor (A a K)</div>
         <div id="memory-summary-bar" class="memory-summary-bar"></div>
         <div id="memory-list" class="memory-list"></div>
     </div>
@@ -817,10 +869,10 @@
         </div>
 
         <div class="scoreboard-strip" aria-label="Placar de vitórias">
-            <div class="score-pill" id="score-left" onclick="changePresentation('left')">ESQ <span id="win-left">0</span></div>
-            <div class="score-pill" id="score-centerLeft" onclick="changePresentation('centerLeft')">C-E <span id="win-centerLeft">0</span></div>
-            <div class="score-pill" id="score-centerRight" onclick="changePresentation('centerRight')">MESTRE <span id="win-centerRight">0</span></div>
-            <div class="score-pill" id="score-right" onclick="changePresentation('right')">DIR <span id="win-right">0</span></div>
+            <div class="score-pill" id="score-left" tabindex="0" role="button" onclick="changePresentation('left')">ESQ <span id="win-left">0</span></div>
+            <div class="score-pill" id="score-centerLeft" tabindex="0" role="button" onclick="changePresentation('centerLeft')">C-E <span id="win-centerLeft">0</span></div>
+            <div class="score-pill" id="score-centerRight" tabindex="0" role="button" onclick="changePresentation('centerRight')">MESTRE <span id="win-centerRight">0</span></div>
+            <div class="score-pill" id="score-right" tabindex="0" role="button" onclick="changePresentation('right')">DIR <span id="win-right">0</span></div>
         </div>
 
         <div class="main-table">
@@ -1174,6 +1226,14 @@
         if (open) renderMemoryList();
     }
 
+    function compareMemoryByCardOrder(a, b) {
+        const suitDiff = (nOrder[a.card.n] || 99) - (nOrder[b.card.n] || 99);
+        if (suitDiff !== 0) return suitDiff;
+        const valDiff = (vNum[a.card.v] || 99) - (vNum[b.card.v] || 99);
+        if (valDiff !== 0) return valDiff;
+        return (a.turn || 0) - (b.turn || 0);
+    }
+
     function renderMemoryList() {
         const list = document.getElementById('memory-list');
         const count = document.getElementById('memory-count');
@@ -1183,7 +1243,9 @@
         count.textContent = discardMemory.length;
 
         const suitCounts = { '♥': 0, '♦': 0, '♣': 0, '♠': 0 };
-        discardMemory.forEach(entry => { suitCounts[entry.card.n]++; });
+        discardMemory.forEach(entry => {
+            if (suitCounts[entry.card.n] !== undefined) suitCounts[entry.card.n]++;
+        });
         summaryBar.innerHTML = naipes.map(n => `
             <div class="suit-stat ${'♥♦'.includes(n) ? 'red' : ''}">${n} ${suitCounts[n]}</div>
         `).join('');
@@ -1194,12 +1256,17 @@
             return;
         }
 
-        discardMemory.forEach(entry => {
+        const sortedMemory = [...discardMemory].sort(compareMemoryByCardOrder);
+
+        sortedMemory.forEach(entry => {
             const row = document.createElement('div');
             row.className = 'memory-item';
             row.innerHTML = `
-                <span><span class="memory-card-badge ${entry.card.isRed ? 'red' : ''}">${entry.card.v}${entry.card.n}</span> &nbsp;${namesMap[entry.by] || entry.by}</span>
-                <span style="opacity:0.7;">T${entry.turn}</span>
+                <div class="memory-item-left">
+                    <span class="memory-card-badge ${entry.card.isRed ? 'red' : ''}">${entry.card.v}${entry.card.n}</span>
+                    <span class="memory-meta">${namesMap[entry.by] || entry.by}</span>
+                </div>
+                <span style="opacity:0.72; font-weight:700;">T${entry.turn}</span>
             `;
             list.appendChild(row);
         });
@@ -1734,6 +1801,11 @@
             removedEl.appendChild(createCard(state.removed[0], 'removed', 0, true, false));
         } else {
             removedEl.appendChild(createEmptySlot('Vazio'));
+        }
+
+        const memoryModal = document.getElementById('memory-modal');
+        if (memoryModal && memoryModal.classList.contains('open')) {
+            renderMemoryList();
         }
     }
 

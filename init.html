@@ -740,6 +740,11 @@
             color: rgba(255, 255, 255, 0.88);
         }
 
+        .memory-meta.in-hand {
+            color: var(--ios-green);
+            font-weight: 800;
+        }
+
         #victory-canvas {
             position: fixed;
             inset: 0;
@@ -1234,6 +1239,13 @@
         return (a.turn || 0) - (b.turn || 0);
     }
 
+    function isCardInAnyDeck(card) {
+        if (!card) return false;
+        return turnOrder.some(deckName =>
+            state[deckName].some(c => c.v === card.v && c.n === card.n)
+        );
+    }
+
     function renderMemoryList() {
         const list = document.getElementById('memory-list');
         const count = document.getElementById('memory-count');
@@ -1261,10 +1273,11 @@
         sortedMemory.forEach(entry => {
             const row = document.createElement('div');
             row.className = 'memory-item';
+            const inHandClass = isCardInAnyDeck(entry.card) ? ' in-hand' : '';
             row.innerHTML = `
                 <div class="memory-item-left">
                     <span class="memory-card-badge ${entry.card.isRed ? 'red' : ''}">${entry.card.v}${entry.card.n}</span>
-                    <span class="memory-meta">${namesMap[entry.by] || entry.by}</span>
+                    <span class="memory-meta${inHandClass}">${namesMap[entry.by] || entry.by}</span>
                 </div>
                 <span style="opacity:0.72; font-weight:700;">T${entry.turn}</span>
             `;

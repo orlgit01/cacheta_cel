@@ -860,7 +860,7 @@
                 <button type="button" class="memory-close" onclick="toggleMemoryModal(false)">Fechar</button>
             </div>
         </div>
-        <div class="memory-subnote">Ordenado por naipe (♥ ♦ ♣ ♠) e valor (A a K)</div>
+        <div class="memory-subnote">Ordenado por valor (A a K) e naipe (♥ ♦ ♣ ♠)</div>
         <div id="memory-summary-bar" class="memory-summary-bar"></div>
         <div id="memory-list" class="memory-list"></div>
     </div>
@@ -1231,11 +1231,11 @@
         if (open) renderMemoryList();
     }
 
-    function compareMemoryByCardOrder(a, b) {
-        const suitDiff = (nOrder[a.card.n] || 99) - (nOrder[b.card.n] || 99);
-        if (suitDiff !== 0) return suitDiff;
+    function compareMemoryByValueAndSuit(a, b) {
         const valDiff = (vNum[a.card.v] || 99) - (vNum[b.card.v] || 99);
         if (valDiff !== 0) return valDiff;
+        const suitDiff = (nOrder[a.card.n] || 99) - (nOrder[b.card.n] || 99);
+        if (suitDiff !== 0) return suitDiff;
         return (a.turn || 0) - (b.turn || 0);
     }
 
@@ -1268,7 +1268,7 @@
             return;
         }
 
-        const sortedMemory = [...discardMemory].sort(compareMemoryByCardOrder);
+        const sortedMemory = [...discardMemory].sort(compareMemoryByValueAndSuit);
 
         sortedMemory.forEach(entry => {
             const row = document.createElement('div');
@@ -1632,198 +1632,3 @@
         AudioFX.playShuffle();
         isGameOver = false;
         gameWinner = null;
-        lastDiscardedValue = null;
-        currentTurnIndex = 0;
-        turnNumber = 1;
-        discardMemory = [];
-        masterModel = createEmptyMasterModel();
-        hideToast();
-        toggleMemoryModal(false);
-        currentPresentationDeck = 'centerRight';
-
-        const deck = [];
-        for (let i = 0; i < 2; i++) {
-            naipes.forEach(n => valores.forEach(v => deck.push({
-                v, n, isRed: '♥♦'.includes(n), inMeld: false, meldId: null
-            })));
-        }
-        deck.sort(() => Math.random() - 0.5);
-
-        turnOrder.forEach(s => {
-            state[s] = deck.splice(0, 9);
-            sortCards(state[s]);
-        });
-        state.top = deck;
-        state.removed = [];
-        pickTop();
-        updateMasterRiskScale();
-        render();
-    }
-
-    function pickTop() {
-        randomIdx = state.top.length > 0 ? Math.floor(Math.random() * state.top.length) : null;
-    }
-
-    function createCard(card, sec, idx, show, addSeparator, handIndex = null) {
-        const wrap = document.createElement('div');
-        const isTopDiscard = (sec === 'removed' && idx === 0);
-        const sepClass = addSeparator ? ' meld-group-separator' : '';
-        wrap.className = `card-wrapper ${show ? 'flipped' : ''} ${card.inMeld ? 'in-meld' : ''} ${isTopDiscard ? 'last-active' : ''}${sepClass}`;
-        const displayVal = card.v === '10' ? '10' : card.v;
-
-        wrap.innerHTML = `
-            <div class="card-inner">
-                <div class="card-back"></div>
-                <div class="card-front ${card.isRed ? 'red' : ''}">
-                    <div class="card-corner" style="position:absolute; top:8px; left:8px;">
-                        ${displayVal}<br><span>${card.n}</span>
-                    </div>
-                    <div class="suit-main">${card.n}</div>
-                    <div class="card-corner" style="position:absolute; bottom:8px; right:8px; transform:rotate(180deg);">
-                        ${displayVal}<br><span>${card.n}</span>
-                    </div>
-                </div>
-            </div>`;
-
-        wrap.onclick = () => {
-            if (isGameOver) return;
-            if (sec === currentPresentationDeck && handIndex !== null) {
-                ensureStockAvailable();
-                AudioFX.playCardSound();
-                const old = state[sec][handIndex];
-                const fromDiscard = state.removed.length > 0;
-                const newCard = fromDiscard
-                    ? state.removed.shift()
-                    : (randomIdx !== null ? state.top.splice(randomIdx, 1)[0] : null);
-                if (!newCard) {
-                    showToast('Sem cartas disponíveis para troca.');
-                    return;
-                }
-                if (fromDiscard) recordTakeFromDiscard(newCard);
-                state[sec][handIndex] = newCard;
-                lastDiscardedValue = old.v;
-                state.removed.unshift(old);
-                recordDiscard(old, sec);
-                ensureStockAvailable();
-                showToast(`+${cardLabel(newCard)} na mão; ${cardLabel(old)} descartada.`);
-                render();
-            } else if (sec === 'top') {
-                ensureStockAvailable();
-                AudioFX.playCardSound();
-                const picked = (randomIdx !== null && state.top[randomIdx])
-                    ? state.top.splice(randomIdx, 1)[0]
-                    : null;
-                if (!picked) return;
-                lastDiscardedValue = picked.v;
-                state.removed.unshift(picked);
-                recordDiscard(picked, currentPresentationDeck);
-                ensureStockAvailable();
-                showToast(`${cardLabel(picked)} enviada para o descarte.`);
-                render();
-            }
-        };
-        return wrap;
-    }
-
-    function createEmptySlot(text) {
-        const div = document.createElement('div');
-        div.className = 'empty-pile';
-        div.textContent = text;
-        return div;
-    }
-
-    function render() {
-        if (state.removed.length === 0) lastDiscardedValue = null;
-
-        let total = 0;
-        let winnerDeck = null;
-
-        turnOrder.forEach(s => {
-            sortCards(state[s]);
-            total += checkMelds(state[s]);
-            if (state[s].length > 0 && state[s].every(c => c.inMeld)) winnerDeck = s;
-        });
-
-        if (winnerDeck && !isGameOver) {
-            isGameOver = true;
-            stopAutoPlay();
-            gameWinner = winnerDeck;
-            currentPresentationDeck = winnerDeck;
-            scoreboard[winnerDeck] = (scoreboard[winnerDeck] || 0) + 1;
-            saveScoreboard();
-            VictoryFX.start();
-        }
-
-        const titleEl = document.getElementById('center-title');
-        if (isGameOver && gameWinner) {
-            titleEl.innerHTML = `GANHOU: ${namesMap[gameWinner]}! 🎉 <span class="turn-sub">Vendo: ${namesMap[currentPresentationDeck]}</span>`;
-        } else {
-            titleEl.innerHTML = `VISUALIZANDO: ${namesMap[currentPresentationDeck]} <span class="turn-sub">VEZ DE: ${namesMap[getCurrentTurnDeck()]}</span>`;
-        }
-
-        const turnCounterEl = document.getElementById('turn-counter-label');
-        if (turnCounterEl) turnCounterEl.textContent = `Turno ${turnNumber}`;
-
-        const badgeCountEl = document.getElementById('badge-memory-count');
-        if (badgeCountEl) badgeCountEl.textContent = discardMemory.length;
-
-        updateActiveButtonStyles();
-        updateScoreboardUI();
-        document.getElementById('stat-melds').textContent = total;
-        document.getElementById('stat-deck').textContent = state.top.length;
-        document.getElementById('stat-last-match').textContent = calculateLastValueMatches();
-
-        const topDiv = document.getElementById('deck-top');
-        topDiv.innerHTML = '';
-        if (randomIdx !== null && state.top[randomIdx]) {
-            topDiv.appendChild(createCard(state.top[randomIdx], 'top', randomIdx, isGameOver, false));
-        } else {
-            topDiv.appendChild(createEmptySlot('Sem compra'));
-        }
-
-        const centerEl = document.getElementById('deck-centerRight');
-        centerEl.innerHTML = '';
-
-        const indexedHand = state[currentPresentationDeck].map((card, originalIndex) => ({
-            card,
-            originalIndex
-        }));
-
-        indexedHand.sort((a, b) => {
-            if (a.card.inMeld && b.card.inMeld) return a.card.meldId - b.card.meldId;
-            if (a.card.inMeld) return -1;
-            if (b.card.inMeld) return 1;
-            return 0;
-        });
-
-        indexedHand.forEach((item, i) => {
-            const { card, originalIndex } = item;
-            const nextItem = indexedHand[i + 1];
-            let addSeparator = false;
-            if (card.inMeld) {
-                if (!nextItem || !nextItem.card.inMeld || nextItem.card.meldId !== card.meldId) {
-                    addSeparator = true;
-                }
-            }
-            centerEl.appendChild(createCard(card, currentPresentationDeck, i, true, addSeparator, originalIndex));
-        });
-
-        const removedEl = document.getElementById('deck-removed');
-        removedEl.innerHTML = '';
-        if (state.removed.length > 0) {
-            removedEl.appendChild(createCard(state.removed[0], 'removed', 0, true, false));
-        } else {
-            removedEl.appendChild(createEmptySlot('Vazio'));
-        }
-
-        const memoryModal = document.getElementById('memory-modal');
-        if (memoryModal && memoryModal.classList.contains('open')) {
-            renderMemoryList();
-        }
-    }
-
-    document.getElementById('game-toast')?.addEventListener('click', toggleToastFreeze);
-    window.addEventListener('DOMContentLoaded', init);
-</script>
-</body>
-</html>
